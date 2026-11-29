@@ -1410,6 +1410,15 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Result:** SNN_signed 764.8 x 994.6 um (0.761 mm2, was 594.7 x 808.1), 24 blocks, 56 macro pins, routed in one attempt, DRC clean, LVS match; extraction 4833 devices with the 15 n-well resistor bars. Sensitive nets: Vthr 54.4 um next to spike[1] (limit 50), all others within limit. Post-layout network on the on-chip reference, code 9: 8 / 8 scenarios, spike counts within 2 of the ideal-Iref macro (scenario 3 in1 / hid1 / out 50 / 38 / 36 against 49 / 40 / 38). Scenario 3 at code 0: 36 / 23 / 18; at code 15: 56 / 48 / 48.
 - **Not done:** chip level (librelane macro, Iref pad -> Imon, die 640 x 910 um too small, digital drive for trim / cal, chip LVS); corners and Monte Carlo of the integrated macro; `analog/snn/snn_analog_signed.sym` / PINLIST.md still describe the Iref pin. The previous macro is kept in /tmp/macro_pre_trim.
 
+**108. Chip interface for the on-chip bias generator: trim and cal registers, Imon pin** *(Tool-verified: iverilog, Verilator lint, make_macro.py; Simulated: mixed-signal RTL + macro, pre- and post-layout)* (2026-11-29)
+- **Asked:** connect the macro's new `trim[3:0]`, `cal` and `Imon` pins at chip level within the 22-pad limit, up to (not including) the LibreLane build; update the READMEs. Decided by the user: pulse width shrinks to 4 bits so register 13 becomes the trim code and `cal` takes bit 2 of register 14 (no new pad); the pulse period counts in 4-cycle steps; edits stop after `make_macro.py`.
+- **AI did:**
+  - `digital/regs.v`: register 12 = width (4 bits, reset 10), 13 = TRIM (reset 9), 14 = `{cal, in[1:0]}` (reset 000), period reset 50; `pulse_gen.v`: width 4 bits, period × 4 (4-1024 cycles, 0 = 1024); `snn_digital.v`, `snn_top.v`, `analog/snn/snn_analog.v`: `trim`, `cal` nets, `Iref` -> `Imon`. `tb_snn_digital.v`: 15 checks, PASS.
+  - `mixed/`: the deck drives `trim` / `cal` from Verilog, holds `Imon` at 1.65 V, loads `res_typical` for the n-well resistors; `make run TRIM=<code>` replaces `IREF`.
+  - `librelane/macros/snn_analog/make_macro.py`: `Imon` analog pin, 56 pins; regenerated `snn_analog.gds/.lef/_lvs_ref.spice` (752.7 x 1006.1 um).
+  - `PINLIST.md` (pins, register map, trimming procedure), `info.yaml` (`Imon` pad), root and folder READMEs, `tools/snn_power.py` (no Iref source to subtract).
+- **Not done (LibreLane owner):** larger die (the macro no longer fits 640 x 910 um), `config.json` / `snn_top.sdc` `Iref` -> `Imon`, LibreLane rerun, chip LVS, `gls` / `gls_ms` testbenches, signoff.
+
 ---
 
 ## Notes on reliability

@@ -6,7 +6,7 @@ run if the stage before it has not passed, so any cell or the macro can be resum
 
 | Path | Contents |
 |---|---|
-| `flow/<cell>/` | one cell (`DAC`, `DPI`, `DPI_inh`, `neuron`, `bias`): `<cell>.gds`, LVS reference, pins, PEX netlist, `signoff.json` |
+| `flow/<cell>/` | one cell (`DAC`, `DPI`, `DPI_inh`, `neuron`, `bias`, `bias_master`, `trim_steer`): `<cell>.gds`, LVS reference, pins, PEX netlist, `signoff.json` |
 | `top/SNN_signed/` | the macro: `SNN_signed.gds`, `SNN_signed_lvs_ref.spice`, `signoff.json`, `pex/` |
 | `flow_cells.yaml`, `layout_policy.yaml` | cell registry (schematic, symbol, testbench) and designer defaults |
 | `top_flow.yaml` | macro settings: blocks, floorplan, routing, macro pins, signoff |

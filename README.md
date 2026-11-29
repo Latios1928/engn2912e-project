@@ -11,11 +11,13 @@ Pins, supplies and the power-up / test procedure: [PINLIST.md](PINLIST.md).
 
 ![snn_top floorplan](signoff/img/snn_top_floorplan.png)
 
-The chip is 640 × 910 µm. The analog macro takes up most of it (0.49 of 0.58 mm²); the digital
-logic is a strip of about 400 standard cells along the top edge. The macro is placed flipped (`FS`)
-so its pin edge faces the logic: the 42 control wires (`w[31:0]`, `s[7:0]`, `pulse[1:0]`) enter at
-its top left, and the five spikes leave at its top right, straight to the `out[4:0]` pins.
-`snn_top.v` only wires the two parts together.
+The floorplan above is the last LibreLane build (640 × 910 µm die), from before the on-chip bias
+generator; the current analog macro (753 × 1006 µm with its wrapper) needs a larger die. The analog
+macro takes up most of the chip; the digital logic is a strip of about 400 standard cells along
+the top edge. The macro is placed flipped (`FS`) so its pin edge faces the logic: the control
+wires (`w[31:0]`, `s[7:0]`, `pulse[1:0]`, and the bias trim) enter at its top left, and the five
+spikes leave through output buffers to the `out[4:0]` pins. `snn_top.v` only wires the two parts
+together.
 
 ### Digital: `snn_digital` (`digital/`)
 
@@ -29,19 +31,21 @@ set `data`, set `addr` for one cycle, return to `4'hF`, and change `data` only w
 |---|---|---|
 | 0–7 | weight magnitude of synapse k (0–15) | none |
 | 8, 9 | signs of synapses 3–0, 7–4 (1 = inhibitory) | none |
-| 10, 11 | pulse period [3:0], [7:4] (clk cycles) | 200 |
-| 12, 13 | pulse width [3:0], [7:4] (clk cycles) | 10 |
-| 14 | input enable `in[1:0]` (`data[3:2]` ignored) | 00 |
+| 10, 11 | pulse period [3:0], [7:4] (× 4 clk cycles; 0 = 1024) | 50 (200 cycles) |
+| 12 | pulse width (clk cycles, 0–15) | 10 |
+| 13 | bias trim code (0–15) | 9 |
+| 14 | input enable `in[1:0]` (`data[1:0]`), bias `cal` (`data[2]`); `data[3]` ignored | 000 |
 | 15 | idle: no write | |
 
-`rst` resets only the pulse timing and the input enables; weights and signs must be written
-before use.
+`rst` resets everything except the weights and signs, which must be written before use.
 
 **`pulse_gen`: input spike trains.** Two channels share one counter. Each period, a channel whose
 enable was high at the end of the previous period outputs one pulse of `width` cycles. Enables,
 period and width are sampled only at period boundaries, so a pulse is never cut or stretched.
 The reset values give one 10 µs pulse every 200 µs (5 kHz) at 1 MHz, the rate the neurons and
-synapses are sized for. The 8-bit period limits `clk` to about 1.3 MHz at that rate.
+synapses are sized for. The period is set in 4-cycle steps (4–1024 cycles) and the width in
+1-cycle steps: the rate needs no fine steps, while the width sets the charge per pulse. At 5 kHz
+the period allows a `clk` of up to about 5 MHz.
 
 ### Analog: the `SNN_signed` macro (`analog/`)
 
@@ -68,8 +72,9 @@ Synapse k has magnitude `w[4k+3:4k]` (0–15) and sign `s[k]` (1 = inhibitory). 
   that synapse off;
 - a **neuron** (`analog/neuron/neuron.sch`, with `spike_amplifier.sch` as its comparator)
   integrates against a leak and fires when the membrane reaches `VT`;
-- a **bias cell** (`analog/neuron/bias.sch`) derives every bias from the off-chip reference
-  current `Iref` (100 nA). `VT` (1.66 V) is a second analog pin.
+- a **bias generator** (`analog/bias/`) makes every bias from an on-chip 100 nA reference,
+  trimmed by register 13; the analog pin `Imon` lets the trim be measured
+  ([PINLIST.md](PINLIST.md) §5). `VT` (1.66 V, the neuron threshold) is the other analog pin.
 
 The network schematic is `analog/snn/snn_analog_signed.sch`; `analog/layout_tools/` lays out
 each cell (`flow.py`) and assembles the macro `SNN_signed` (`top.py`), which
@@ -91,7 +96,7 @@ only by the LVS decks, and no mask is made from it.
 |---|---|
 | `snn_top.v` | chip top: `snn_digital` + `snn_analog` |
 | `digital/` | `snn_digital` RTL (`regs`, `pulse_gen`) and its testbench |
-| `analog/DAC/`, `analog/DPI/`, `analog/neuron/`, `analog/snn/` | schematics of the macro's cells and network; `snn_analog.v` black box |
+| `analog/DAC/`, `analog/DPI/`, `analog/neuron/`, `analog/bias/`, `analog/snn/` | schematics of the macro's cells and network; `snn_analog.v` black box |
 | `analog/layout_tools/` | layout of the cells (`flow/`) and of the macro (`top/SNN_signed/`) |
 | `librelane/` | the chip build: macro wrapper (`macros/snn_analog/`), LibreLane config, chip LVS, gate-level simulations (`snn_top/gls`, `snn_top/gls_ms`) |
 | `gds/`, `verilog/gl/`, `info.yaml`, `lvs_config.json` | published chip layout and netlist, and the submission metadata |
@@ -117,8 +122,8 @@ T="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_
 
 | # | Step | Command | Writes |
 |---|---|---|---|
-| 1 | Digital RTL test | `cd digital && iverilog -g2012 -Wall -o sim.vvp tb_snn_digital.v snn_digital.v regs.v pulse_gen.v && vvp sim.vvp` | 12 checks, PASS |
-| 2 | Cell layouts: DRC, LVS, PEX | `for c in DAC DPI DPI_inh neuron bias; do $F run $c; done` | `analog/layout_tools/flow/<cell>/` |
+| 1 | Digital RTL test | `cd digital && iverilog -g2012 -Wall -o sim.vvp tb_snn_digital.v snn_digital.v regs.v pulse_gen.v && vvp sim.vvp` | 15 checks, PASS |
+| 2 | Cell layouts: DRC, LVS, PEX | `for c in DAC DPI DPI_inh neuron bias bias_master trim_steer; do $F run $c; done` | `analog/layout_tools/flow/<cell>/` |
 | 3 | Macro layout: DRC, LVS | `$T run SNN_signed` | `analog/layout_tools/top/SNN_signed/` |
 | 4 | Macro extraction | `bash analog/layout_tools/top_pex.sh SNN_signed` | `top/SNN_signed/pex/SNN_signed_pex.spice` |
 | 5 | Network, analog only | `python3 analog/testbenches/snn/run_snn_signed.py` and `--pex` | scenario reports in `analog/testbenches/snn/results/`; `--pex` also writes `pex/SNN_signed_pex_sim.spice`, which steps 6 and 10 need |
@@ -139,11 +144,24 @@ Notes:
 
 ## TODO
 
+### Chip level (LibreLane)
+The RTL, the macro views (`make_macro.py`), [PINLIST.md](PINLIST.md) and `info.yaml` have the
+on-chip bias generator (`Imon`, `trim[3:0]`, `cal`); the LibreLane build and everything after it
+do not yet:
+- [ ] Larger die: the macro wrapper is 752.7 × 1006.1 µm, the die 640 × 910 µm.
+- [ ] `config.json` (`RSZ_DONT_TOUCH_RX`) and `snn_top.sdc`: `Iref` → `Imon`.
+- [ ] Rerun LibreLane and publish `gds/snn_top.gds`, `verilog/gl/snn_top.v`.
+- [ ] `chip_lvs.py`, `gls/tb_gls_timing.v` (`Iref` port; register 13 is now the trim code, the
+  period register counts 4-cycle steps, as in `mixed/snn_ms_tb.v`),
+  `gls_ms/prep.py` (drops `.Iref`) and `gls_ms/Makefile` (`IREF` → `TRIM` as in `mixed/`).
+- [ ] Rerun signoff (steps 9–11) and update [signoff/](signoff/README.md) and
+  `signoff/img/snn_top_floorplan.png`.
+
 ### Tape-out
 - [ ] Fill for the 27 KLayout `DCF.1a` (COMP density) errors.
 - [ ] Confirm with the organisers that their precheck accepts the `ISOSUB` marker (23/5) in the
   submitted GDS.
-- [ ] Pad-ring integration (21 pads, [PINLIST.md](PINLIST.md)); confirm the pad limit.
+- [ ] Pad-ring integration (21 of 22 pads, [PINLIST.md](PINLIST.md)).
 - [ ] Optional: a hand-written liberty file for the macro.
 
 ### Analog
