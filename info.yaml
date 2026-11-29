@@ -15,7 +15,7 @@ project:
   title: "Mixed-Signal Spiking Neural Network"   # Project title (e.g. "Simple CPU", "PLL", "ADC")
   team: "TODO"                      # Your Team name
   discord: "ema01710"                   # Optional: Discord username (for support / communication)
-  description: "2-2-1 spiking neural network: analog leaky integrate-and-fire neurons, DPI synapses and current-steering weight DACs, with a digital register file for the 4-bit weights and an input pulse generator"
+  description: "2-2-1 spiking neural network: analog leaky integrate-and-fire neurons, DPI synapses and current-steering weight DACs with an on-chip trimmed bias generator, and a digital register file for the 4-bit weights, the bias trim and an input pulse generator"
 
   gf_def_ready: false
   ws_def_ready: false
@@ -64,12 +64,12 @@ pins:
     io_type: bidirectional
   - name: out[4]
     io_type: bidirectional
-  # ---- Analog domain: SNN macro (neurons, DPIs, DACs, bias cell) ----
+  # ---- Analog domain: SNN macro (neurons, DPIs, DACs, bias generator) ----
   - name: VDDA
     io_type: power   # analog supply, 3.3 V
   - name: VSSA
     io_type: ground  # analog ground
-  - name: Iref
-    io_type: analog  # bias-cell reference current, 100 nA into the pin
+  - name: Imon
+    io_type: analog  # bias current monitor: hold at 1.65 V, sinks ~103 nA (trimming)
   - name: VT
     io_type: analog  # neuron firing threshold, 1.66 V

@@ -50,9 +50,9 @@ DPI_inh:
   cap_place: over_devices        # as DPI: cap over the NMOS band, right of its last via2
 
 bias_master:
-  schematic: ../bias/generator/bias_master.sch   # beta-multiplier reference: n-well R 2 x 585 um
-  symbol: ../bias/generator/bias_master.sym
+  schematic: ../bias/bias_master.sch   # beta-multiplier reference: n-well R 2 x 585 um
+  symbol: ../bias/bias_master.sym
 
 trim_steer:
-  schematic: ../bias/generator/trim_steer.sch    # steered-mirror trim: n-well R0 2 x 150 um
-  symbol: ../bias/generator/trim_steer.sym
+  schematic: ../bias/trim_steer.sch    # steered-mirror trim: n-well R0 2 x 150 um
+  symbol: ../bias/trim_steer.sym
