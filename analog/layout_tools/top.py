@@ -387,22 +387,65 @@ def st_plan(top):
 
 
 # ----------------------------------------------------------------------------- place
-CHANNELS = ("left", "A", "B", "C")          # vertical channels: | left | DAC | A | DPI | B | neuron | C |
+# Vertical channels and block columns, left -> right:
+#   | left | D0 | A0 | D1 | A | P0 | B0 | P1 | B | N | C |
+# D0/D1: DAC columns, P0/P1: DPI columns (P0 excitatory, P1 inhibitory), N: neurons.
+# row_style stacked: one DAC column (D1) and one DPI column (P0), a row's blocks stacked in them;
+#   D0, P1, A0 and B0 are empty (width 0), which is the original | left | DAC | A | DPI | B | N | C |.
+# row_style side_by_side: a row's two DACs sit side by side (D0, D1) and its inhibitory DPI beside
+#   the excitatory one (P1), so rows with two DACs are no taller than the neuron.
+CHANNELS = ("left", "A0", "A", "B0", "B", "C")
+COL_SIDES = {"D0": ("left", "A0"), "D1": ("A0", "A"), "P0": ("A", "B0"), "P1": ("B0", "B"),
+             "N": ("B", "C"), "bias": ("left", "C")}
+ROW_STYLES = ("stacked", "side_by_side")
 
 
-def _facing(kind: str, side: str) -> str | None:
-    """Vertical channel a block pin faces (None: faces a row gap / the top gap)."""
-    if side in "NS":
+def row_style() -> str:
+    s = conf()["floorplan"].get("row_style", "stacked")
+    if s not in ROW_STYLES:
+        raise SystemExit(f"error: floorplan.row_style {s!r}: one of {ROW_STYLES}")
+    return s
+
+
+def columns(plan: dict, style: str) -> dict:
+    """Instance -> column. side_by_side: a single DAC goes to D1, next to the DPIs."""
+    col = {}
+    for r in plan["rows"]:
+        col[r["neuron"]] = "N"
+        if style == "side_by_side":
+            dacs = r["dac"]
+            if len(dacs) > 2 or len(r["dpi"]) > 1 or len(r["dpi_inh"]) > 1:
+                raise SystemExit(f"error: row {r['role']}: side_by_side takes <= 2 DACs, <= 1 DPI "
+                                 f"and <= 1 DPI_inh (has {dacs}, {r['dpi']}, {r['dpi_inh']})")
+            for n, c in zip(dacs, ["D1"] if len(dacs) == 1 else ["D0", "D1"]):
+                col[n] = c
+            col.update({n: "P0" for n in r["dpi"]})
+            col.update({n: "P1" for n in r["dpi_inh"]})
+        else:
+            col.update({n: "D1" for n in r["dac"]})
+            col.update({n: "P0" for n in r["dpi"] + r["dpi_inh"]})
+    for b in plan["bias"] or []:
+        col[b] = "bias"
+    return col
+
+
+def _facing(col: str, side: str, style: str) -> str | None:
+    """Vertical channel a pin on `side` of a block in column `col` faces (None: a row gap / the
+    top gap). In the stacked style the empty channels A0 and B0 fold into left and B."""
+    if side in "NS" or col not in COL_SIDES:
         return None
-    return {("dac", "W"): "left", ("dac", "E"): "A", ("dpi", "W"): "A", ("dpi", "E"): "B",
-            ("dpi_inh", "W"): "A", ("dpi_inh", "E"): "B", ("neuron", "W"): "B",
-            ("neuron", "E"): "C", ("bias", "W"): "left", ("bias", "E"): "C"}.get((kind, side))
+    ch = COL_SIDES[col][0 if side == "W" else 1]
+    if style == "stacked":
+        ch = {"A0": "left", "B0": "B"}.get(ch, ch)
+    return ch
 
 
 def demand(top: str) -> dict:
     """Tracks each vertical channel needs: nets that leave their row (or reach a macro pin)
     count once per channel, row-local nets count for the busiest row only."""
     nl, plan, abs_ = load(top, "netlist"), load(top, "plan"), abstracts(top)
+    style = row_style()
+    col = columns(plan, style)
     inst = nl["instances"]
     row_of = {}
     for k, r in enumerate(plan["rows"]):
@@ -417,7 +460,7 @@ def demand(top: str) -> dict:
     for n, i in inst.items():
         a = abs_[i["symbol"]]
         for p in a["ports"]:
-            ch = _facing(a["kind"], p["side"])
+            ch = _facing(col.get(n, ""), p["side"], style)
             if ch is None:
                 continue
             net = i["nets"][p["net"]]
@@ -458,18 +501,25 @@ def layout_geometry(top: str, growth: dict | None = None) -> dict:
         if v != "auto":
             cw[k] = float(v) * growth.get(k, 1.0)
     rows = plan["rows"]
-    dacs = [n for r in rows for n in r["dac"]]
-    dpis = [n for r in rows for n in r["dpi"] + r["dpi_inh"]]
-    neus = [r["neuron"] for r in rows]
-    w_dac = max(size(n)[0] for n in dacs)
-    w_dpi = max(size(n)[0] for n in dpis)
-    w_neu = max(size(n)[0] for n in neus)
+    style = row_style()
+    col = columns(plan, style)
+    # column widths (0 for an empty column) and x of each column, left -> right
+    cols = ("D0", "D1", "P0", "P1", "N")
+    wcol = {k: max((size(n)[0] for n, cc in col.items() if cc == k), default=0.0) for k in cols}
+    if style == "stacked":                          # A0 / B0 do not exist: D0 and P1 are empty
+        cw["A0"] = cw["B0"] = 0.0
     margin = float(fp.get("margin_um", 4.0))
     x_left = margin
-    x_dac = x_left + cw["left"]
-    x_dpi = x_dac + w_dac + cw["A"]
-    x_neu = x_dpi + w_dpi + cw["B"]
-    width = x_neu + w_neu + cw["C"] + margin
+    xcol, x = {}, x_left
+    for k, ch in zip(cols, ("left", "A0", "A", "B0", "B")):
+        x += cw[ch]
+        xcol[k] = x
+        x += wcol[k]
+    x_neu = xcol["N"]
+    width = x + cw["C"] + margin
+    chan = dict(left=(x_left, xcol["D0"]), A0=(xcol["D0"] + wcol["D0"], xcol["D1"]),
+                A=(xcol["D1"] + wcol["D1"], xcol["P0"]), B0=(xcol["P0"] + wcol["P0"], xcol["P1"]),
+                B=(xcol["P1"] + wcol["P1"], xcol["N"]))
     stack_gap = float(fp.get("stack_gap_um", 6.0))
     row_gap = chan_w("rowgap", int(fp.get("row_gap_tracks", 8)))
     # macro pins (pads) and the gap above them
@@ -481,18 +531,16 @@ def layout_geometry(top: str, growth: dict | None = None) -> dict:
     placed, row_box = {}, []
     for k, r in enumerate(rows):
         y0 = y
-        yy = y0
-        for n in r["dac"]:                       # DACs stacked, first at the bottom
-            placed[n] = dict(x=x_dac + (w_dac - size(n)[0]), y=yy)
-            yy += size(n)[1] + stack_gap
-        h_dac = yy - stack_gap - y0
-        yy = y0
-        for n in r["dpi"] + r["dpi_inh"]:        # excitatory DPI at the bottom, inhibitory above
-            placed[n] = dict(x=x_dpi, y=yy)
-            yy += size(n)[1] + stack_gap
-        h_dpi = yy - stack_gap - y0
-        placed[r["neuron"]] = dict(x=x_neu, y=y0)
-        h = max(h_dac, h_dpi, size(r["neuron"])[1])
+        top_of = {}                              # column -> y of its next free spot in this row
+        # stacked: DACs first at the bottom, excitatory DPI below the inhibitory one.
+        # side_by_side: each block alone in its column, all on the row's baseline.
+        for n in r["dac"] + r["dpi"] + r["dpi_inh"] + [r["neuron"]]:
+            cc = col[n]
+            yy = top_of.get(cc, y0)
+            right = cc in ("D0", "D1")           # DACs right-aligned, next to channel A0 / A
+            placed[n] = dict(x=xcol[cc] + (wcol[cc] - size(n)[0] if right else 0.0), y=yy)
+            top_of[cc] = yy + size(n)[1] + stack_gap
+        h = max(v - stack_gap for v in top_of.values()) - y0
         row_box.append((y0, y0 + h))
         y = y0 + h + (row_gap if k < len(rows) - 1 else 0)
     # bias blocks, stacked above the top row (plan order, bottom -> top): each one above its own
@@ -537,15 +585,11 @@ def layout_geometry(top: str, growth: dict | None = None) -> dict:
                 continue
             px = p0["x"] + (pp["x"] - a["bbox"][0])
             py = p0["y"] + (pp["y"] - a["bbox"][1])
-            ch = _facing(a["kind"], pp["side"])
-            if ch == "left":
-                px = x_left + cw["left"] / 2
-            elif ch == "A":
-                px = x_dac + w_dac + cw["A"] / 2
-            elif ch == "B":
-                px = x_dpi + w_dpi + cw["B"] / 2
-            elif ch == "C":
-                px = x_neu + w_neu + cw["C"] / 2
+            ch = _facing(col.get(n, ""), pp["side"], style)
+            if ch == "C":
+                px = x_neu + wcol["N"] + cw["C"] / 2
+            elif ch is not None:
+                px = chan[ch][0] + cw[ch] / 2
             if net not in lowest or py < lowest[net][1]:
                 lowest[net] = (px, py)
     tx = sorted(((lowest.get(n, (width / 2, 0))[0], k, n) for k, n in enumerate(pads)))
@@ -565,7 +609,7 @@ def layout_geometry(top: str, growth: dict | None = None) -> dict:
             width += dx
     pad_pos = {n: dict(x=snap(x), y=snap(margin), w=pad_w, h=pad_h) for n, x in xs}
     regions = dict(
-        left=(x_left, x_dac), A=(x_dac + w_dac, x_dpi), B=(x_dpi + w_dpi, x_neu), C=(x_neu + w_neu, width),
+        **chan, C=(x_neu + wcol["N"], width),
         bottom=(0.0, row_box[0][0]) if row_box else (0, 0),
         top=(row_box[-1][1], height) if row_box else (0, 0),     # the whole bias stack
         rowgaps=[(row_box[k][1], row_box[k + 1][0]) for k in range(len(row_box) - 1)])
@@ -692,12 +736,13 @@ def _region_of(g: dict, x: float, y: float) -> str:
     for k, (lo, hi) in enumerate(r["rowgaps"]):
         if lo <= y <= hi:
             return "rowgap"
-    for name in CHANNELS:
+    chans = [n for n in CHANNELS if n in r and r[n][1] > r[n][0]]   # stacked: no A0 / B0
+    for name in chans:
         lo, hi = r[name]
         if lo <= x <= hi:
             return name
     # inside a block column: the nearest vertical channel
-    return min(CHANNELS, key=lambda n: min(abs(x - r[n][0]), abs(x - r[n][1])))
+    return min(chans, key=lambda n: min(abs(x - r[n][0]), abs(x - r[n][1])))
 
 
 def write_hierarchical(top: str, pdk, rr, g: dict, gds: Path) -> dict:
