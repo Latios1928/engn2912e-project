@@ -18,7 +18,8 @@
 // Scenario 7 is a tie (+15 against -15); post-layout Monte Carlo passes 94 / 100
 // chips on it (analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md).
 // Synapse k has magnitude w[4k+3:4k] (max 15) and sign s[k] (1 = inhibitory).
-// The pulse timing (200, 10) is written through regs at the start. in is the
+// The pulse timing (200, 10) and the bias trim code (TRIM, register 13) are
+// written through regs at the start. in is the
 // input enable register (address 14, INPUT EN), written like the weights; rst
 // clears it. The network has no reset pin, so each run is preceded by SETTLE us
 // with in = 0. Per scenario: 10 writes (30 us), SETTLE, write in (3 us), RUN,
@@ -29,12 +30,13 @@ module snn_ms_tb #(
     parameter SCEN_FIRST = 1,
     parameter SCEN_LAST = 8,
     parameter SETTLE = 4000,  // us
-    parameter RUN = 3000  // us
+    parameter RUN = 3000,  // us
+    parameter [3:0] TRIM = 4'd9  // bias trim code (9 = nominal)
 );
   localparam [3:0] IDLE = 4'hF;
   localparam [3:0] A_SIGN_LO = 4'd8, A_SIGN_HI = 4'd9;
   localparam [3:0] A_PER_LO = 4'd10, A_PER_HI = 4'd11;
-  localparam [3:0] A_WID_LO = 4'd12, A_WID_HI = 4'd13;
+  localparam [3:0] A_WIDTH = 4'd12, A_TRIM = 4'd13;
   localparam [3:0] A_IN_EN = 4'd14;
   localparam [3:0] MAX = 4'hF;
 
@@ -132,15 +134,16 @@ module snn_ms_tb #(
     repeat (3) @(negedge clk);
     rst = 1'b0;
 
-    // Pulse timing: write the reset values through the interface
-    write_reg(A_PER_LO, 4'h8);  // period 200 = 8'hC8
-    write_reg(A_PER_HI, 4'hC);
-    write_reg(A_WID_LO, 4'hA);  // width 10 = 8'h0A
-    write_reg(A_WID_HI, 4'h0);
-    if (dut.u_digital.period !== 8'd200 || dut.u_digital.width !== 8'd10) begin
+    // Pulse timing (the reset values) and trim code through the interface
+    write_reg(A_PER_LO, 4'h2);  // period 50 x 4 = 200 cycles = 8'h32
+    write_reg(A_PER_HI, 4'h3);
+    write_reg(A_WIDTH, 4'hA);  // width 10
+    write_reg(A_TRIM, TRIM);
+    if (dut.u_digital.period !== 8'd50 || dut.u_digital.u_regs.width !== 4'd10 ||
+        dut.trim !== TRIM || dut.cal !== 1'b0) begin
       errors = errors + 1;
-      $display("snn_ms_tb: FAIL setup: period %0d width %0d", dut.u_digital.period,
-               dut.u_digital.width);
+      $display("snn_ms_tb: FAIL setup: period %0d width %0d trim %0d cal %b",
+               dut.u_digital.period, dut.u_digital.u_regs.width, dut.trim, dut.cal);
     end
 
     for (scen = SCEN_FIRST; scen <= SCEN_LAST; scen = scen + 1) begin

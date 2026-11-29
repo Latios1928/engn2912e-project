@@ -34,7 +34,7 @@ blocks:
     cell: bias
   bias_master:
     source: flow
-    cell: bias_master                         # beta-multiplier reference, n-well R (analog/bias/generator)
+    cell: bias_master                         # beta-multiplier reference, n-well R (analog/bias)
   trim_steer:
     source: flow
     cell: trim_steer                          # 4-bit steered-mirror trim of Iref
