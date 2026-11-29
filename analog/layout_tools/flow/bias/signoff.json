@@ -1,25 +1,25 @@
 {
  "stage": "signoff",
  "cell": "bias",
- "time": "2026-11-18 23:48:09",
+ "time": "2026-11-28 04:59:01",
  "ok": true,
  "drc": "clean",
  "lvs": "match",
  "pex": {
-  "devices": 762,
-  "C": 153,
-  "R": 33415
+  "devices": 774,
+  "C": 149,
+  "R": 34125
  },
  "calibration": {
   "cell": "bias",
-  "nets": 12,
-  "mean_factor": 0.902,
+  "nets": 13,
+  "mean_factor": 0.905,
   "spread": [
-   0.618,
-   1.452
+   0.622,
+   1.543
   ],
-  "max_err_before": 0.0,
-  "global_factor": 0.902
+  "max_err_before": 0.099,
+  "global_factor": 0.905
  },
- "calibration_text": "calibration bias: 12 nets, factor 0.902 (range 0.618..1.452), worst error before +0 %, global 0.902\n        Iref: pred(raw)  110.1 fF  extracted  134.2 fF  was +0 %\n         VIp: pred(raw)  147.0 fF  extracted  130.5 fF  was +0 %\n          VK: pred(raw)  158.8 fF  extracted  138.7 fF  was +0 %\n        VKdn: pred(raw)  129.5 fF  extracted   82.7 fF  was +0 %\n        VKup: pred(raw)  102.2 fF  extracted   75.6 fF  was +0 %"
+ "calibration_text": "calibration bias: 13 nets, factor 0.905 (range 0.622..1.543), worst error before +10 %, global 0.905\n        Iref: pred(raw)  102.0 fF  extracted  115.2 fF  was +10 %\n        Imon: pred(raw)   38.6 fF  extracted   32.4 fF  was +9 %\n         Vlk: pred(raw)  115.4 fF  extracted   95.3 fF  was -8 %\n      VT_inh: pred(raw)  149.5 fF  extracted  118.1 fF  was +1 %\n         VIp: pred(raw)  148.9 fF  extracted  133.1 fF  was -1 %"
 }

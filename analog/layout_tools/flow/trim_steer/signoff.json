@@ -1,0 +1,8 @@
+{
+ "stage": "signoff",
+ "cell": "trim_steer",
+ "time": "2026-11-28 05:06:05",
+ "ok": true,
+ "drc": "clean",
+ "lvs": "match"
+}

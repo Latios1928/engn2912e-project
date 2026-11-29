@@ -1,0 +1,8 @@
+{
+ "stage": "signoff",
+ "cell": "bias_master",
+ "time": "2026-11-28 05:08:07",
+ "ok": true,
+ "drc": "clean",
+ "lvs": "match"
+}
