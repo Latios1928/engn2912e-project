@@ -9,7 +9,7 @@ folder's `results/` (`.md` / `.csv` / `.png`; post-layout runs end in `__pex`).
 |---|---|---|
 | `dpi/` | `analog/DPI/DPI.sch`, with an ideal current sink in place of the DAC | `run_dpi.py` |
 | `neuron/` | `analog/neuron/neuron.sch`, targets in `analog/neuron/sizing_context.txt` | `run_neuron_nominal.py`, `_rate.py`, `_pulse.py`, `_robust.py`, `_ibias.py` |
-| `bias/` | `analog/neuron/bias.sch` | `bias_design.py` (sizing), `run_bias_cell.py` |
+| `bias/` | `analog/neuron/bias.sch`; the whole generator `analog/bias/bias_generator.sch` (run by hand, `results/bias_generator.md`) | `bias_design.py` (sizing), `run_bias_cell.py` |
 | `snn/` | the whole network, `analog/snn/snn_analog_signed.sch` + `bias` | `run_snn_signed.py` |
 
 `tbtools.py` holds the shared parts: netlisting, corner / temperature / parameter substitution,

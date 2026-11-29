@@ -8,8 +8,9 @@ Three changes, all only in the copy:
   FETs) are dropped: they carry no current and add no capacitance, so results do not
   change and the simulation runs several times faster (as
   analog/testbenches/snn/run_snn_signed.py does for its copies).
-- FETs longer than LMAX (bias MR_VK: 0.5/90.91 um) become equal series segments
-  with the same W and total L, so ngspice finds a model bin.
+- FETs longer than LMAX become equal series segments with the same W and total
+  L, so ngspice finds a model bin (none in the current macro: the schematics
+  already split them, e.g. bias MR_VK + MR_VK2).
 - The MIM cap is named after the LVS deck (cap_mim_2f0fF); use the simulation
   model the schematics use (cap_mim_2f0_m3m4_noshield).
 """

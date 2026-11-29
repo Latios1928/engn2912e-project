@@ -7,8 +7,10 @@ one VCD with the digital and the analog signals together.
 
 Analog (the SNN_signed macro, VDDA): from SPICE. The run saves the supply current i(Vdd)
 (gls_ms/Makefile adds the .save), so P = VDD * average(-i(Vdd)), per scenario window.
-This includes the 100 nA Iref current source, which in the testbench draws from VDD; on the
-chip Iref comes from a pin (the bench), so it is listed separately.
+For a macro with an Iref pin, this includes the 100 nA Iref current source, which in the
+testbench draws from VDD; on the chip Iref came from a pin (the bench), so it is listed
+separately. The current macro makes its own reference (the run saves i(VImon) instead), so
+nothing is subtracted.
 
 Digital (standard cells, VDDD): OpenSTA report_power on the routed layout (LibreLane
 final/odb, nominal SPEF, typical 3.3 V library) with the switching activity of the
@@ -147,10 +149,14 @@ def main():
         name = SCENARIOS.get(k, (f"scenario {k}",))[0]
         lines.append(f"  {k}. {name:37s} {avg(t, p, t_load + 30e-6, t0) * 1e6:12.2f} {avg(t, p, t0, t1) * 1e6:10.2f}")
     p_all = avg(t, p, t[0], t[-1])
-    p_iref = a.vdd * a.iref
-    lines += [f"  average over the whole run: {p_all * 1e6:.2f} uW, peak {p.max() * 1e6:.1f} uW",
-              f"  of which the Iref source: {p_iref * 1e6:.2f} uW (external on the chip: macro alone "
-              f"{(p_all - p_iref) * 1e6:.2f} uW)"]
+    p_iref = 0.0 if "i(vimon)" in sig else a.vdd * a.iref   # on-chip reference: no Iref source
+    lines.append(f"  average over the whole run: {p_all * 1e6:.2f} uW, peak {p.max() * 1e6:.1f} uW")
+    if p_iref:
+        lines.append(f"  of which the Iref source: {p_iref * 1e6:.2f} uW (external on the chip: macro "
+                     f"alone {(p_all - p_iref) * 1e6:.2f} uW)")
+    else:
+        lines.append(f"  Imon pin (held at 1.65 V by the bench): "
+                     f"{avg(t, sig['i(vimon)'], t[0], t[-1]) * 1e9:.1f} nA average")
     if "i(vt)" in sig:
         lines.append(f"  VT pin: {avg(t, a.vdd * 0 + sig['i(vt)'], t[0], t[-1]) * 1e9:.3f} nA average (negligible)")
 
@@ -160,7 +166,7 @@ def main():
               f"leakage {d['leakage'] * 1e9:.2f} nW, total {d['total'] * 1e6:.2f} uW",
               f"  (average over the run; {d['annotated'] or 'activity annotation: see report'})",
               "", f"Total (macro + digital): {(p_all + d['total']) * 1e6:.2f} uW "
-              f"(without the external Iref: {(p_all - p_iref + d['total']) * 1e6:.2f} uW)"]
+              + (f"(without the external Iref: {(p_all - p_iref + d['total']) * 1e6:.2f} uW)" if p_iref else "")]
     report = "\n".join(lines)
     print(report)
     open(f"{a.out}_power.txt", "w").write(report + "\n\nOpenSTA report_power:\n" + d["report"])

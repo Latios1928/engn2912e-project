@@ -4,7 +4,7 @@
     cd librelane/macros/snn_analog && python3 make_macro.py      # in the container (klayout.db)
 
 Input (not modified): analog/layout_tools/top/SNN_signed/SNN_signed.gds and
-SNN_signed_lvs_ref.spice, the signed-off 2-2-1 macro from top.py. Its 51 pins are 0.5 um
+SNN_signed_lvs_ref.spice, the signed-off 2-2-1 macro from top.py. Its 56 pins are 0.5 um
 Metal2 pads on its bottom edge, VDD / VSS included, and it uses Metal1-Metal5 everywhere.
 
 Why a wrapper: LibreLane's power grid (vertical Metal4 / horizontal Metal5 straps) connects to
@@ -51,7 +51,7 @@ SIDE_MARGIN = 2.0   # the other three sides: nothing there, so only a small clea
 VIA, VIA_PITCH, VIA_ENC = 0.26, 0.62, 0.12                 # 0.26 via, 0.36 space, >= 0.06 enclosure
 
 POWER = ("VDD", "VSS")
-ANALOG = ("Iref", "VT")
+ANALOG = ("Imon", "VT")
 
 
 def um(v):
@@ -85,7 +85,7 @@ def main():
         col = db.Box(b.left, round(body.bottom / dbu), b.right, b.bottom)
         assert (m2 & db.Region(col)).is_empty(), f"Metal2 below the {s.text_string} pad: its stub would short"
         pads[s.text_string] = box
-    assert len(pads) == 51, f"{len(pads)} pins, expected 51"
+    assert len(pads) == 56, f"{len(pads)} pins, expected 56"
 
     # Wrapper: SNN_signed body moved to (SIDE_MARGIN, MARGIN): MARGIN below it (pin side, the
     # supply bands), SIDE_MARGIN on the left, right and top
@@ -217,7 +217,7 @@ def write_spice(nets):
     m = re.search(rf"^\.subckt\s+{INNER}\s+(.*)$", text, re.M)
     inner_pins = m.group(1).split()
     assert sorted(inner_pins) == sorted(nets), "SPICE pins differ from the GDS pin labels"
-    ports = ["VDD", "VSS", "Iref", "VT"] + sorted((n for n in nets if n not in POWER and n not in ANALOG),
+    ports = ["VDD", "VSS", "Imon", "VT"] + sorted((n for n in nets if n not in POWER and n not in ANALOG),
                                                  key=sort_key)
     (HERE / f"{CELL}_lvs_ref.spice").write_text(
         f"* LVS reference of {CELL} (make_macro.py): {INNER} ({SRC_SPICE.relative_to(ROOT)}) inside\n"

@@ -64,12 +64,12 @@ pins:
     io_type: bidirectional
   - name: out[4]
     io_type: bidirectional
-  # ---- Analog domain: SNN macro (neurons, DPIs, DACs, bias cell) ----
+  # ---- Analog domain: SNN macro (neurons, DPIs, DACs, bias generator) ----
   - name: VDDA
     io_type: power   # analog supply, 3.3 V
   - name: VSSA
     io_type: ground  # analog ground
-  - name: Iref
-    io_type: analog  # bias-cell reference current, 100 nA into the pin
+  - name: Imon
+    io_type: analog  # bias current monitor, for trimming (hold at 1.65 V)
   - name: VT
     io_type: analog  # neuron firing threshold, 1.66 V

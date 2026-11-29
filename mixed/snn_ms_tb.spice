@@ -1,11 +1,12 @@
 * snn_ms_tb: SPICE side of the mixed-signal run. X1 is the analog macro
-* SNN_signed (bias cell + 2-2-1 network), from the netlist its layout is
-* LVS-checked against. Verilog drives pulse, w and s; spike goes back. The
-* Makefile replaces @PDK@ and @MACRO@ to make snn_ms_tb_run.spice.
+* SNN_signed (on-chip bias generator + 2-2-1 network), from the netlist its
+* layout is LVS-checked against. Verilog drives pulse, w, s, trim and cal; spike
+* goes back. The Makefile replaces @PDK@ and @MACRO@ to make snn_ms_tb_run.spice.
 
 .include @PDK@/design.ngspice
 .lib @PDK@/sm141064.ngspice typical
 .lib @PDK@/sm141064.ngspice mimcap_typical
+.lib @PDK@/sm141064.ngspice res_typical
 * Simulation copy of the macro's LVS netlist (macro_sim.py)
 .include @MACRO@
 
@@ -52,16 +53,22 @@ Vs[4] s[4] 0 0 external
 Vs[5] s[5] 0 0 external
 Vs[6] s[6] 0 0 external
 Vs[7] s[7] 0 0 external
+Vtrim[0] trim[0] 0 0 external
+Vtrim[1] trim[1] 0 0 external
+Vtrim[2] trim[2] 0 0 external
+Vtrim[3] trim[3] 0 0 external
+Vcal cal 0 0 external
 
 * Parameter names start with p_ (a .param named like a net can rename that net).
-.param p_vdd=3.3 p_vt=1.66 p_iref=100n
+.param p_vdd=3.3 p_vt=1.66 p_imon=1.65
 Vdd VDD 0 {p_vdd}
 Vss VSS 0 0
-* Chip pins of the macro: neuron threshold, bias current Iref (into the pin)
+* Chip pins of the macro: neuron threshold; Imon held at 1.65 V as on the trim
+* bench (it sinks a copy of the bias current, 102.7 nA at code 9)
 VT VT VSS {p_vt}
-IIref VDD Iref {p_iref}
+VImon Imon VSS {p_imon}
 
-X1 VDD VSS Iref VT w[31] w[30] w[29] w[28] w[27] w[26] w[25] w[24] w[23] w[22] w[21] w[20] w[19] w[18] w[17] w[16] w[15] w[14] w[13] w[12] w[11] w[10] w[9] w[8] w[7] w[6] w[5] w[4] w[3] w[2] w[1] w[0]
+X1 VDD VSS Imon VT trim[3] trim[2] trim[1] trim[0] cal w[31] w[30] w[29] w[28] w[27] w[26] w[25] w[24] w[23] w[22] w[21] w[20] w[19] w[18] w[17] w[16] w[15] w[14] w[13] w[12] w[11] w[10] w[9] w[8] w[7] w[6] w[5] w[4] w[3] w[2] w[1] w[0]
 + s[7] s[6] s[5] s[4] s[3] s[2] s[1] s[0] pulse[1] pulse[0]
 + spike[4] spike[3] spike[2] spike[1] spike[0] SNN_signed
 

@@ -1,7 +1,7 @@
 # Pin list: final top level
 
 Chip top `snn_top.v` = digital `snn_digital` (LibreLane, `librelane/snn_top`) + analog macro
-`SNN_signed` (`analog/layout_tools/top/SNN_signed/SNN_signed.gds`: `bias` + `analog/snn/snn_analog_signed.sch`).
+`SNN_signed` (`analog/layout_tools/top/SNN_signed/SNN_signed.gds`: bias generator + `analog/snn/snn_analog_signed.sch`).
 Sources: `snn_top.v`, `digital/regs.v`, `SNN_signed.gds` (pin labels),
 `SNN_signed_lvs_ref.spice`.
 
@@ -9,27 +9,35 @@ Sources: `snn_top.v`, `digital/regs.v`, `SNN_signed.gds` (pin labels),
 
 | Pin | Dir | Domain | Width | Function | Connects to |
 |---|---|---|---|---|---|
-| `clk` | in | digital | 1 | system clock, **1 MHz** (LibreLane `CLOCK_PERIOD` 1000 ns). With the reset pulse timing (period 200, width 10 clk) the inputs spike at the network's **5 kHz** operating rate, 10 µs wide | digital: `regs`, `pulse_gen` |
-| `rst` | in | digital | 1 | synchronous reset, active high: pulse generator and pulse timing (not weights or signs) | digital: `regs`, `pulse_gen` |
+| `clk` | in | digital | 1 | system clock, **1 MHz** (LibreLane `CLOCK_PERIOD` 1000 ns). With the reset pulse timing (period 200, width 10 clk cycles) the inputs spike at the network's **5 kHz** operating rate, 10 µs wide | digital: `regs`, `pulse_gen` |
+| `rst` | in | digital | 1 | synchronous reset, active high: pulse generator, pulse timing, trim code, `cal` and input enables (not weights or signs) | digital: `regs`, `pulse_gen` |
 | `data[3:0]` | in | digital | 4 | value to write | digital: `regs` |
-| `addr[3:0]` | in | digital | 4 | register address, written every clock; `4'hF` = idle (no `wren` pin). 0–7 magnitudes (synapse k, see §3), 8–9 signs, 10–13 pulse period/width, 14 input enables (below) | digital: `regs` |
+| `addr[3:0]` | in | digital | 4 | register address, written every clock; `4'hF` = idle (no `wren` pin). 0–7 magnitudes (synapse k, see §3), 8–9 signs, 10–11 pulse period, 12 pulse width, 13 trim code, 14 `cal` and input enables (below) | digital: `regs` |
 | `out[4:0]` | out | analog → pin | 5 | spikes `{output, hidden[1:0], input[1:0]}`, full-swing 0 … VDD, ≈ 9–13 µs pulses | analog `spike[4:0]` |
-| `Iref` | in (current) | analog | 1 | bias-cell reference current, **100 nA sourced into the pin** (scales every bias; adjusting it off chip replaces a trim) | analog `Iref` |
+| `Imon` | out (current) | analog | 1 | bias current monitor: held at 1.65 V, it sinks a copy of the bias current; used only to trim (§5), otherwise may be left open | analog `Imon` |
 | `VT` | in (voltage) | analog | 1 | neuron firing threshold, **1.66 V** (high-impedance gate input) | analog `VT` |
 | `VDDA` | supply | analog | 1 | 3.3 V | analog `VDD` |
 | `VSSA` | ground | analog | 1 | 0 V, analog ground | analog `VSS` |
 | `VDDD` | supply | digital | 1 | 3.3 V, separate from `VDDA` so digital switching noise stays off the analog supply | digital VDD |
 | `VSSD` | ground | digital | 1 | 0 V, digital ground, separate from `VSSA` for the same reason | digital VSS |
 
-Total: 15 digital signal pins (`clk`, `rst`, 4 + 4 inputs, 5 outputs) + `Iref` + `VT` + 4 supplies (`VDDA`, `VSSA`, `VDDD`, `VSSD`) = **21 pads**. Open: confirm the pad limit with the organisers.
+Total: 15 digital signal pins (`clk`, `rst`, 4 + 4 inputs, 5 outputs) + `Imon` + `VT` + 4 supplies (`VDDA`, `VSSA`, `VDDD`, `VSSD`) = **21 pads**, one under the limit of 22.
 
-**Input enables (register 14).** The two input pulse channels are switched on and off by register 14
-(`INPUT EN`): write `data = 4'b00 b1 b0` to `addr = 14`, where bit i enables channel i
-(`0011` both, `0001` input 0 only, `0000` off; `data[3:2]` are ignored). `rst` clears it to `00`.
+**Input enables and `cal` (register 14).** The two input pulse channels are switched on and off by
+register 14: write `data = 4'b0 c b1 b0` to `addr = 14`, where bit i enables channel i (`0011` both,
+`0001` input 0 only, `0000` off) and `c` is `cal` (1 only while trimming, §5; `data[3]` is
+ignored). `rst` clears it to `000`.
 `pulse_gen` samples the enables only at period boundaries (every 200 µs by default), so a 3 µs register
 write takes effect at the next one.
-Below, "`in`" means this register.
-The analog biases are internal: the bias cell inside `SNN_signed` makes them from `Iref`.
+Below, "`in`" means the two enable bits.
+
+**Trim code (register 13).** The analog biases are made inside `SNN_signed` from an on-chip
+reference; the code scales its current by (14 + code) / 23, nominal at 9 (the `rst` value).
+Details: [`analog/bias/`](analog/bias/README.md).
+
+**Pulse width (register 12)** is 4 bits: 1–15 clk cycles (10 µs at 1 MHz by default), 0 = no
+pulses. The pulse period (registers 10, 11) is 8 bits in steps of 4 clk cycles: 4–1020 cycles,
+0 = 1024; the reset value 50 gives 200 µs at 1 MHz.
 
 ## 2. Internal top-level nets (digital ↔ analog macro)
 
@@ -38,19 +46,26 @@ The analog biases are internal: the bias cell inside `SNN_signed` makes them fro
 | `w[31:0]` | 32 | `snn_digital.w` → `SNN_signed.w[31:0]` | magnitude of synapse k = `w[4k+3:4k]` (0–15), static while running |
 | `s[7:0]` | 8 | `snn_digital.s` → `SNN_signed.s[7:0]` | sign of synapse k (1 = inhibitory), static while running |
 | `pulse[1:0]` | 2 | `snn_digital.pulse` → `SNN_signed.pulse[1:0]` | input spike trains, gate the input-layer DAC enables |
+| `trim[3:0]` | 4 | `snn_digital.trim` → `SNN_signed.trim[3:0]` | bias trim code (register 13), static while running |
+| `cal` | 1 | `snn_digital.cal` → `SNN_signed.cal` | 1 while trimming: code changes are glitch-free; 0 otherwise |
 | `spike[4:0]` | 5 | `SNN_signed.spike[4:0]` → chip `out[4:0]` | no logic in between (`snn_top.v`) |
 
-## 3. Analog macro `SNN_signed` pins (596.5 × 798.5 µm, all on the bottom edge, Metal2 labels)
+## 3. Analog macro `SNN_signed` pins (748.7 × 988.1 µm, all on the bottom edge, Metal2 labels)
 
-| Pin(s) | x on the bottom edge (µm) |
+The LibreLane wrapper `snn_analog` (`librelane/macros/snn_analog/`) adds supply bands and is
+752.7 × 1006.1 µm.
+
+| Pin(s) | x from the macro's left edge (µm) |
 |---|---|
-| `w[31]` … `w[0]` | 35.25 … 84.85 (1.6 µm pitch, `w[0]` rightmost) |
-| `s[7]` … `s[0]` | 86.45 … 97.65 |
-| `pulse[1]`, `pulse[0]` | 99.25, 100.85 |
-| `VDD`, `VSS` | 378.51, 380.11 |
-| `Iref` | 473.08 |
-| `VT` | 486.29 |
-| `spike[4]` … `spike[0]` | 605.63 … 612.03 |
+| `trim[3]` … `trim[0]` | 27.1 … 31.9 (1.6 µm pitch) |
+| `cal` | 33.5 |
+| `w[31]` … `w[0]` | 35.1 … 84.7 (`w[0]` rightmost) |
+| `s[7]` … `s[0]` | 86.3 … 97.5 |
+| `pulse[1]`, `pulse[0]` | 99.1, 100.7 |
+| `VDD`, `VSS` | 289.55, 291.16 |
+| `VT` | 406.3 |
+| `spike[4]` … `spike[0]` | 525.64 … 532.04 |
+| `Imon` | 601.8 |
 
 Synapse map (as in the macro's netlist):
 
@@ -63,7 +78,8 @@ Synapse map (as in the macro's netlist):
 ## 4. Supplies and domains
 
 - Analog macro: 3.3 V devices only (`nfet_03v3`, `pfet_03v3`) on `VDDA` / `VSSA`.
-  The bias cell draws ≈ 0.72 µA; the five neurons ≈ 0.3–0.5 µW each.
+  The bias generator draws ≈ 1.29 µA (plus ≈ 0.1 µA into `Imon` while it is measured); the five
+  neurons ≈ 0.3–0.5 µW each.
 - Digital (`librelane/snn_top/config.json`): cell library `gf180mcu_fd_sc_mcu7t5v0` on `VDDD` / `VSSD`,
   signed off at the 3.3 V corners (`tt_025C_3v30`, `ss_125C_3v00`, `ff_n40C_3v60`), so the digital
   outputs `w`, `s`, `pulse` swing 0–3.3 V like the macro's inputs, and no level shifters are needed.
@@ -74,8 +90,8 @@ Synapse map (as in the macro's netlist):
 ## 5. Power-up and operating procedure
 
 The weight and sign registers (addresses 0–9) have **no reset**: they power up in an arbitrary
-state, and `rst` does not change them. `rst` resets only the pulse timing (200 / 10), the input
-enables (`in = 00`) and the pulse generator. An arbitrary weight set is harmless while `in = 00`: no input pulses means no DAC is ever
+state, and `rst` does not change them. `rst` resets only the pulse timing (200 / 10), the trim
+code (9), `cal` (0), the input enables (`in = 00`) and the pulse generator. An arbitrary weight set is harmless while `in = 00`: no input pulses means no DAC is ever
 enabled, so nothing fires (scenario 1, all weights at maximum with `in = 00`, passes in every
 simulation, RTL to post-layout). Procedure:
 
@@ -83,10 +99,14 @@ simulation, RTL to post-layout). Procedure:
    `4'hF` (there is no write-enable pin), so the board must hold `addr` at `4'hF` from power-on
    (pull-ups), or registers are overwritten continuously.
 2. Run `clk` at 1 MHz and pulse `rst` for at least one clock: pulse timing 200 / 10 (10 µs pulses at
-   5 kHz), inputs off (`in = 00`), no pulses pending. Until this reset the input enable register is
-   in an arbitrary state, so apply it right after power-up.
-3. Write all 10 weight / sign registers (addresses 0–9).
-4. Then write the input enables (register 14).
+   5 kHz), trim code 9, inputs off (`in = 00`), no pulses pending. Until this reset the input
+   enable register is in an arbitrary state, so apply it right after power-up.
+3. Optional, once per chip: trim the biases. Hold `Imon` at 1.65 V, write `cal = 1` (register 14,
+   `data = 4'b0100`), step register 13 until `Imon` is closest to 102.7 nA (2.7 % above the
+   100 nA target by design), then write `cal = 0`. `rst` restores code 9, so rewrite the code after
+   a reset.
+4. Write all 10 weight / sign registers (addresses 0–9).
+5. Then write the input enables (register 14, keeping `cal = 0`).
 
 Between test cases, write `in = 00` (register 14) and wait at least 8 ms: the neurons have no
 membrane reset, and the leak needs about 8 ms to empty any membrane. A mid-run `rst` keeps the

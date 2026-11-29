@@ -20,7 +20,7 @@ currents reproduce the old voltage-biased operating point. The reference branche
 from a separate 3.3 V supply and are not in p_avg (the bias generator is shared by many
 neurons); the mirror output devices are. The reference currents are held constant over
 corners and temperature, which is what a trimmed bias generator provides
-(analog/bias/generator: +-2 % after trim). VT stays a fixed 1.66 V and Vlk a fixed voltage.
+(analog/bias: +-2 % after trim). VT stays a fixed 1.66 V and Vlk a fixed voltage.
 
 Measurements are those of neuron_nominal_tb.sch (spikes 3-7, VDD/2 crossings), specs from
 analog/neuron/sizing_context.txt. Stages:

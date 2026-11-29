@@ -6,24 +6,32 @@ MACRO snn_analog
   CLASS BLOCK ;
   FOREIGN snn_analog 0 0 ;
   ORIGIN 0 0 ;
-  SIZE 594.540 BY 818.770 ;
+  SIZE 752.690 BY 1006.090 ;
   SYMMETRY X Y ;
-  PIN Iref
+  PIN Imon
     DIRECTION INOUT ;
     USE SIGNAL ;
     PORT
       LAYER Metal2 ;
-        RECT 565.890 0.000 566.390 16.000 ;
+        RECT 603.550 0.000 604.050 16.000 ;
     END
-  END Iref
+  END Imon
   PIN VT
     DIRECTION INOUT ;
     USE SIGNAL ;
     PORT
       LAYER Metal2 ;
-        RECT 412.050 0.000 412.550 16.000 ;
+        RECT 408.050 0.000 408.550 16.000 ;
     END
   END VT
+  PIN cal
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 35.250 0.000 35.750 16.000 ;
+    END
+  END cal
   PIN pulse[1]
     DIRECTION INPUT ;
     USE SIGNAL ;
@@ -109,7 +117,7 @@ MACRO snn_analog
     USE SIGNAL ;
     PORT
       LAYER Metal2 ;
-        RECT 531.390 0.000 531.890 16.000 ;
+        RECT 527.390 0.000 527.890 16.000 ;
     END
   END spike[4]
   PIN spike[3]
@@ -117,7 +125,7 @@ MACRO snn_analog
     USE SIGNAL ;
     PORT
       LAYER Metal2 ;
-        RECT 532.990 0.000 533.490 16.000 ;
+        RECT 528.990 0.000 529.490 16.000 ;
     END
   END spike[3]
   PIN spike[2]
@@ -125,7 +133,7 @@ MACRO snn_analog
     USE SIGNAL ;
     PORT
       LAYER Metal2 ;
-        RECT 534.590 0.000 535.090 16.000 ;
+        RECT 530.590 0.000 531.090 16.000 ;
     END
   END spike[2]
   PIN spike[1]
@@ -133,7 +141,7 @@ MACRO snn_analog
     USE SIGNAL ;
     PORT
       LAYER Metal2 ;
-        RECT 536.190 0.000 536.690 16.000 ;
+        RECT 532.190 0.000 532.690 16.000 ;
     END
   END spike[1]
   PIN spike[0]
@@ -141,9 +149,41 @@ MACRO snn_analog
     USE SIGNAL ;
     PORT
       LAYER Metal2 ;
-        RECT 537.790 0.000 538.290 16.000 ;
+        RECT 533.790 0.000 534.290 16.000 ;
     END
   END spike[0]
+  PIN trim[3]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 28.850 0.000 29.350 16.000 ;
+    END
+  END trim[3]
+  PIN trim[2]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 30.450 0.000 30.950 16.000 ;
+    END
+  END trim[2]
+  PIN trim[1]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 32.050 0.000 32.550 16.000 ;
+    END
+  END trim[1]
+  PIN trim[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 33.650 0.000 34.150 16.000 ;
+    END
+  END trim[0]
   PIN w[31]
     DIRECTION INPUT ;
     USE SIGNAL ;
@@ -405,7 +445,7 @@ MACRO snn_analog
     USE POWER ;
     PORT
       LAYER Metal5 ;
-        RECT 0.500 3.200 594.040 5.200 ;
+        RECT 0.500 3.200 752.190 5.200 ;
     END
   END VDD
   PIN VSS
@@ -413,26 +453,26 @@ MACRO snn_analog
     USE GROUND ;
     PORT
       LAYER Metal5 ;
-        RECT 0.500 0.500 594.040 2.500 ;
+        RECT 0.500 0.500 752.190 2.500 ;
     END
   END VSS
   OBS
     LAYER Metal1 ;
-      RECT 2.000 16.000 592.540 816.770 ;
+      RECT 2.000 16.000 750.690 1004.090 ;
     LAYER Metal2 ;
-      RECT 2.000 16.000 592.540 816.770 ;
-      RECT 295.300 3.200 295.800 18.250 ;
-      RECT 296.910 0.500 297.410 18.250 ;
+      RECT 2.000 16.000 750.690 1004.090 ;
+      RECT 291.300 3.200 291.800 17.450 ;
+      RECT 292.910 0.500 293.410 17.450 ;
     LAYER Metal3 ;
-      RECT 2.000 16.000 592.540 816.770 ;
-      RECT 295.300 3.400 295.800 5.000 ;
-      RECT 296.910 0.700 297.410 2.300 ;
+      RECT 2.000 16.000 750.690 1004.090 ;
+      RECT 291.300 3.400 291.800 5.000 ;
+      RECT 292.910 0.700 293.410 2.300 ;
     LAYER Metal4 ;
-      RECT 2.000 16.000 592.540 816.770 ;
-      RECT 295.300 3.400 295.800 5.000 ;
-      RECT 296.910 0.700 297.410 2.300 ;
+      RECT 2.000 16.000 750.690 1004.090 ;
+      RECT 291.300 3.400 291.800 5.000 ;
+      RECT 292.910 0.700 293.410 2.300 ;
     LAYER Metal5 ;
-      RECT 2.000 16.000 592.540 816.770 ;
+      RECT 2.000 16.000 750.690 1004.090 ;
   END
 END snn_analog
 
