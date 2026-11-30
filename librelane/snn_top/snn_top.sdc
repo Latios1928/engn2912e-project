@@ -1,12 +1,13 @@
 # Timing constraints for snn_top (PNR_SDC_FILE and SIGNOFF_SDC_FILE in config.json).
 #
 # Based on LibreLane's generic base.sdc, with one difference: the analog pins
-# Iref (100 nA bias reference current) and VT (1.66 V neuron threshold) are DC
-# inputs to the analog macro, not digital signals. base.sdc puts a driving cell,
-# an input delay, an output delay and a pad load on every port, these included
-# (inout ports count as inputs and as outputs). With a minimum-size inverter
-# modelled as driving the long route to the macro, STA reported max-slew
-# violations on Iref and VT that do not exist. Here they get no timing
+# Imon (bias current monitor, held at 1.65 V off chip) and VT (1.66 V neuron
+# threshold) are DC pins of the analog macro, not digital signals. base.sdc puts
+# a driving cell, an input delay, an output delay and a pad load on every port,
+# these included (inout ports count as inputs and as outputs). With a
+# minimum-size inverter modelled as driving the long route to the macro, STA
+# reported max-slew violations on the analog pins (then Iref and VT) that do
+# not exist. Here they get no timing
 # constraints and an ideal (zero) input transition. RSZ_DONT_TOUCH_RX in
 # config.json also keeps the resizer from buffering them.
 #
@@ -19,9 +20,9 @@ create_clock [get_ports $clock_port] -name $clock_port -period $::env(CLOCK_PERI
 set clocks [get_clocks $clock_port]
 
 # Digital ports only. The analog pins are left out on purpose.
-set dig_inputs  [get_ports {rst data[*] addr[*] in[*]}]
+set dig_inputs  [get_ports {rst data[*] addr[*]}]
 set dig_outputs [get_ports {out[*]}]
-set analog_pins [get_ports {Iref VT}]
+set analog_pins [get_ports {Imon VT}]
 
 set io_delay [expr $::env(CLOCK_PERIOD) * $::env(IO_DELAY_CONSTRAINT) / 100]
 puts "\[INFO] Setting input and output delay to: $io_delay"

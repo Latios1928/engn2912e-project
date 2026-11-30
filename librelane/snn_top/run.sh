@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 librelane --manual-pdk --pdk-root /foss/pdks --pdk gf180mcuD \
     --scl gf180mcu_fd_sc_mcu7t5v0 config.json "$@" || exit $?
 
-run=$(ls -d runs/*/ | tail -1)
+run=$(ls -td runs/*/ | head -1)   # newest by time (alphabetical order picks tagged runs like runs/slew_fix/)
 mkdir -p results
 cp "$run"final/gds/snn_top.gds \
    "$run"final/metrics.json "$run"final/metrics.csv \

@@ -11,7 +11,7 @@
 //   1. the reset pulse timing (period 200, width 10 clk = 10 us every 200 us, the 5 kHz
 //      operating rate), measured on the pulse nets into the macro
 //   2. weights and signs written through data/addr reach w[31:0] / s[7:0], for several
-//      patterns, with no X
+//      patterns, with no X; trim (register 13, reset 9) reaches the bias generator
 //   3. new pulse timing written through the registers (period 20, width 3)
 //   4. one channel enabled: the other stays low; width 0: no pulses
 //   5. rst mid-run clears INPUT EN (no pulses after it) and keeps weights and signs
@@ -23,8 +23,8 @@
 module tb_gls_timing;
   localparam [3:0] IDLE = 4'hF;
   localparam [3:0] A_SIGN_LO = 4'd8, A_SIGN_HI = 4'd9;
-  localparam [3:0] A_PER_LO = 4'd10, A_PER_HI = 4'd11;
-  localparam [3:0] A_WID_LO = 4'd12, A_WID_HI = 4'd13;
+  localparam [3:0] A_PER_LO = 4'd10, A_PER_HI = 4'd11;  // period in 4-clk steps
+  localparam [3:0] A_WIDTH = 4'd12, A_TRIM = 4'd13;
   localparam [3:0] A_IN_EN = 4'd14;
   localparam real TCLK = 1000.0;  // ns, 1 MHz
   localparam real TOL = 5.0;  // ns
@@ -34,12 +34,12 @@ module tb_gls_timing;
   reg [3:0] addr = IDLE;
   reg [3:0] data = 4'h0;
   wire [4:0] out;
-  wire Iref, VT;
+  wire Imon, VT;
 
   always #500 clk = ~clk;
 
   snn_top dut (
-      .Iref(Iref),
+      .Imon(Imon),
       .VT  (VT),
       .clk (clk),
       .rst (rst),
@@ -56,6 +56,8 @@ module tb_gls_timing;
   wire [31:0] w = dut.u_snn_analog.w;
   wire [7:0] s = dut.u_snn_analog.s;
   wire [1:0] p = dut.u_snn_analog.pulse;
+  wire [3:0] trim = dut.u_snn_analog.trim;
+  wire cal = dut.u_snn_analog.cal;
 
   integer errors = 0;
   integer checks = 0;
@@ -98,12 +100,15 @@ module tb_gls_timing;
     end
   endtask
 
-  task timing(input [7:0] per, input [7:0] wid);
+  // per: period in clk cycles (a multiple of 4: the register counts 4-cycle steps);
+  // wid: width in clk cycles (0-15)
+  task timing(input [9:0] per, input [3:0] wid);
+    reg [7:0] steps;
     begin
-      write_reg(A_PER_LO, per[3:0]);
-      write_reg(A_PER_HI, per[7:4]);
-      write_reg(A_WID_LO, wid[3:0]);
-      write_reg(A_WID_HI, wid[7:4]);
+      steps = per[9:2];
+      write_reg(A_PER_LO, steps[3:0]);
+      write_reg(A_PER_HI, steps[7:4]);
+      write_reg(A_WIDTH, wid);
     end
   endtask
 
@@ -165,6 +170,11 @@ module tb_gls_timing;
     @(negedge clk);
     checks = checks + 1;
     if (p !== 2'b00) fail("pulse not 0 after reset");
+    checks = checks + 1;
+    if (trim !== 4'd9 || cal !== 1'b0) begin
+      fail("trim / cal after reset");
+      $display("  trim = %0d cal = %b, expected 9 / 0", trim, cal);
+    end
 
     // 0. Inputs off after reset: two default periods without pulses
     fork
@@ -185,6 +195,16 @@ module tb_gls_timing;
     load(32'h0000_0000, 8'h00);
     load(32'hA5C3_96E1, 8'b0110_1001);
     load(32'h1234_ABCD, 8'b1100_0011);
+
+    // 2b. Trim code (register 13) into the macro's bias generator
+    write_reg(A_TRIM, 4'd12);
+    @(negedge clk);
+    checks = checks + 1;
+    if (trim !== 4'd12) begin
+      fail("trim write");
+      $display("  trim = %0d, expected 12", trim);
+    end
+    write_reg(A_TRIM, 4'd9);
 
     // 3. New timing through the registers
     timing(8'd20, 8'd3);

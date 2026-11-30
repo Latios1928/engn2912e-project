@@ -15,7 +15,7 @@
     "CLOCK_PERIOD": 1000,
 
     "FP_SIZING": "absolute",
-    "DIE_AREA": [0, 0, 640, 910],
+    "DIE_AREA": [0, 0, 1110, 1110],
     "PL_TARGET_DENSITY_PCT": 55,
 
     "MACROS": {
@@ -41,8 +41,10 @@
     "PNR_SDC_FILE": "dir::snn_top.sdc",
     "SIGNOFF_SDC_FILE": "dir::snn_top.sdc",
     "EXTRA_EXCLUDED_CELLS": ["gf180mcu_fd_sc_mcu7t5v0__dly*"],
-    "RSZ_DONT_TOUCH_RX": "^(Iref|VT)$",
+    "RSZ_DONT_TOUCH_RX": "^(Imon|VT)$",
     "RUN_POST_GRT_DESIGN_REPAIR": true,
+    "DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+    "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
     "MAX_SLEW_VIOLATION_CORNERS": ["*"],
 
     "MAGIC_GDS_FLATGLOB": ["*"],

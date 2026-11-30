@@ -30,7 +30,7 @@ TSRC := timescale.v $(CELLS)/primitives.v $(CELLS)/gf180mcu_fd_sc_mcu7t5v0.v $(N
 # AOI / OAI / mux cells ("SDF ERROR: Unable to match ModPath"); those arcs keep the models'
 # default delays. The logs keep the messages; only the testbench's PASS / FAIL is checked.
 # FUNCTIONAL: cell models without specify blocks (zero-delay); ANALOG_PINS: the netlist
-# connects Iref / VT on the analog instance
+# connects Imon / VT on the analog instance
 timing: $(TSRC)
 	iverilog -g2012 -DFUNCTIONAL -DANALOG_PINS -s tb_gls_timing -o timing_zero.vvp $(TSRC)
 	vvp -n timing_zero.vvp > timing_zero.log 2>&1
