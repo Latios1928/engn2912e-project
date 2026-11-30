@@ -82,19 +82,28 @@ floorplan:
     hid1: xneu3
     out: xneu4
   # Row contents (left -> right), found from the netlist by top.py plan: every DAC whose Isum
-  # feeds this neuron's DPIs (stacked), the excitatory DPI with the inhibitory DPI above it, the
-  # neuron. Columns are aligned across rows:
-  #   | left channel | DACs | channel A | DPIs | channel B | neuron | channel C |
+  # feeds this neuron's DPIs, the excitatory and inhibitory DPI, the neuron. Columns are aligned
+  # across rows:
+  #   | left | DAC | A0 | DAC | A | DPI | B0 | DPI_inh | B | neuron | C |
+  # row_style side_by_side: a row's two DACs sit side by side and DPI_inh sits right of its DPI,
+  #   so the two-DAC rows (hid0, hid1, out) are no taller than the neuron. A row with one DAC uses
+  #   the DAC column next to channel A.
+  # row_style stacked: a row's DACs stacked in one column, DPI_inh above its DPI; A0 and B0 do
+  #   not exist (| left | DACs | A | DPIs | B | neuron | C |). 765 x 995 um with the bias generator,
+  #   too tall for the 1000 x 1000 um die with the digital strip; side_by_side is 852 x 819 um.
   # Every block's pins already face their channel as drawn, so nothing is mirrored.
+  row_style: side_by_side        # side_by_side | stacked
   mirror: {dac: false, dpi: false, dpi_inh: false, neuron: false}
   margin_um: 4.0                 # die edge to the outermost shapes
-  stack_gap_um: 6.0              # between stacked blocks (DAC over DAC, DPI_inh over DPI); DPI N/S pins route here
+  stack_gap_um: 6.0              # between stacked blocks (row_style stacked: DAC over DAC, DPI_inh over DPI)
   min_block_gap_um: 4.0          # place refuses closer blocks (row_111: 4 um passed DRC)
   row_gap_tracks: 8              # routing tracks between rows (spikes to the next layer's DACs)
   channels_um:                   # vertical channel widths: auto = routing demand from the netlist
     left: auto                   # (tracks x 0.8 um / track_utilisation + 2 x channel_margin_um),
-    A: auto                      # or a number in um. The route stage widens a channel by 1.4x
-    B: auto                      # where routing fails (top/<top>/growth.json; delete it to reset)
+    A0: auto                     # or a number in um. The route stage widens a channel by 1.4x
+    A: auto                      # where routing fails (top/<top>/growth.json; delete it to reset)
+    B0: auto                     # A0 / B0: side_by_side only (between the two DAC / DPI columns)
+    B: auto
     C: auto
 
   bias:

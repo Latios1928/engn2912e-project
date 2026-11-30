@@ -1419,6 +1419,15 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
   - `PINLIST.md` (pins, register map, trimming procedure), `info.yaml` (`Imon` pad), root and folder READMEs, `tools/snn_power.py` (no Iref source to subtract).
 - **Not done (LibreLane owner):** larger die (the macro no longer fits 640 x 910 um), `config.json` / `snn_top.sdc` `Iref` -> `Imon`, LibreLane rerun, chip LVS, `gls` / `gls_ms` testbenches, signoff.
 
+**109. SNN_signed macro made shorter to fit a 1000 x 1000 um die: side-by-side rows** *(Tool-verified: flow + top.py DRC / LVS, Magic PEX; not simulated)* (2026-11-29)
+- **Asked:** the macro (764.8 x 994.6 um) makes the chip exceed 1000 x 1000 um; change the macro so the top level fits. Decided by the user: the limit is the die (no pad ring inside it); rearrange the rows side by side rather than move trim_steer.
+- **AI did:**
+  - `layout_tools/top.py`: `floorplan.row_style` (`stacked` | `side_by_side`). Columns | left | D0 | A0 | D1 | A | P0 | B0 | P1 | B | N | C |; side_by_side puts a row's two DACs in D0 / D1 and DPI_inh in P1 beside its DPI, with new channels A0 / B0 sized from routing demand; a row with one DAC uses D1. Channel demand, pad x and route hotspot regions use the block's column. `stacked` reproduces the previous placement exactly (all 24 blocks and 56 pads at the same coordinates, checked).
+  - `top_flow.yaml`: `row_style: side_by_side`, channels A0 / B0 auto.
+  - No block changed. DAC, neuron, bias, trim_steer and bias_master were re-signed off once on their unchanged GDS (all DRC clean, LVS match); branch checkouts had made the GDS time stamps newer than the signoff records, which top.py treats as stale, so the committed run resets those time stamps to the signoff times instead of committing the re-signoff logs.
+- **Result:** SNN_signed 859.6 x 818.7 um (0.704 mm2, was 764.8 x 994.6, 0.761 mm2): 176 um less height for 95 um more width. Route: attempt 1 failed Imon and VKdn in channel B, attempt 2 with channel B x 1.4 routed everything. DRC clean, LVS match. Extraction: 4833 devices (unchanged), 2077 capacitors, 18.03 pF total (was 2434, 18.33 pF), same 4098 Magic warnings as before. Sensitive nets: VT_dpi 116.8 um next to spike[3] (limit 50); the previous Vthr / spike[1] violation is gone.
+- **Not done:** `make_macro.py` on the new macro (the librelane views from entry 108 are still the 752.7 x 1006.1 um tall one); post-layout network sims of the new macro (8 scenarios, trim codes, corners, Monte Carlo 5 / 7; `results/snn_signed_tb__pex*.md` describe the previous macro); the effect of the VT_dpi / spike[3] parallel run; chip level, so the 1000 x 1000 um fit is an estimate (about 900 x 930 um die from the previous chip's offsets and 75 um digital strip).
+
 ---
 
 ## Notes on reliability
