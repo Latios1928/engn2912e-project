@@ -1,0 +1,47 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: ** sch_path: /foss/designs/engn2912e-project/analog/neuron/neuron_sized_testbench.sch
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+ Reference value :  1.48469e-04
+ Reference value :  3.21189e-04
+ Reference value :  5.07589e-04
+ Reference value :  7.29949e-04
+ Reference value :  9.18868e-04
+ Reference value :  1.14219e-03
+ Reference value :  1.32519e-03
+ Reference value :  1.51062e-03
+No. of Data Rows : 40015
+t3                  =  7.61669e-04
+t4                  =  1.04839e-03
+ meas tran t7 when v(spike)=1.65 rise=7 failed!
+
+tf3                 =  8.19323e-04
+t_spike = 5.765370e-05
+v_spike_max         =  3.30104e+00 at=  7.62028e-04
+v_reset             =  9.65607e-04 at=  7.63908e-04
+trel                =  8.56422e-04
+t_refr_post = 3.709920e-05
+trst                =  7.62507e-04
+t_refr = 9.391530e-05
+ meas tran i_avg avg i(v1) from=7.616700e-04 to=vexprint9 failed!
+
+Note: Simulation executed from .control section 
+
+Error: measure  t7  when(WHEN) : out of interval
+Warning from checkvalid: vector t7 is not available or has zero length.
+Error: RHS "(t7 - t3)/4" invalid
+Warning from checkvalid: vector period is not available or has zero length.
+Error: &t7: no such variable.
+Error: RHS "" invalid
+
+Error: measure  i_avg  avg(TRIG) : bad syntax, cannot evaluate right hand side of to=vexprint9
+Warning from checkvalid: vector i_avg is not available or has zero length.
+Error: RHS "-i_avg*3.3" invalid
+Warning from checkvalid: vector p_avg is not available or has zero length.

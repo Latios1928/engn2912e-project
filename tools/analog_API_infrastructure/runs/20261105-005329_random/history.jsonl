@@ -1,0 +1,1 @@
+{"id": 1, "params": {"W_C2": 2.052e-05, "W_C1": 6.85e-06, "VT": 1.0, "Vlk": 0.42, "VKdn": 0.573}, "metrics": {"p_avg": 2.06408e-07, "t_spike": 6.3667e-06, "f_spike": 4998.99, "a_active": 7.715999999999998e-12, "a_cap": 4.679928999999999e-10}, "status": "simulated", "sim_s": 3.9, "round": 1, "source": "init", "score": 0.5599763333333332, "meets_spec": false, "t": 3.91}

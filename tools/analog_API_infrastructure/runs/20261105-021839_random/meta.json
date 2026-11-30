@@ -1,0 +1,98 @@
+{
+  "started": "20261105-021839",
+  "proposer": "random",
+  "model": null,
+  "budget": 1,
+  "batch": 4,
+  "seed": 0,
+  "base_netlist": "/foss/designs/engn2912e-project/tools/analog_API_infrastructure/runs/20261105-021839_random/base/neuron_sized_testbench.spice",
+  "space": [
+    {
+      "name": "W_C1",
+      "lo": 5e-06,
+      "hi": 1.2e-05,
+      "step": 1e-07,
+      "init": 6.9e-06,
+      "unit": "m",
+      "devices": [
+        "neuron_sized/XC1:c_width",
+        "neuron_sized/XC1:c_length"
+      ]
+    },
+    {
+      "name": "VKdn",
+      "lo": 0.45,
+      "hi": 0.65,
+      "step": 0.002,
+      "init": 0.574,
+      "unit": "V",
+      "devices": []
+    },
+    {
+      "name": "VKup",
+      "lo": 1.8,
+      "hi": 2.6,
+      "step": 0.01,
+      "init": 2.28,
+      "unit": "V",
+      "devices": []
+    },
+    {
+      "name": "VK",
+      "lo": 0.9,
+      "hi": 1.4,
+      "step": 0.01,
+      "init": 1.1,
+      "unit": "V",
+      "devices": []
+    },
+    {
+      "name": "VNA",
+      "lo": 1.6,
+      "hi": 2.4,
+      "step": 0.01,
+      "init": 2.0,
+      "unit": "V",
+      "devices": []
+    },
+    {
+      "name": "Vlk",
+      "lo": 0.3,
+      "hi": 0.45,
+      "step": 0.005,
+      "init": 0.42,
+      "unit": "V",
+      "devices": []
+    }
+  ],
+  "spec": {
+    "period": [
+      0.00019,
+      0.00021
+    ],
+    "t_spike": [
+      9e-06,
+      1.1e-05
+    ],
+    "t_refr": [
+      1.2e-05,
+      1.5e-05
+    ],
+    "v_spike_max": [
+      2.97,
+      Infinity
+    ],
+    "v_reset": [
+      -Infinity,
+      0.05
+    ],
+    "p_avg": [
+      -Infinity,
+      1e-06
+    ],
+    "a_cap": [
+      -Infinity,
+      7e-10
+    ]
+  }
+}

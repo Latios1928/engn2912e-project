@@ -1,0 +1,36 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: ** sch_path: /foss/designs/engn2912e-project/analog/neuron/neuron_sized_testbench.sch
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+ Reference value :  1.88912e-04
+ Reference value :  3.73512e-04
+ Reference value :  4.77832e-04
+ Reference value :  6.71392e-04
+ Reference value :  8.51288e-04
+ Reference value :  9.63048e-04
+ Reference value :  1.15220e-03
+ Reference value :  1.35494e-03
+ Reference value :  1.55210e-03
+No. of Data Rows : 40029
+t3                  =  5.68900e-04
+t4                  =  7.62461e-04
+t7                  =  1.34311e-03
+tf3                 =  5.76472e-04
+period = 1.935523e-04
+t_spike = 7.572700e-06
+v_spike_max         =  3.29774e+00 at=  5.69312e-04
+v_reset             =  8.82129e-04 at=  5.70632e-04
+trel                =  5.81584e-04
+t_refr_post = 5.111600e-06
+trst                =  5.69523e-04
+t_refr = 1.206070e-05
+i_avg               =  -1.12870e-07 from=  5.68900e-04 to=  1.34314e-03
+p_avg = 3.724717e-07
+Note: Simulation executed from .control section 

@@ -1,0 +1,107 @@
+** sch_path: /foss/designs/engn2912e-project/analog/neuron/neuron_sized_testbench.sch
+.include params.spice
+**.subckt neuron_sized_testbench
+V1 VDD VSS {vdd}
+V2 VSS 0 0
+Iin VDD preIN {iin}
+VMEM preIN VMEM 0
+.save i(vmem)
+x1 VSS VDD VMEM VNA Vlk VK VIp VKup VKdn Vamp_bias VT spike neuron_sized
+Vlk Vlk VSS {Vlk}
+VK VK VSS {VK}
+VNA VNA VSS {VNA}
+VKup VKup VSS {VKup}
+VKdn VKdn VSS {VKdn}
+VIp VIp VSS {VIp}
+VT VT VSS {VT}
+Vamp_bias Vamp_bias VSS {Vamp_bias}
+**** begin user architecture code
+
+.include /foss/pdks/gf180mcuD/libs.tech/ngspice/design.ngspice
+.lib /foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice typical
+.lib /foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice mimcap_typical
+
+
+
+* Biases for 5 kHz at iin = 5 nA DC (typical corner, 27 C)
+.ic v(VMEM)=0 v(spike)=0
+
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  analog/neuron/neuron_sized.sym # of pins=12
+** sym_path: /foss/designs/engn2912e-project/analog/neuron/neuron_sized.sym
+** sch_path: /foss/designs/engn2912e-project/analog/neuron/neuron_sized.sch
+.subckt neuron_sized VSS VDD VMEM VNA Vlk VK VIp VKup VKdn Vamp_bias VT spike
+*.iopin VSS
+*.iopin VDD
+*.ipin VMEM
+*.ipin VNA
+*.ipin Vlk
+*.ipin VK
+*.ipin VIp
+*.ipin VKup
+*.ipin VKdn
+*.opin spike
+*.ipin Vamp_bias
+*.ipin VT
+x1 VDD VSS VMEM VT Vamp_bias net1 spike_amplifier
+XM1 net2 net1 net4 VSS nfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM2 spike net2 net5 VSS nfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM3 net2 net1 VDD VDD pfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM4 spike net2 net3 VDD pfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM5 VMEM net2 net7 VDD pfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM6 VMEM spike net6 VSS nfet_03v3 L=5u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XC1 spike VSS cap_mim_2f0_m3m4_noshield c_width={W_C1} c_length={W_C1}
+XM7 net5 VKdn VSS VSS nfet_03v3 L=1u W=1u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM8 net4 VIp VSS VSS nfet_03v3 L=1u W=1u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM9 net7 VNA VDD VDD pfet_03v3 L=1u W=1u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM10 net6 VK VSS VSS nfet_03v3 L=1u W=1u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XC2 VMEM VSS cap_mim_2f0_m3m4_noshield c_width=22.18e-6 c_length=22.18e-6
+XM11 VMEM Vlk VSS VSS nfet_03v3 L=1u W=1u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM12 net3 VKup VDD VDD pfet_03v3 L=1u W=1u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+.ends
+
+
+* expanding   symbol:  analog/neuron/spike_amplifier.sym # of pins=6
+** sym_path: /foss/designs/engn2912e-project/analog/neuron/spike_amplifier.sym
+** sch_path: /foss/designs/engn2912e-project/analog/neuron/spike_amplifier.sch
+.subckt spike_amplifier VDD VSS VP VN VB spike_out
+*.iopin VDD
+*.iopin VSS
+*.ipin VP
+*.ipin VN
+*.ipin VB
+*.opin spike_out
+XM1 net2 VP net1 VSS nfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM2 spike_out VN net1 VSS nfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM3 net1 VB VSS VSS nfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM4 net2 net2 VDD VDD pfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+XM5 spike_out net2 VDD VDD pfet_03v3 L=0.28u W=0.22u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0
+.ends
+
+
+* ---- analysis (from sim.yaml) ----
+.control
+save v(spike) v(vmem) i(V1)
+tran 40n 1.6m 0 40n uic
+meas tran t3 when v(spike)=1.65 rise=3
+meas tran t4 when v(spike)=1.65 rise=4
+meas tran t7 when v(spike)=1.65 rise=7
+meas tran tf3 when v(spike)=1.65 fall=3
+let period = (t7 - t3)/4
+print period
+let t_spike = tf3 - t3
+print t_spike
+meas tran v_spike_max max v(spike) from=$&t3 to=$&t4
+meas tran v_reset min v(vmem) from=$&t3 to=$&t4
+let vrel = v_reset + 0.01
+meas tran trel when v(vmem)=$&vrel rise=1 td=$&tf3
+let t_refr = trel - tf3
+print t_refr
+meas tran i_avg avg i(V1) from=$&t3 to=$&t7
+let p_avg = -i_avg*3.3
+print p_avg
+.endc
+.end

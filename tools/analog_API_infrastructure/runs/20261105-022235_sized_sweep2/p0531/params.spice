@@ -1,0 +1,12 @@
+* written by netlist.write_params; do not edit
+.param vdd=3.3
+.param iin=9.5e-09
+.param VT=1.66
+.param Vamp_bias=0.535
+.param VIp=0.573
+.param Vlk=0.42
+.param VNA=1.89
+.param VKup=2.3
+.param VK=1.23
+.param VKdn=0.586
+.param W_C1=1e-05
