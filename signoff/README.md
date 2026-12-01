@@ -100,14 +100,14 @@ Across process and mismatch, the analog-only testbench passes scenarios 5 and 7 
 
 ## Open items
 
-Tracked in the [main README's TODO list](../README.md#todo): fill, the `ISOSUB` marker, the pad ring, and the faster post-layout input firing.
+Tracked in the [main README's TODO list](../README.md#todo). `python3 signoff/check_slot.py` checks the Chipathon slot rules (pin list, PR boundary, pin positions, names, pad-control pins).
 
 ## Re-running the checks
 
 From the repository root, inside the IIC-OSIC-TOOLS container:
 
 ```bash
-signoff/run_checks.sh             # full-chip LVS + gate-level tests, about 5 min
+signoff/run_checks.sh             # full-chip LVS + gate-level tests + slot rules, about 5 min
 signoff/run_checks.sh --spice     # also the post-layout mixed-signal run, about 11 min more
 signoff/run_checks.sh --collect   # only refresh signoff/results/ from the last outputs
 ```
