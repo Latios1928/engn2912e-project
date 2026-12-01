@@ -2,7 +2,8 @@
 # Re-run the chip signoff checks on the published chip (gds/snn_top.gds, verilog/gl/snn_top.v,
 # librelane/snn_top/results/) and collect the results into signoff/results/ and signoff/img/.
 #
-#   signoff/run_checks.sh             full-chip LVS + digital gate-level tests (about 5 min)
+#   signoff/run_checks.sh             full-chip LVS + digital gate-level tests (about 5 min),
+#                                     and the Chipathon slot rules (check_slot.py, seconds)
 #   signoff/run_checks.sh --spice     also the post-layout mixed-signal run, scenarios 1-8 (+11 min)
 #   signoff/run_checks.sh --collect   re-run nothing; collect from the last outputs
 #
@@ -148,7 +149,14 @@ for c in ("ss_125C_3v00", "tt_025C_3v30", "ff_n40C_3v60"):
         print(f"  {k:20s} {m[f'timing__setup__ws__corner:{k}']:8.2f}  {m[f'timing__hold__ws__corner:{k}']:6.2f}")
 EOF
 
-# ---- 5. layout pictures
+# ---- 5. Chipathon slot rules: pins, PR boundary, pad-control pins (reads only the GDS, seconds)
+F=$OUT/slot.txt
+header "$F" "Chipathon slot rules (signoff/check_slot.py)" gds/snn_top.gds
+python3 signoff/check_slot.py gds/snn_top.gds 2>&1 | sed "s|$ROOT/||g" >> "$F"
+if [ "${PIPESTATUS[0]}" -eq 0 ]; then STATUS+=("PASS  Chipathon slot rules (check_slot.py)")
+else STATUS+=("FAIL  Chipathon slot rules (check_slot.py): $(tail -1 "$F")"); fi
+
+# ---- 6. layout pictures
 python3 signoff/make_layout_png.py > /dev/null
 
 echo

@@ -107,7 +107,7 @@ Tracked in the [main README's TODO list](../README.md#todo). `python3 signoff/ch
 From the repository root, inside the IIC-OSIC-TOOLS container:
 
 ```bash
-signoff/run_checks.sh             # full-chip LVS + gate-level tests, about 5 min
+signoff/run_checks.sh             # full-chip LVS + gate-level tests + slot rules, about 5 min
 signoff/run_checks.sh --spice     # also the post-layout mixed-signal run, about 11 min more
 signoff/run_checks.sh --collect   # only refresh signoff/results/ from the last outputs
 ```

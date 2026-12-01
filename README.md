@@ -136,7 +136,8 @@ T="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_
 Notes:
 - Step 8: until fill is added, LibreLane exits non-zero on the 27 `DCF.1a` errors and `run.sh`
   skips its copy step; copy the run's `final/` files by hand (the paths are in `run.sh`).
-- After step 8, `python3 signoff/check_slot.py` checks the Chipathon slot rules.
+- Step 11 also runs `signoff/check_slot.py`, the Chipathon slot rules; it takes seconds, so run it
+  alone after step 8.
 - Step 9 also checks that every link of the chain is current, and names the step to rerun if not;
   `--layout <gds>` checks a candidate GDS before publishing.
 - Cell characterization (`analog/testbenches/`) is verification, not part of the chain: rerun it
