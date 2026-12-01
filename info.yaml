@@ -17,8 +17,8 @@ project:
   discord: "ema01710"                   # Optional: Discord username (for support / communication)
   description: "2-2-1 spiking neural network: analog leaky integrate-and-fire neurons, DPI synapses and current-steering weight DACs, with a digital register file for the 4-bit weights and an input pulse generator"
 
-  gf_def_ready: false
-  ws_def_ready: false
+  gf_def_ready: true
+  ws_def_ready: true
   drc_ready: false
   lvs_ready: false
 

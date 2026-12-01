@@ -149,8 +149,7 @@ Notes:
 Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organizers' slot rules
 (pin list, PR boundary, pin positions, pin names, pad-control pins) on `gds/snn_top.gds`.
 
-- [ ] Set `gf_def_ready` / `ws_def_ready` to `true` in `info.yaml` and get our pin DEF from the
-  organizers.
+- [ ] Get our pin DEF from the organizers (`gf_def_ready` / `ws_def_ready` are set in `info.yaml`).
 - [ ] Ask the organizers how bus bits (`out[0]`) are written in pad-control pin names, and
   whether their precheck accepts the `ISOSUB` marker (23/5).
 - [ ] Add the pad-control pins to `snn_top.v` as constants, named `<pin>_<CTRL>` as in the DEF:
@@ -162,10 +161,9 @@ Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organize
   `signoff/run_checks.sh --spice` all PASS with slot rules 5 / 5.
 - [ ] Publish the unfilled, hierarchical `gds/snn_top.gds` and `verilog/gl/snn_top.v`, refresh
   [signoff/](signoff/README.md), and set `drc_ready` / `lvs_ready` to `true` in the same commit.
-- [ ] Correct the export-control form (`docs/`): die is 1110 × 1110 µm, macro 859.6 × 818.7 µm;
-  logic is timed at 1 MHz, not 50 MHz.
 
-The organizers add fill at chip level, so the project GDS has none.
+The organizers add fill at chip level, so the project GDS has none. `gds/snn_top_filled.gds`
+(the build with fill) is kept for reference only and is not submitted.
 
 Known limitations, accepted for this tape-out: post-layout input neurons fire about 2.7× as often
 as in the schematic ([diagnosis](analog/testbenches/snn/results/snn_signed_pex_diagnosis.md)); scenarios
