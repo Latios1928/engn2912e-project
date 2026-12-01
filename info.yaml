@@ -13,7 +13,7 @@
 # ======================================================
 project:
   title: "Mixed-Signal Spiking Neural Network"   # Project title (e.g. "Simple CPU", "PLL", "ADC")
-  team: "TODO"                      # Your Team name
+  team: "ENGN2912E-2026F-Group1"     # Your Team name
   discord: "ema01710"                   # Optional: Discord username (for support / communication)
   description: "2-2-1 spiking neural network: analog leaky integrate-and-fire neurons, DPI synapses and current-steering weight DACs, with a digital register file for the 4-bit weights and an input pulse generator"
 
@@ -23,7 +23,7 @@ project:
   lvs_ready: false
 
   lvs_config: "lvs_config.json"
-  export_control: "docs/Export_Control_GF_Rev8.2_SNN.docx"   # TODO: replace with the signed PDF once the export control office signs it
+  export_control: "docs/Export_Control_GF_Rev8.2_SNN_unsigned.pdf"
 
 # Pad order = order of this list. The pad ring is split at each new
 # power/ground pair, so each domain starts with its power pad followed by its

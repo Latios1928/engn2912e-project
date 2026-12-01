@@ -149,27 +149,23 @@ Notes:
 Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organizers' slot rules
 (pin list, PR boundary, pin positions, pin names, pad-control pins) on `gds/snn_top.gds`.
 
-- [ ] **`info.yaml`**, which the organizers turn into our pin DEF: team name; ask whether
-  `export_control` (now our unsigned `.docx`) should stay; then set `gf_def_ready` / `ws_def_ready`
-  to `true` and ask for our DEF (template: `resources/info.yaml` in
-  [sscs-chipathon-2026](https://github.com/sscs-ose/sscs-chipathon-2026)). Pad order: keep the
-  current list.
-- [ ] **Pin DEF in LibreLane.** The organizers' DEF has every pin rectangle on the left and top
-  edges, pad-control pins included; LibreLane loads it with `FP_DEF_TEMPLATE`, which also moves
-  `out[4:0]` off the right edge. Pad-control pins are named `<pin>_<CTRL>` (case-sensitive): inputs
-  get `_PU`, `_PD`; `bidirectional` pads get `_PU`, `_PD`, `_CS`, `_SL`, `_IE`, `_OE`, `_PDRV0`,
-  `_PDRV1`, and their data pins are `<pin>_OUT` / `<pin>_IN`. Take the exact names from the DEF
-  (how bus bits such as `out[0]` are written is not documented), add them to `snn_top.v` as
-  constants (inputs: `PU = PD = 0`; outputs: `OE = 1`, `IE = 0`, `CS = SL = PU = PD = 0`,
-  `PDRV = 00`, 4 mA) and update `CONTROLS` / `control_name` in `signoff/check_slot.py` to match.
-- [ ] **`ISOSUB` marker** (23/5): confirm the organizers' precheck accepts it.
-- [ ] **No fill.** The organizers fill the whole chip; individual projects must not have dummy
-  fill. Publish the unfilled, hierarchical `gds/snn_top.gds`, delete `gds/snn_top_filled.gds`,
-  and accept LibreLane's density (`DCF.1a`) errors. No layers outside the 1110 × 1110 µm box.
-- [ ] **Signoff** on the final GDS: LibreLane DRC clean apart from density; chip LVS;
-  `signoff/run_checks.sh --spice` all PASS, slot rules 5 / 5. Then publish `gds/snn_top.gds` and
-  `verilog/gl/snn_top.v` (the tracked netlist is from 25 Nov, with `Iref`), refresh
+- [ ] Set `gf_def_ready` / `ws_def_ready` to `true` in `info.yaml` and get our pin DEF from the
+  organizers.
+- [ ] Ask the organizers how bus bits (`out[0]`) are written in pad-control pin names, and
+  whether their precheck accepts the `ISOSUB` marker (23/5).
+- [ ] Add the pad-control pins to `snn_top.v` as constants, named `<pin>_<CTRL>` as in the DEF:
+  inputs `_PU = _PD = 0`; `out` pads `_OE = 1`, `_IE = 0`, `_CS = _SL = _PU = _PD = 0`,
+  `_PDRV1/0 = 00` (4 mA). Rename the `out` data pins if the DEF calls them `<pin>_OUT`. Update
+  `CONTROLS` / `control_name` in `signoff/check_slot.py` to match.
+- [ ] Rerun LibreLane with the DEF (`FP_DEF_TEMPLATE`); this places every pin across from its pad.
+- [ ] Signoff on the new GDS: LibreLane DRC clean apart from density (`DCF.1a`), chip LVS,
+  `signoff/run_checks.sh --spice` all PASS with slot rules 5 / 5.
+- [ ] Publish the unfilled, hierarchical `gds/snn_top.gds` and `verilog/gl/snn_top.v`, refresh
   [signoff/](signoff/README.md), and set `drc_ready` / `lvs_ready` to `true` in the same commit.
+- [ ] Correct the export-control form (`docs/`): die is 1110 × 1110 µm, macro 859.6 × 818.7 µm;
+  logic is timed at 1 MHz, not 50 MHz.
+
+The organizers add fill at chip level, so the project GDS has none.
 
 Known limitations, accepted for this tape-out: post-layout input neurons fire about 2.7× as often
 as in the schematic ([diagnosis](analog/testbenches/snn/results/snn_signed_pex_diagnosis.md)); scenarios
