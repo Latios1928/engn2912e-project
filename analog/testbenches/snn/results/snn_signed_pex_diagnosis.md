@@ -50,7 +50,7 @@ Before the fix, the same macro with a 1:1 `DPI_inh` output mirror (Mi1 = Mi2 = 2
 - Device resizing (0.22 -> 0.5 um "W/L kept") moves the bias outputs (Vthr, VT_dpi -100 mV,
   Vamp_bias +97 mV, VNA -55 mV, VK +41 mV) but on its own keeps 8/8 passing.
 - The excess firing comes from parasitic C, not coupling. Bisection on 0.3 ms runs (VMEM_0 at
-  280 us: no C 0.93 V, full 1.75 V): removing C on bias lines, Isum islands, the DPI Vsyn node or the
+  280 us: no C 0.93 V, full 1.75 V): removing C on bias lines, Isum islands, the DPI Vsyn node, or the
   neuron's internal nodes changes nothing; removing C on the 7 internal nets of the input DAC
   (word 0) restores it (0.84 V). Those nets are the DAC switch node X (65 fF), the four branch
   nodes net1..net4 with their isolated p-well bodies (40-103 fF each) and Y / sb: ~0.35 pF the

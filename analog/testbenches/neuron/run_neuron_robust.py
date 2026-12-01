@@ -253,7 +253,7 @@ def write_md(path, by, variant, note):
     bad = [r["case"].name for rs in by.values() for r in rs if not r["sim_ok"]]
     if bad:
         L += [f"Simulations that failed to run: {', '.join(bad)} (see `runs/<name>/ngspice.log`).", ""]
-    L += [f"Every run: `{path.stem}.csv`. Netlists, logs and waveforms: `runs/robust_{variant}_*/`."]
+    L += [f"Every run: `{path.stem}.csv`. Netlists, logs, and waveforms: `runs/robust_{variant}_*/`."]
     path.write_text("\n".join(L) + "\n")
 
 

@@ -47,7 +47,7 @@ Result: **DRC clean + LVS match on the first full run** (42.8 × 46.7 µm, 5 dev
 - Step 1 (probing bus geometry) is repeated work; a `bus(dev, term)` helper now lives in
   `gen_spike_amp.py` and could move into `glayout_helpers.py`.
 - Hand-placed wire coordinates (offsets like `±0.8`, `±2.5`) needed reasoning about
-  neighbouring vias; a small router that keeps a per-layer occupancy list would remove
+  neighboring vias; a small router that keeps a per-layer occupancy list would remove
   most of it.
 
 ---
@@ -90,7 +90,7 @@ shared DNW. New: a row/channel router with a built-in short/spacing checker.
   unfiltered LVS netlist. Rule for next time: `ports_brief()` for any new primitive, and
   always filter dummy lines out of extracted netlists.
 - The first PMOS-shift idea was too strict (any x-overlap); one extra iteration before
-  modelling the real condition (NMOS track ≥ PMOS track at the same x).
+  modeling the real condition (NMOS track ≥ PMOS track at the same x).
 - Two glayout MIM-cap surprises (met5 on the bottom-plate tab; MIMTM.1 1.2 µm) cost one
   DRC/LVS round each. Both are now recorded in memory and in the generator comments.
 

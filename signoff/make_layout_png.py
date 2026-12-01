@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Render gds/snn_top.gds as signoff/img/snn_top_layout.png (plain) and
-signoff/img/snn_top_floorplan.png (with the blocks labelled).
+signoff/img/snn_top_floorplan.png (with the blocks labeled).
 
     python3 signoff/make_layout_png.py
 
-KLayout draws the layout with the PDK's layer colours; marker and boundary layers that cover
+KLayout draws the layout with the PDK's layer colors; marker and boundary layers that cover
 the whole macro (0/0, 63/0 and the ISOSUB marker 23/5) are hidden so the devices stay visible.
 The block outlines come from the GDS itself (the placed analog cells UY_* and the standard
 cells), so they follow the layout after a rebuild.
@@ -31,7 +31,7 @@ HIDE = {(0, 0), (63, 0), (23, 5)}
 PX_PER_UM = 2.0
 MARGIN = 12.0   # um around the die
 
-# label, colour, cell name
+# label, color, cell name
 BLOCKS = [
     ("DAC, one per synapse (8): weight → current", "#1f5fa8", "UY_DAC"),
     ("DPI filter, excitatory, one per neuron (5)", "#2e8b57", "UY_DPI"),

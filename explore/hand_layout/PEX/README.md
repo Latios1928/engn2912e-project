@@ -26,7 +26,7 @@ Everything runs inside the `gf180-work` container. From WSL / Windows:
      2 `cap_mim_2f0_m4m5_noshield`);
    - `wrote .../<cell>_pex_wrapper.spice`. If it says instead that the **pins differ**, a pin label is
      missing or renamed in the layout (or the symbol changed): fix the layout or the symbol, not the wrapper.
-     The one allowed difference: a layout pin `GND` or `VSUBS` (Magic's name for an unlabelled substrate)
+     The one allowed difference: a layout pin `GND` or `VSUBS` (Magic's name for an unlabeled substrate)
      that the symbol lacks, because the schematics use the global net `GND`. The wrapper ties it to ground.
 4. **Re-run the block's runners with `--pex`**, e.g. for the neuron:
    ```sh
@@ -50,7 +50,7 @@ devices and nodes in a different order from run to run. The circuit is the same 
 
 | File | What it is | Edit? |
 |---|---|---|
-| `RC_extract.sh` | Magic extraction script, copied from `puf_sim/PEX/RC_extract.sh`: flattens the cell, extracts devices, R and C (keeps C > 0.5 fF and R > 5 Ω) | only to change the extraction settings, for every cell |
+| `RC_extract.sh` | Magic extraction script, copied from `puf_sim/PEX/RC_extract.sh`: flattens the cell, extracts devices, R, and C (keeps C > 0.5 fF and R > 5 Ω) | only to change the extraction settings, for every cell |
 | `extract.sh` | Extracts one cell (what it does is listed below this table) | no |
 | `make_pex_wrapper.py` | Writes `<cell>_pex_wrapper.spice` | no |
 | `<cell>.gds` | Copy of `../<cell>.gds` that was extracted. The runners compare it with `../<cell>.gds` to detect a stale extraction | no, written by `extract.sh` |

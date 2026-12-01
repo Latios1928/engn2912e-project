@@ -51,4 +51,4 @@ Classes: *fires* >= 3 clean spikes; *few* 1-2 spikes (too slow to measure a rate
 | 5 uA | latched | 1 | - | 1.007 us | 2.006 V | 0.561-2.914 V |
 | 10 uA | latched | 1 | - | 807.1 ns | 3.300 V | 3.174-3.174 V |
 
-Plot: `neuron_rate_tb.png`. Per-point netlists, logs and waveforms: `runs/rate_sch_*/`.
+Plot: `neuron_rate_tb.png`. Per-point netlists, logs, and waveforms: `runs/rate_sch_*/`.

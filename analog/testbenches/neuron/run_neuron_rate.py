@@ -180,7 +180,7 @@ def write_md(path, s, variant, note, tmax):
                  f"{eng(r.get('t_first'), 's') if (r.get('t_first') or -1) > 0 else '-'} | "
                  f"{r.get('spike_min_end', float('nan')):.3f} V | "
                  f"{r.get('vmem_min_end', float('nan')):.3f}-{r.get('vmem_max_end', float('nan')):.3f} V |")
-    L += ["", f"Plot: `{TB}.png`. Per-point netlists, logs and waveforms: `runs/rate_{variant}_*/`."]
+    L += ["", f"Plot: `{TB}.png`. Per-point netlists, logs, and waveforms: `runs/rate_{variant}_*/`."]
     path.write_text("\n".join(L) + "\n")
 
 

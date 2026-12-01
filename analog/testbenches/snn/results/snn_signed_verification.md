@@ -54,7 +54,7 @@ Spike-count range over the 15 points (min-max):
 | 8 control for 7 (hid0 -> out = 0) | post-layout | 63-104 | 62-102 | 40-60 | 40-60 | 34-55 |
 | | schematic | 17-31 | 17-31 | 22-51 | 22-51 | 24-60 |
 
-Scenarios 1, 4 and 6 stay silent where required at every point. The input layer fires about 3.5x
+Scenarios 1, 4, and 6 stay silent where required at every point. The input layer fires about 3.5x
 more post-layout than in the schematic (the open DAC charge-kick issue, see the diagnosis note).
 
 ## Mismatch Monte Carlo
@@ -77,7 +77,7 @@ a seed sees the same mismatch, bias cell included. Chip yield = all scenarios pa
 
 **Chip yield 45 / 100.**
 
-- Every functional path works on every chip (scenarios 2, 3, 6, 8 and the silent scenario 1).
+- Every functional path works on every chip (scenarios 2, 3, 6, 8, and the silent scenario 1).
 - The losses are the two tie tests. On a failing chip the neuron that should stay silent fires
   1-50 times: excitation wins by the chip's mismatch.
 - The failures follow the synapse weights, not the presynaptic rates: in 20 of the 34 failing

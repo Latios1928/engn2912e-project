@@ -13,7 +13,7 @@
 #let pwr = rgb("#b83a3a")
 #let purple = rgb("#7c4dbd")
 
-// A labelled box: bold title, optional gray subtitle.
+// A labeled box: bold title, optional gray subtitle.
 #let card(pos, title, sub: none, color: black, fill: white, w: 150pt, name: none) = node(
   pos,
   box(width: w, align(center)[

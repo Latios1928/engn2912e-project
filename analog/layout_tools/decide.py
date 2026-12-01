@@ -406,7 +406,7 @@ def centroid_pattern(counts: dict) -> list:
     """1-D common-centroid order of device names, one entry per unit.
 
     The row is mirror-symmetric (half + odd units + reversed half), so every device's units
-    are centred on the middle of the row: a linear gradient along x cancels exactly. Inside
+    are centered on the middle of the row: a linear gradient along x cancels exactly. Inside
     the half, units are interleaved by largest deficit, so each device is spread along the row.
     1:2:4:8 (A..D) gives D C D B D C D A D C D B D C D. With more than one odd count the odd
     units share the middle, so their centroids differ by under one unit pitch.

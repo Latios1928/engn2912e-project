@@ -3,17 +3,17 @@
 
     python3 signoff/check_slot.py [gds/snn_top.gds]
 
-The organisers integrate the block into a shared pad frame, drawn as NW: pads only on the
+The organizers integrate the block into a shared pad frame, drawn as NW: pads only on the
 left and top edges, 11 each. The flow mirrors the block top-bottom into the chip's SW corner.
 Checks:
   1. pin list: at most 22 pins, in info.yaml order: slots 1-11 on the left edge (bottom to
      top), 12-22 on the top edge (left to right)
   2. PR boundary: a 0/0 rectangle (0, 0)-(SIZE, SIZE) in the top cell
-  3. pin positions: each pin labelled on its edge (x = 0 or y = SIZE), across from its pad
+  3. pin positions: each pin labeled on its edge (x = 0 or y = SIZE), across from its pad
   4. pin names: exactly as in info.yaml (case-sensitive)
   5. pad-control pins: every <pin>_<CTRL> label present (see CONTROLS)
 
-Pad centres: 100 um pitch, measured from the organisers' floorplan images. Confirm them against
+Pad centers: 100 um pitch, measured from the organizers' floorplan images. Confirm them against
 the pad-frame DEF before relying on positions to better than a few um.
 """
 import re
@@ -27,12 +27,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SIZE = 1110.0
 SLOTS = 11                 # per edge
 PITCH = 100.0
-LEFT_Y0 = 41.0             # first left-edge pad centre (bottom), um
-TOP_X0 = 67.5              # first top-edge pad centre (left), um
-TOL = 37.5                 # half a pad width: a label within this of the pad centre counts
+LEFT_Y0 = 41.0             # first left-edge pad center (bottom), um
+TOP_X0 = 67.5              # first top-edge pad center (left), um
+TOL = 37.5                 # half a pad width: a label within this of the pad center counts
 EDGE_TOL = 1.0             # how close to the edge a label must be
 # Control pins per io_type, named <pin>_<CTRL> (bus bits: <bus>_<CTRL>[i]). Assumed from the
-# pad cells (in_c / in_s: PU, PD; bi_t: OE, CS, SL, IE, PU, PD, PDRV0, PDRV1); the organisers'
+# pad cells (in_c / in_s: PU, PD; bi_t: OE, CS, SL, IE, PU, PD, PDRV0, PDRV1); the organizers'
 # exact list is still to be confirmed.
 CONTROLS = {
     "input_cmos": ["PU", "PD"],
@@ -41,7 +41,7 @@ CONTROLS = {
 }
 
 
-def pad_centre(slot):
+def pad_center(slot):
     """(edge, coordinate along it) of slot 0..21."""
     if slot < SLOTS:
         return "left", LEFT_Y0 + PITCH * slot
@@ -86,7 +86,7 @@ def main(gds):
 
     bad_pos, missing = [], []
     for slot, p in enumerate(pins):
-        edge, c = pad_centre(slot)
+        edge, c = pad_center(slot)
         pts = labels.get(p["name"], [])
         if not pts:
             missing.append(p["name"])

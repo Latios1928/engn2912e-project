@@ -99,7 +99,7 @@ floorplan:
   min_block_gap_um: 4.0          # place refuses closer blocks (row_111: 4 um passed DRC)
   row_gap_tracks: 8              # routing tracks between rows (spikes to the next layer's DACs)
   channels_um:                   # vertical channel widths: auto = routing demand from the netlist
-    left: auto                   # (tracks x 0.8 um / track_utilisation + 2 x channel_margin_um),
+    left: auto                   # (tracks x 0.8 um / track_utilization + 2 x channel_margin_um),
     A0: auto                     # or a number in um. The route stage widens a channel by 1.4x
     A: auto                      # where routing fails (top/<top>/growth.json; delete it to reset)
     B0: auto                     # A0 / B0: side_by_side only (between the two DAC / DPI columns)
@@ -131,7 +131,7 @@ routing:
   # Router (top.py route): glayout.floorplan grid router, Metal3 horizontal / Metal4 vertical,
   # 0.8 um pitch, 0.5 um wires; nothing over the blocks (each block bbox is an obstacle). Pins
   # are reached by a stub on their own layer (Metal1/2 straps and stubs, Metal3 risers).
-  track_utilisation: 0.7         # fraction of a channel's tracks the demand estimate may fill
+  track_utilization: 0.7         # fraction of a channel's tracks the demand estimate may fill
   channel_margin_um: 3.0         # free space next to each block edge in a channel (pin landings)
   detour_ratio: 0.0              # 0: no detour re-landing pass (each pass reroutes everything)
   max_iterations: 35             # rip-up / reroute rounds
@@ -169,7 +169,7 @@ routing:
 # ----------------------------------------------------------------------------- macro pins
 macro_pins:
   edge: bottom                   # DECIDE: bottom | left | right | top (set by the digital block / pads)
-  layer: Metal2                  # 0.5 x 1 um pads on the bottom edge, labelled with the net name
+  layer: Metal2                  # 0.5 x 1 um pads on the bottom edge, labeled with the net name
   order: [VDD, VSS, Imon, VT, "trim[3:0]", cal, "w[31:0]", "s[7:0]", "pulse[1:0]", "spike[4:0]"]   # LVS pin order
   spacing_um: 1.6                # pad pitch; pads sit under their net's lowest pin (fewest crossings)
   analog_pins: [Imon, VT]        # need analog pads at chip level (Imon: hold at 1.65 V, measure)

@@ -11,7 +11,7 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = os.environ.get("ADVISOR_MODEL","") #exact model slug from openrouter.ai/models
 LOG_PATH = Path(os.environ.get("ADVISOR_LOG", "advisor_log.jsonl"))
 
-SYSTEM_PROMPT = "  You are assisting with transistor sizing for a CMOS circuit in the GF180MCU 3.3 V process. You are given the tunable parameters with their bounds (SI units: metres), a table of already-simualted points with their measured metrics, and a target spec of acceptable ranges per metric. Propose new parameter sets that are likely to meet the spec. Reason from the trends in the data. Do not repeat points that were already simulated. Spread candidates out when the data is saprse; refine near the best point when it is close. Respond only wiht JSON matching the given schema. "
+SYSTEM_PROMPT = "  You are assisting with transistor sizing for a CMOS circuit in the GF180MCU 3.3 V process. You are given the tunable parameters with their bounds (SI units: meters), a table of already-simualted points with their measured metrics, and a target spec of acceptable ranges per metric. Propose new parameter sets that are likely to meet the spec. Reason from the trends in the data. Do not repeat points that were already simulated. Spread candidates out when the data is saprse; refine near the best point when it is close. Respond only wiht JSON matching the given schema. "
 
 @dataclass(frozen=True)
 class Param:

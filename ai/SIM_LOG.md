@@ -165,7 +165,7 @@ the reset gate) extends the hold a little (bottom went from ≈ 1.2 V to
 - Corners and temperature were not run.
 
 ### 2026-11-11: `DAC_binary` (1:2:4:8, multi-finger) vs `DAC` (1:2:3:4), run by the AI
-Static characterisation in the container (script and decks outside the repo, `/tmp/dacbin_sim3`). Conditions as in `DACs-DPI.sch`: Iref = 14.42 nA into a diode-connected 1u/8u NMOS for Vb, V(Isum) held at 2.5 V, en = 3.3 V, all 16 codes. The old DAC's m = k devices were expanded into k unit instances, because the PDK mismatch model scales with W·L but ignores m.
+Static characterization in the container (script and decks outside the repo, `/tmp/dacbin_sim3`). Conditions as in `DACs-DPI.sch`: Iref = 14.42 nA into a diode-connected 1u/8u NMOS for Vb, V(Isum) held at 2.5 V, en = 3.3 V, all 16 codes. The old DAC's m = k devices were expanded into k unit instances, because the PDK mismatch model scales with W·L but ignores m.
 
 | Result (tt, 27 °C) | `DAC_binary` | `DAC` (1:2:3:4) |
 |---|---|---|

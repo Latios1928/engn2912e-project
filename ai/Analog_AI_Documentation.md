@@ -24,7 +24,7 @@ and how far its output was checked. It is updated as the work continues.
 
 **Verification levels used below:**
 - **Simulated:** numbers from ngspice runs the AI made itself (only entry 28, with the user's approval).
-- **Analysed:** numbers computed by the AI from the user's own simulation output files.
+- **Analyzed:** numbers computed by the AI from the user's own simulation output files.
 - **Reasoned:** derived from reading files or from circuit theory; not simulated.
 - **Estimate:** rule-of-thumb figure that needs checking against the PDK or a layout.
 
@@ -34,7 +34,7 @@ and how far its output was checked. It is updated as the work continues.
 
 | File | Action | Date | Notes |
 |---|---|---|---|
-| `analog/neuron/SIM_LOG.md` | Created | 2026-10-26 | Running simulation log for the earlier Schmitt-trigger neuron. Results in it come from the user's simulations, analysed by the AI. |
+| `analog/neuron/SIM_LOG.md` | Created | 2026-10-26 | Running simulation log for the earlier Schmitt-trigger neuron. Results in it come from the user's simulations, analyzed by the AI. |
 | `analog/Analog_AI_Documentation.md` | Created | 2026-10-29 | This file. |
 | `digital/README.md` | Created | 2026-10-26 | Digital-side summary (outside analog scope; listed for completeness). |
 | `tools/analog_API_infrastructure/README.md` | Created | 2026-10-30 | Design document and build guide for the LLM-assisted sizing tool. No implementation code: the user writes the code. |
@@ -105,7 +105,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 
 **4. Input source for an SNN neuron** *(Reasoned)*
 - **Asked:** what input current source suits a comparator inside an SNN.
-- **AI explained:** switched (pulsed) unipolar current into a membrane capacitor with a reset, based on the behavioural models in `analog/mock/` (`dac.v`, `neuron.v`, `comparator.v`).
+- **AI explained:** switched (pulsed) unipolar current into a membrane capacitor with a reset, based on the behavioral models in `analog/mock/` (`dac.v`, `neuron.v`, `comparator.v`).
 
 ### 2026-10-26
 
@@ -117,7 +117,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 
 **7. Singular matrix at `vbias#branch`** *(Reasoned)*
 - **AI found:** the label on Vbias's + terminal said `VDD`, putting the 0.2 V source in parallel with the 3.3 V supply and leaving `reset_bias` floating.
-- **Outcome:** the user relabelled it `reset_bias`.
+- **Outcome:** the user relabeled it `reset_bias`.
 
 **8. Plotting the input current** *(Reasoned)*
 - **AI explained:** use the series ammeter's branch current (`i(vmem)`). Flagged that the ammeter's instance name must start with `V`: `iMEM` would netlist as a 0 A current source.
@@ -127,22 +127,22 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **AI explained:** it couldn't see results, because ngspice wrote them inside the container. Suggested `write`/`wrdata` with absolute `/foss/designs/...` paths.
 - **Outcome:** the user added the paths; later results were readable.
 
-**10. Staircase on MEM, no reset (ipk = 1 nA)** *(Analysed)*
+**10. Staircase on MEM, no reset (ipk = 1 nA)** *(Analyzed)*
 - **AI measured:** MEM rose ≈ 51 mV per input pulse, reaching only ≈ 0.53 V in 10 ms; VOUT stayed at 3.3 V.
 - **AI explained:** the staircase is expected for pulsed input; the neuron never reached its threshold. Also flagged a `v(out)` typo in `wrdata`.
 
-**11. Reset not fast enough (ipk = 1 µA)** *(Analysed)*
+**11. Reset not fast enough (ipk = 1 µA)** *(Analyzed)*
 - **AI measured:** about 67 spikes per input pulse; reset fall ≈ 9 ns, but MEM only dropped from ≈ 1.96 V to ≈ 1.21 V.
 - **AI explained:** the reset ends itself when MEM drops below the lower threshold. Suggested holding the reset for a fixed time (one-shot or latch), widening M1, lowering the input current, and using finer time steps.
 - **Outcome:** the user widened M1 to W = 2 µm and added C2 = 100 fF on the reset gate.
 
-**12. MEM not crossing threshold (back at ipk = 1 nA)** *(Analysed)*
+**12. MEM not crossing threshold (back at ipk = 1 nA)** *(Analyzed)*
 - **AI explained:** VP is an internal node, not the firing threshold. MEM needed ≈ 38 pulses to reach VTH+. Gave a table of ipk versus pulses-to-fire and suggested 10 nA.
 
 **13. Measuring VTH+ / VTH−** *(Reasoned)*
 - **AI suggested:** a slow `pwl` triangle on the comparator alone, with `meas tran … WHEN v(vout)=1.65 FALL=1 / RISE=1` and `plot v(vout) vs v(in)`. Explained the `pwl` syntax on request.
 
-**14. Simulation log created** *(Analysed)*
+**14. Simulation log created** *(Analyzed)*
 - **AI created** `analog/neuron/SIM_LOG.md` from the user's latest results:
   - Comparator: **VTH+ = 1.954 V, VTH− = 1.298 V** (hysteresis 0.656 V).
   - Neuron at ipk = 20 nA: fires at ≈ 1.955 V; resets only to ≈ 0.74–1.01 V in ≈ 7 ns; 8 spikes in 10 ms.
@@ -369,7 +369,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Asked:** what pulses-per-spike makes sense for this neuron when the synaptic current varies with the weights and with which inputs fire.
 - **AI explained:**
   - Because the input charge depends on the weights and on which inputs fire, there is no single N. It should be specified as a range: q(w) = w·q₁ and N(w) = ⌈Q/(w·q₁)⌉.
-- **AI derived** the ratios already built into the behavioural mock (`analog/mock/snn.v`, `neuron.v`, `dac.v`, `pulse_gen.v`: THRESHOLD 1000, GAIN 16, pulse width 2 cycles, spike length DURATION+1 = 5 cycles):
+- **AI derived** the ratios already built into the behavioral mock (`analog/mock/snn.v`, `neuron.v`, `dac.v`, `pulse_gen.v`: THRESHOLD 1000, GAIN 16, pulse width 2 cycles, spike length DURATION+1 = 5 cycles):
   - Input layer: N ≈ 5 pulses at w = 7 and ≈ 32 at w = 1.
   - Hidden and output layers: ≈ 2 presynaptic spikes at w = 7 and ≈ 13 at w = 1 (single synapse).
   - Mid-weight fan-in gives a layer gain of about 1.
@@ -599,7 +599,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
   - Weights are found offline (by hand or by training a software rate model with non-negative, quantized weights) and loaded into `rf`; there is no on-chip learning.
 - **AI found / estimated:**
   - *(Estimate)* Rates fall from layer to layer. A hidden neuron firing at 0.7 kHz into a weight-10 synapse gives about 1.1 nA average, close to the leak level that weight 1 at 5 kHz (≈ 0.76 nA) fails to overcome, so the output neuron would barely fire.
-  - The behavioural mock `analog/mock/neuron.v` has no leak, so in the mock any nonzero input eventually fires a neuron and the AND behaviour cannot appear.
+  - The behavioral mock `analog/mock/neuron.v` has no leak, so in the mock any nonzero input eventually fires a neuron and the AND behavior cannot appear.
   - `rf` stores 3-bit weights, while `DAC.sym` now takes a 4-bit code `w[3:0]` (entry 48).
 - **Not done by AI:** no file other than this log was changed; nothing was simulated for this entry.
 
@@ -690,13 +690,13 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
   - Suggested report framing: XOR as verification, merit argued from block-level costs; a coincidence-detection or rate-coded task as a better showcase.
 - **Not done by AI:** no file other than this log was changed.
 
-**57. New thread: AI-generated KLayout layouts — tooling check** *(Analysed)*
+**57. New thread: AI-generated KLayout layouts — tooling check** *(Analyzed)*
 - **Asked:** the user started a thread on having the AI generate KLayout layouts.
 - **AI did:** surveyed the repo (no analog layout exists yet; only `librelane/snn_top/results/snn_top.gds` from the digital flow). It checked the container read-only: KLayout 0.30.8, gf180mcuD PCells (`fet`, `cap_mim`, `res`, …) under `libs.tech/klayout/tech/pymacros/cells`, the DRC deck (`run_drc.py`) and the LVS deck (`run_lvs.py`, with an xschem-to-KLayout SPICE converter), and gdsfactory 9.40.1. It noted that entry 51 (`neuron_sized`) was stopped before any layout was made.
 - **Proposed:** scripted layout with KLayout Python (PCell instances → placement → routing on Metal1/Metal2 → pins), then DRC and LVS in the container against the xschem netlist. Start with a small block (DPI or DAC) before `neuron_sized`.
 - **Not done by AI:** no file other than this log was changed; no layout made yet.
 
-**58. DPI layout in KLayout, DRC + LVS clean, and a pin map for top-level integration** *(Analysed / tool-verified)*
+**58. DPI layout in KLayout, DRC + LVS clean, and a pin map for top-level integration** *(Analyzed / tool-verified)*
 - **Asked:** lay out the DPI synapse, then write a document with the pin coordinates for top-level integration. The user approved running tools in the container and adding files under `analog/neuron/layout/`.
 - **AI did:** wrote a scripted layout (`gen_dpi.py`, KLayout Python + gf180mcuD PCells), ran the PDK's KLayout DRC (variant D, incl. off-grid) and LVS in the container, and iterated until both passed. The cell is 28.0 × 26.0 µm. The four FETs are W/L 0.22/0.28 as in `DPI.sch`. C4 is a MIM cap (Metal4–Metal5, 22.36 µm square, extracted at 0.99994 pF) over the transistors.
 - **Design decisions the AI made:**
@@ -708,7 +708,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Open for the user:** whether to add a VSS pin to `DPI.sym` (or tie the NFET bodies to ground instead). The layout has not been simulated with parasitics.
 - **Not done by AI:** `DPI.sch` and `DPI.sym` were not changed.
 
-**59. `neuron_sized` layout in KLayout, DRC + LVS clean, with a VMEM coupling check** *(Analysed / tool-verified)*
+**59. `neuron_sized` layout in KLayout, DRC + LVS clean, with a VMEM coupling check** *(Analyzed / tool-verified)*
 - **Asked:** lay out the neuron with emphasis on low coupling onto VMEM, deep N-well for the NMOS, guard rings, dummy transistors for matching, and MIM caps over the transistors.
 - **AI did:** wrote `gen_neuron.py` (17 FETs, the spike amplifier flattened as A1–A5, plus C1 and C2), ran the PDK DRC (variant D, incl. off-grid) and LVS in the container until both passed, and wrote `coupling.py`. That script measures VMEM's overlaps and side-runs against every other net from the LVS net geometry. The cell is 64.56 × 32.14 µm.
 - **How each emphasis was done:**
@@ -722,7 +722,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **LVS reference:** `neuron_sized_lvs_ref.spice` = the `neuron_sized.sch` devices and nets, with C1/C2 written as `cap_mim_2f0fF` and the 8 dummies added.
 - **Not done:** no parasitic extraction or post-layout simulation; no pin-map document yet. `neuron_sized.sch`, `neuron_sized.sym` and `spike_amplifier.*` were not changed.
 
-**60. `neuron_sized` layout, revision 2: dummy rings and shielded switching lines** *(Analysed / tool-verified)*
+**60. `neuron_sized` layout, revision 2: dummy rings and shielded switching lines** *(Analyzed / tool-verified)*
 - **Asked (user's layout review of entry 59):** (1) many parallel M1 lines, which is a problem especially for spike (DC bias lines matter less); (2) the dummies only sat at the row ends. The user wants a ring of dummies around the critical NMOS and PMOS transistors, trading area for matching because the neuron has subthreshold parts.
 - **AI did:** rewrote `gen_neuron.py` and regenerated the LVS reference. DRC is clean (variant D, incl. off-grid) and LVS matches ("Congratulations! Netlists match", 17 devices + 2 caps + 46 dummies). The cell grew from 64.56 × 32.14 to 73.76 × 44.85 µm.
 - **Dummy rings:** the AI treated as critical the NMOS A1, A2, A3, M7, M8, M10, M11 and the PMOS A4, A5, M9, M12.
@@ -750,7 +750,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
   - Metal3 is free: with MIM option B the cap is the Metal4 bottom plate plus the FuseTop top plate, contacted by Via4 to Metal5. The cells use Metal3 only for small pads in the via stacks outside the caps.
   - The constraint is the PDK LVS deck, not physics: it drops any Via2/Via3 under FuseTop, so Metal3 may cross under a cap but must change layer outside the FuseTop area. The bottom plate is reachable only from above (MIMTM.10), and other Metal4 must stay ≥ 1.2 µm from it (MIMTM.1).
   - Top-level Metal3 over the neuron sits below the VSS plate, so the plate does not shield it from the cell's own M1/M2. The AI advised keeping switching top-level routes off the neuron and DPI.
-  - Packed DC bias lines are acceptable: neighbours that do not move inject nothing. The risk is a switching net coupling onto any bias line, because the bias nodes are high-impedance gate nodes for subthreshold devices.
+  - Packed DC bias lines are acceptable: neighbors that do not move inject nothing. The risk is a switching net coupling onto any bias line, because the bias nodes are high-impedance gate nodes for subthreshold devices.
   - In the current layout, no switching line runs beside a bias line. The remaining contact is net1's vertical M2 stub crossing four bias tracks (Vamp_bias, VIp, VKdn, VKup; 0.16 µm² each). Spike's C1 plate over the bias tracks is screened by the VSS bottom plate.
   - *(Estimate)* About 0.05 fF per crossing against about 10 fF on a bias node gives a transient on the order of 10–20 mV for a 3.3 V step. That is significant for a subthreshold gate if the bias source is high-impedance. Mitigations: low-impedance bias drivers or local decoupling (MOS caps) on the bias lines, or putting net1's track below the bias tracks.
 - **Not done by AI:** no files changed other than this log; nothing simulated.
@@ -768,13 +768,13 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Recommendation:** re-route net1 below the bias tracks (no area, lowers Cc); add decoupling at the bias generators, sized so τ is much longer than the aggressor pulse width and much shorter than the bias reprogramming time; per-neuron decaps only if simulation shows a need.
 - **Not done by AI:** no files changed other than this log; nothing simulated.
 
-**63. Coordinates of the net1 wiring in `neuron_sized.gds`** *(Analysed)*
+**63. Coordinates of the net1 wiring in `neuron_sized.gds`** *(Analyzed)*
 - **Asked:** the coordinates of the net1 line.
-- **AI did:** read net1's geometry from the LVS database of the current layout (revision 2, entry 60). net1's M1 track is (23.49, 23.41)–(49.54, 23.81) µm, centre y 23.61. Its M2 risers are: from the A2 drain at x 28.94–29.34 (y 11.37–23.81, crossing the Vamp_bias, VIp and VKdn tracks); from the A5 drain at x 23.59–23.99 (y 23.41–33.47, crossing VKup); and to the M1/M3 gates at x 48.41–49.44 (y 11.96–32.87). The shields are at y 22.81 (VSS) and 24.41 (VDD).
+- **AI did:** read net1's geometry from the LVS database of the current layout (revision 2, entry 60). net1's M1 track is (23.49, 23.41)–(49.54, 23.81) µm, center y 23.61. Its M2 risers are: from the A2 drain at x 28.94–29.34 (y 11.37–23.81, crossing the Vamp_bias, VIp and VKdn tracks); from the A5 drain at x 23.59–23.99 (y 23.41–33.47, crossing VKup); and to the M1/M3 gates at x 48.41–49.44 (y 11.96–32.87). The shields are at y 22.81 (VSS) and 24.41 (VDD).
 - **Not done by AI:** no files changed other than this log.
 
-**64. DAC layout: deep N-well, dummy ring, shielded routing, labelled pins** *(Analysed / tool-verified)*
-- **Asked:** a layout of the current bias DAC (`DAC.sch`) with deep N-well for the NMOS, a dummy-transistor ring around the transistors, no parallel routing next to sensitive nodes, and labelled pins.
+**64. DAC layout: deep N-well, dummy ring, shielded routing, labeled pins** *(Analyzed / tool-verified)*
+- **Asked:** a layout of the current bias DAC (`DAC.sch`) with deep N-well for the NMOS, a dummy-transistor ring around the transistors, no parallel routing next to sensitive nodes, and labeled pins.
 - **AI did:** wrote `gen_dac.py` and the LVS reference. DRC is clean (variant D, incl. off-grid; the `mslot` table crashes in the PDK deck as before). LVS matches ("Congratulations! Netlists match"; 21 devices + 28 dummies, substrate net GND). Cell: 172.08 × 33.13 µm.
 - **Circuit facts used:** the DAC is all NMOS (no PMOS to ring). The weights are multipliers on unit devices: sources M2/M4/M6/M8 = 1/2/3/4 units of W/L 1/8 µm; switches M1/M3/M5/M7 = 1/2/3/4 units of 0.22/0.28 µm. The switches' bodies are tied to their sources (the branch nodes net4/net2/net3/net1); Men's body is GND.
 - **Layout:**
@@ -786,27 +786,27 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
     - X and Isum run above the switches between GND shield tracks.
     - Vb stays inside the array: M2 on the gate contacts plus a riser to the pin.
     - The branch nodes run in their own channel with a GND shield between each pair (added after the first coupling check showed 75–88 µm side-by-side runs, now 0).
-  - **Pins (Metal2 at the edge, labelled):** left Isum, en, w[0]–w[3]; right Vb, VDD, GND. GND is also on the Metal1 substrate ring.
-- **Remaining adjacency (geometric):** only inside devices: switch drain/gate/source of neighbouring switches (X–w[3] 8.9 µm, X–net1 6.1 µm) and each unit's drain next to its own Vb gate contact.
+  - **Pins (Metal2 at the edge, labeled):** left Isum, en, w[0]–w[3]; right Vb, VDD, GND. GND is also on the Metal1 substrate ring.
+- **Remaining adjacency (geometric):** only inside devices: switch drain/gate/source of neighboring switches (X–w[3] 8.9 µm, X–net1 6.1 µm) and each unit's drain next to its own Vb gate contact.
 - **Open for the user:**
   - add VDD and GND pins to `DAC.sym` (GND is a global in the schematic);
   - the area: 172 × 33 µm per DAC, and the SNN uses 23 DACs. The switch wells could be stacked to shorten the cell if needed.
 - **Not done:** no parasitic extraction or post-layout simulation. `DAC.sch` and `DAC.sym` were not changed.
 - **User decision (2026-11-11):** keep the DAC as laid out (172 × 33 µm); no compaction of the switch wells.
 
-**65. DAC: parallel horizontal tracks alternate between Metal1 and Metal3** *(Analysed / tool-verified)*
+**65. DAC: parallel horizontal tracks alternate between Metal1 and Metal3** *(Analyzed / tool-verified)*
 - **Asked:** the DAC layout still had many parallel wires; alternate the parallel horizontal traces between M3 and M1 to reduce coupling capacitance.
-- **AI did:** changed `gen_dac.py` so that neighbouring horizontal tracks are never on the same layer (the DAC has no MIM cap, so Via2 is allowed anywhere):
+- **AI did:** changed `gen_dac.py` so that neighboring horizontal tracks are never on the same layer (the DAC has no MIM cap, so Via2 is allowed anywhere):
   - X, Isum and the branch nodes move to Metal3, with the GND shields on Metal1 between them.
   - The digital channel alternates en M3, w[0] M1, w[1] M3, w[2] M1, w[3] M3.
   - The M2 stubs land on M3 tracks with Via2.
   - The branch tracks now cross the array guard ring on M3 instead of through M2 jumpers.
   - DRC clean (incl. off-grid), LVS matched, cell size and pin positions unchanged (172.08 × 33.13 µm).
-- **Result (geometric, same-layer side-run within 1 µm, before → after):** w[2]–w[3] 60.9 → 4.7 µm, w[1]–w[2] 42.2 → 4.7, w[0]–w[1] 26.3 → 4.7, en–w[0] 13.4 → 4.7 (the remainder is the M2 pin stubs at the cell edge). Total over all signal pairs: 281.5 → 157.6 µm. X, Isum and the branch nodes were already shielded and are unchanged. Their remaining adjacency is short vertical device-level proximity (a switch drain next to a neighbouring switch's source strap or gate; unit drain stubs ending at the Vb gate line), which layer alternation does not affect.
-- **Note:** the metric counts only same-layer neighbours; the diagonal M1–M3 coupling that remains is smaller but not zero. No capacitance extraction was run.
+- **Result (geometric, same-layer side-run within 1 µm, before → after):** w[2]–w[3] 60.9 → 4.7 µm, w[1]–w[2] 42.2 → 4.7, w[0]–w[1] 26.3 → 4.7, en–w[0] 13.4 → 4.7 (the remainder is the M2 pin stubs at the cell edge). Total over all signal pairs: 281.5 → 157.6 µm. X, Isum and the branch nodes were already shielded and are unchanged. Their remaining adjacency is short vertical device-level proximity (a switch drain next to a neighboring switch's source strap or gate; unit drain stubs ending at the Vb gate line), which layer alternation does not affect.
+- **Note:** the metric counts only same-layer neighbors; the diagonal M1–M3 coupling that remains is smaller but not zero. No capacitance extraction was run.
 - **Not done:** no parasitic extraction or post-layout simulation; not committed.
 
-**66. Binary 1:2:4:8 DAC schematic with fingers** *(Analysed)*
+**66. Binary 1:2:4:8 DAC schematic with fingers** *(Analyzed)*
 - **Asked:** change the DAC weights from 1:2:3:4 to binary 1:2:4:8, whether fingers can be used, and an updated schematic based on `DAC.sch`.
 - **AI did:** created `analog/neuron/DAC_binary.sch` and `DAC_binary.sym` (same pins as `DAC.sym`) by script from `DAC.sch`.
   - Each branch is one multi-finger device with m = 1: switch W = k × 0.22 µm (L 0.28 µm) and current source W = k × 1 µm (L 8 µm), nf = k, for k = 1, 2, 4, 8 (M1/M2, M3/M4, M5/M6, M7/M8).
@@ -815,7 +815,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **AI explained:**
   - Fingers and m are electrically equivalent here, because the symbol's W is the total width and AD/AS are computed per finger.
   - Fingers share diffusion, which slightly lowers the drain capacitance on X and the branch nodes.
-  - For matching, the layout can still split the 15 unit fingers into a 3 × 5 common-centroid array (A at the centre, B/C/D point-symmetric, so every centroid can be exact), and LVS combines parallel fingers.
+  - For matching, the layout can still split the 15 unit fingers into a 3 × 5 common-centroid array (A at the center, B/C/D point-symmetric, so every centroid can be exact), and LVS combines parallel fingers.
   - Full-scale current rises from 10 to 15 units.
   - The repo README plans sign-magnitude weights (3 magnitude bits 1:2:4 plus a sign switch); this schematic follows the user's request for 4 binary bits instead.
 - **Not done:** not simulated; existing instances (`DAC_tb`, `DACs-DPI`, `DACs-DPI-neuron`, `snn_analog`) still use `DAC.sym`; the DAC layout still matches the 1:2:3:4 `DAC.sch`.
@@ -832,11 +832,11 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Found:** multi-finger devices need `ngbehavior=hsa` (the container default). A run-directory `.spiceinit` that drops it makes nf devices bin by total W and read about 3.7 % low. The first run hit this; it was corrected and rerun.
 - **Not done by AI:** no repo testbench was added; no transient/DPI-chain simulation; `DAC.sch` and its users unchanged.
 
-**68. Layout of the binary DAC (`DAC_binary.sch`)** *(Analysed / tool-verified)*
+**68. Layout of the binary DAC (`DAC_binary.sch`)** *(Analyzed / tool-verified)*
 - **Asked:** lay out the binary 1:2:4:8 DAC (entries 66–67).
 - **AI did:** wrote `gen_dac_binary.py` (derived from `gen_dac.py`) and an LVS reference written from the real schematic devices (W = k × unit, nf = k). DRC is clean (variant D, incl. off-grid; `mslot` crashes in the PDK deck as before). LVS matches ("Congratulations! Netlists match", with `--combine`, which merges parallel devices in both netlists so the unit fingers compare against the schematic's multi-finger devices). Cell: 187.88 × 40.70 µm.
 - **Layout:**
-  - **Common centroid:** the 15 unit sources form a point-symmetric 3 × 5 array (top D C D C D / middle B D A D B / bottom D C D C D; A = ×1 at the centre), chosen from the 89 routable point-symmetric placements. Every branch centroid is exactly at the array centre, and no two same-branch units touch.
+  - **Common centroid:** the 15 unit sources form a point-symmetric 3 × 5 array (top D C D C D / middle B D A D B / bottom D C D C D; A = ×1 at the center), chosen from the 89 routable point-symmetric placements. Every branch centroid is exactly at the array center, and no two same-branch units touch.
   - **Dummy ring:** full, 5 × 7 positions, 20 dummies. The switch rows have 1/2/4/8 unit switches with end dummies.
   - **Wells:** deep N-well with isolated switch wells as in entry 64.
   - **Routing:**
@@ -846,7 +846,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Remaining adjacency (geometric):** only device-level proximity, scaled by the larger branch D: net1–X 36.9 µm and w[3]–X 21.5 µm in the ×8 switch row, and Vb–net1 21.7 µm (unit drain stubs ending at the Vb gate lines). No long horizontal signal-to-signal runs.
 - **Not done:** no parasitic extraction or post-layout simulation; the DAC users still instantiate `DAC.sym`.
 
-**69. Binary DAC: full dummy rings around the switch rows** *(Analysed / tool-verified)*
+**69. Binary DAC: full dummy rings around the switch rows** *(Analyzed / tool-verified)*
 - **Asked:** the weighted switch transistors only had dummies at the row ends; put rings around them, trading area for matching.
 - **AI did:** changed `gen_dac_binary.py` so that each switch well (the ×1/×2/×4/×8 switches, and Men) holds a dummy ring: an identical 0.22/0.28 µm dummy directly above and below every device of the row plus the end dummies (3 × (k + 2) positions per branch; 52 new dummies). All are tied to the well's body net (branch node, or GND for Men). Each switch's source/body joins the dummy above it; its X (drain) and gate stubs cross the dummy rows on Metal2.
 - **Checks:** DRC clean (incl. off-grid). LVS matched with the extended reference (`DAC_binary_lvs_ref.spice`, `--combine`).
@@ -919,7 +919,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
   - Agree with the team on the weight format: `DAC_signed` wraps the 1:2:3:4 DAC with a separate sign pin, while `main` plans sign-magnitude (bit 3) and has `DAC_binary`. Check with the branch author about porting to 2-2-1.
 - **Not done by AI:** no git command that changes the repo was run, and no file other than this log was changed.
 
-**74. 2-2-1 SNN schematic with an inhibitory output synapse (`snn_analog_inh`)** *(Analysed / tool-verified by netlisting)*
+**74. 2-2-1 SNN schematic with an inhibitory output synapse (`snn_analog_inh`)** *(Analyzed / tool-verified by netlisting)*
 - **Asked:** an updated SNN schematic with 2 input DACs and neurons, 4 DAC + DPI pairs into 2 hidden neurons, 2 signed DACs with an inhibitory DPI, and the output neuron. The user chose: a new copy (original untouched), separate sign pins `s[1:0]`, an own `VT_inh` bias with shared `Vthr`, and netlisting in the container.
 - **AI did:**
   - Created `analog/snn/snn_analog_inh.sch` from `snn_analog.sch` by script.
@@ -972,7 +972,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
   - routing is M2 stubs onto M3 tracks, with nothing routed over a block; the generator checks the spacing of every top-level M2/M3 shape;
   - a bottom channel carries the VDD/VSS M2 buses and the spike[0..3] taps back to the next layer's DAC enables;
   - DPI_inh's Iout reaches VMEM_4 through the gap between DPI4 and DPI_inh;
-  - all pins are on the bottom edge (M3, labelled). The blocks' GND is VSS.
+  - all pins are on the bottom edge (M3, labeled). The blocks' GND is VSS.
 - **LVS setup:** block GDS files are read into one layout with SkipNewCell, so that DAC_signed's DAC subcell is the same cell as the plain DACs. Without this, LVS flattened a duplicate `DAC$1` and DAC_signed did not match.
 - **New files:** `SNN_lvs_ref.spice` (hierarchical: every block's own LVS reference plus the top-level netlist) and `run_snn_checks.sh`.
 - **Checks:** DRC (variant D) clean. LVS matches for all 7 circuits (SNN, neuron_sized, DPI, DPI_inh, DPI_sized, DAC, DAC_signed).
@@ -1082,7 +1082,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
   - no transient check of switching-line coupling onto the long, high-impedance bias tracks;
   - about 105 × 59 µm right of the bias cell is unused.
 
-**Well-bias audit of the SNN layout** *(Analysed / tool-verified)*
+**Well-bias audit of the SNN layout** *(Analyzed / tool-verified)*
 - **Asked:** make sure the isolated P-wells are properly biased.
 - **AI did:** wrote `layout/well_bias_check.py` (run from `run_snn_checks.sh`, report `layout/SNN_well_bias.md`). For every isolated P-well (LVPWELL), deep N-well, N-well and the substrate, it:
   - finds the wells and their taps from the drawn layers;
@@ -1133,7 +1133,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 
 ### 2026-11-17
 
-**76. Block diagrams of the cell-level and top-level layout flows** *(Analysed, from reading the code and docs)*
+**76. Block diagrams of the cell-level and top-level layout flows** *(Analyzed, from reading the code and docs)*
 - **Asked:** block diagrams of the cell-level and top-level layout flows in `analog/layout_tools`.
 - **AI did:** read `flow.py`, `AGENT_BRIEF.md`, `flow_cells.yaml`, `TOPLEVEL_FLOW.md`, `top_flow.yaml` and the section headers of `glayout_floorplan.py`. Drew two diagrams in the chat only (no file written):
   - **Cell flow (`flow.py`):** table → decide → build → signoff → sim (optional). Inputs: the schematic with `flow_cells.yaml`, `layout_policy.yaml` defaults, and designer answers or edits to decide. Each stage's files go to `flow/<cell>/`. Signoff's Magic extraction is fed back through `parasitic_calib.json` into build's parasitic predictor.
@@ -1141,7 +1141,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Noted:** the top flow is a design draft only. `top.py` does not exist yet; `top/row_111/` is a hand-scripted single-row prototype.
 - **Not done by AI:** no code or layout changed; only this log.
 
-**77. Token efficiency: layout flow vs asking the AI to build from scratch** *(Analysed, from TOKEN_LOG.md and artifact sizes; token figures are chars/4 estimates)*
+**77. Token efficiency: layout flow vs asking the AI to build from scratch** *(Analyzed, from TOKEN_LOG.md and artifact sizes; token figures are chars/4 estimates)*
 - **Asked:** where the flow (especially the gLayout parts) costs fewer tokens than asking the AI to build a layout from scratch with no infrastructure.
 - **AI found:**
   - **Tool output:** the DPI's `drc.log` is 705,579 chars (≈176k tokens). Its `signoff.json` is 726 chars (≈180 tokens). `lvs.log` is ≈6k tokens.
@@ -1154,7 +1154,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Not verified:** the per-cell figure is an estimate. `api_driver.py`, which would print measured usage, has not been run.
 - **Not done by AI:** no code changed; only this log.
 
-**78. How the `table` stage and `table.json` work** *(Analysed, from reading `flow.py`, `glayout_netlist.py` and `flow/DPI/table.json`)*
+**78. How the `table` stage and `table.json` work** *(Analyzed, from reading `flow.py`, `glayout_netlist.py` and `flow/DPI/table.json`)*
 - **Asked:** how `table.json` works.
 - **AI explained:**
   - **What runs:** `st_table` → `_cell()`. It netlists the .sch with xschem, then `parse_spice` flattens subcircuits (`x1.M3` → `x1_M3`). It keeps only `nfet_03v3`, `pfet_03v3` and `cap_mim*` devices and stops on any other model. `legalize()` widens W < 0.5 µm to 0.5 µm and scales L (the DPI's 0.22/0.28 → 0.5/0.64), snaps W to the 10 nm grid, and turns `m` copies into fingers. Then `connect` fixes from `flow_cells.yaml` are applied.
@@ -1164,12 +1164,12 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 
 ### 2026-11-18
 
-**79. Readiness for top-level integration of the 2-2-1 SNN** *(Analysed, from the flow files and signoff results)*
+**79. Readiness for top-level integration of the 2-2-1 SNN** *(Analyzed, from the flow files and signoff results)*
 - **Asked:** whether the top-level integration could be run.
 - **AI found:** all five blocks signed off with edge pins; `top.py` did not exist; `top_flow.yaml` disagreed with the built pins; the `row_111` test predated the pin changes; open DECIDE items still at defaults.
 - **Not done by AI:** nothing changed.
 
-**80. Pin differences between `top_flow.yaml` and the built cells** *(Analysed / tool-verified against every `_pins.json`)*
+**80. Pin differences between `top_flow.yaml` and the built cells** *(Analyzed / tool-verified against every `_pins.json`)*
 - **AI did:** found that pin sides come only from `flow_cells.yaml` and layers from `two_row`; removed the duplicate `pin_sides` from `top_flow.yaml` and wrote the as-built pin table there and in `TOPLEVEL_FLOW.md`.
 
 **81. Three pin changes: bias pins S, DPI_inh_min Vthr N / VT S, neuron supplies on both sides** *(Tool-verified: real DRC + LVS)*
@@ -1246,7 +1246,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Not done by AI:** no tool was run; no file other than this log was changed.
 
 
-**93. How gLayout is used in the layout flow, and why it is more efficient** *(Analysed, from reading the flow code and entries 75 and 77)*
+**93. How gLayout is used in the layout flow, and why it is more efficient** *(Analyzed, from reading the flow code and entries 75 and 77)*
 - **Asked:** how exactly gLayout is used, and why it makes things more efficient.
 - **AI found:**
   - gLayout supplies the geometry primitives: `nmos`/`pmos` (via `glayout_helpers.fet`), `tapring` and `via_stack` (in `glayout_rings`), `mimcap`, and `straight/L/c_route`.
@@ -1273,7 +1273,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Asked:** an analogy for how the flow saved effort.
 - **AI explained:** hand generators are like building each house from raw lumber, measured on site, with the building code learned through failed inspections. The flow adds:
   - code-compliant prefab parts (gLayout primitives);
-  - labelled connection points (named ports);
+  - labeled connection points (named ports);
   - a standard floor-plan template (`two_row` plus a `flow_cells.yaml` entry);
   - a site foreman (`decide`);
   - tagged pipes and wires (net-tagged shapes);
@@ -1337,7 +1337,7 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
 - **Not done by AI:** no simulation; no file other than this log was changed.
 
 
-**101. Trim for the DAC: is there a schematic, is it laid out, can the cell flow lay it out?** *(Analysed, from file reads; tool-checked: the flow's netlist parser and xschem netlisting in the container, output to /tmp only)* (2026-11-21)
+**101. Trim for the DAC: is there a schematic, is it laid out, can the cell flow lay it out?** *(Analyzed, from file reads; tool-checked: the flow's netlist parser and xschem netlisting in the container, output to /tmp only)* (2026-11-21)
 - **Asked:** a project status summary; whether a trim schematic exists for the DAC; whether it has been laid out; then to run the cell-level layout flow on it.
 - **AI found:**
   - No DAC has trim pins. The 4-bit trim is in the bias path: `analog/Bias/generator/trim_steer.sch` (with `bias_master.sch` and `bias_generator.sch`) trims Iref, so it scales every DAC's LSB together through `Vb`. There is also the earlier `analog/Bias/bias_gen.sch` (resistor-segment trim, no `VT_inh`) and the Verilog-A model `mixed/addr4_trim/trim_iref.va`.

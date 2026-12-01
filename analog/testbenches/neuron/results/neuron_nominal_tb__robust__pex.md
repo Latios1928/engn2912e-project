@@ -89,4 +89,4 @@ Tolerance sign: (+, x) means raising the bias makes spec x fail first; (-, x) lo
 | v_reset (mV) | 0.9032 | 0.00818 | 0.87 | 0.9212 | 100 / 100 |
 | p_avg (uW) | 0.4257 | 0.13 | 0.2424 | 0.7767 | 100 / 100 |
 
-Every run: `neuron_nominal_tb__robust__pex.csv`. Netlists, logs and waveforms: `runs/robust_pex_*/`.
+Every run: `neuron_nominal_tb__robust__pex.csv`. Netlists, logs, and waveforms: `runs/robust_pex_*/`.

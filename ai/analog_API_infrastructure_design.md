@@ -272,7 +272,7 @@ These bugs in the current draft stop it from importing or working:
 | `meets_spec` | body is a copy of `_key` (uses undefined `params`, `space`) | return whether every spec metric is present, not `None`, and within `[lo, hi]` |
 | `_schema` | `{"type","string"}` is a **set**, not a dict (same for `"array"`) | `{"type": "string"}`, `{"type": "array", "items": …}` |
 | `_schema` | missing comma after the `"properties"` dict | add `,` |
-| `SYSTEM_PROMPT` | typos ("simualted", "saprse", "wiht") and leading spaces | clean up; typos in prompts can slightly change model behaviour |
+| `SYSTEM_PROMPT` | typos ("simualted", "saprse", "wiht") and leading spaces | clean up; typos in prompts can slightly change model behavior |
 | imports | `random`, `time`, `json` unused so far | keep them for retry/backoff and logging |
 
 ---

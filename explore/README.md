@@ -19,7 +19,7 @@ All of these are in `main`'s history; check out or `git show` the commit listed.
 |---|---|---|
 | Behavioral analog model `mock/` (Verilog DAC / neuron / comparator) and its end-to-end testbench | gate-level timing testbench and mixed-signal runs | `fd146c6` |
 | XOR study on the unsigned network (`analog/testbenches/xor/`) | the signed network's scenarios 5–8 | `fd146c6` |
-| Hand-drawn cell layouts (`DAC_signed`, `DAC_binary`, `DPI`, `DPI_inh`, `bias_cell`, spike amplifier, comparator) and the hand-assembled macro `SNN.gds`, in the `old/` folders | `analog/layout_tools/` (gLayout flow and `top.py`) | `2647ca2` |
+| Hand-drawn cell layouts (`DAC_signed`, `DAC_binary`, `DPI`, `DPI_inh`, `bias_cell`, spike amplifier, comparator), and the hand-assembled macro `SNN.gds`, in the `old/` folders | `analog/layout_tools/` (gLayout flow and `top.py`) | `2647ca2` |
 | Archived cells and their testbenches (`old/` folders), including the Schmitt-trigger neuron `neuron_old.sch` and the partly signed network `snn_analog_inh.sch` | the current cells in `analog/` | `2647ca2` |
 | Register file with a `wren` pin (`digital/rf.v`), the first trim register and its Verilog-A reference (`mixed/addr4_trim/`) | `digital/regs.v` (4-bit address, no `wren`; trim code in register 13) | `eb84041` |
 | `Iref` chip pin (100 nA from off chip into the bias cell) | the on-chip bias generator and the `Imon` pin | `fd146c6` |

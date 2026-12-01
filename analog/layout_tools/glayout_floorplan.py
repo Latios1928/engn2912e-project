@@ -57,20 +57,20 @@ from glayout_rings import dummy_ring, dnw_guard, nwell_guard
 from glayout_router import Router, pack_tracks, PITCH, WIRE
 
 GAP = 0.6            # device-to-device gap in a row
-CH_MARGIN = 0.9      # ring metal -> first/last channel track (centre)
-CAP_GAP = 2.0        # spine centre -> MIM plate: 0.25 + MIMTM.1 (1.2) + margin
+CH_MARGIN = 0.9      # ring metal -> first/last channel track (center)
+CAP_GAP = 2.0        # spine center -> MIM plate: 0.25 + MIMTM.1 (1.2) + margin
 CAP_PITCH = 1.6      # met5 link columns: 1.0 wire + 0.44 space + margin
 MIM_KEEPOUT = 1.3    # cell outline past a MIM plate (MIMTM.1 1.2 + margin), for top-level routers
-MIM_TRACK_CLEAR = 1.2 + WIRE / 2 + 0.1   # met4 track centre -> plate edge (MIMTM.1 1.2), over_devices
-MIM_VIA_CLEAR = 1.0  # via2/via3 centre -> plate edge: LVS ignores vias under FuseTop (over_devices)
+MIM_TRACK_CLEAR = 1.2 + WIRE / 2 + 0.1   # met4 track center -> plate edge (MIMTM.1 1.2), over_devices
+MIM_VIA_CLEAR = 1.0  # via2/via3 center -> plate edge: LVS ignores vias under FuseTop (over_devices)
 GROUND = ("VSS", "GND", "0")
 PIN_BLANK_TRACKS = 2 # empty channel tracks between two edge-pin tracks (pin pitch = (1 + this) x 0.8 um).
                      # 1 (1.6 um) still walled VMEM in on glayout.floorplan's router (row_111 test)
 RES_CLEAR = 1.6      # last N/S riser column -> resistor block (RES_MK edge); >= 2.4 um from the rows,
                      # so n-well >= 2.9 um from the PMOS n-well (NW.2b 1.4) and the DNWs (NW.3 3.1)
 RES_GAP = 1.4        # resistor block to resistor block (NW.2b)
-RES_RISER = 0.45     # A / B riser offset from the head-pad centre (a one-bar resistor has both)
-ISLAND_GAP = 0.4     # guard bbox to guard bbox. 0 put neighbouring substrate-ring metal
+RES_RISER = 0.45     # A / B riser offset from the head-pad center (a one-bar resistor has both)
+ISLAND_GAP = 0.4     # guard bbox to guard bbox. 0 put neighboring substrate-ring metal
                      # < M1.2a 0.23 / M2.2a 0.28 apart where guards of different heights meet;
                      # DNWELLs end up > 5.7 um apart (DN.2a 2.5, DN.2b 5.42)
 
@@ -98,7 +98,7 @@ DBU = 0.005      # GF180 database unit (um)
 
 def _snap(v: float) -> float:
     """Round a move to the database grid. A device whose height is an odd multiple of 5 nm has
-    its centre on 2.5 nm; centring it there puts every shape off-grid, and the GDS writer's
+    its center on 2.5 nm; centering it there puts every shape off-grid, and the GDS writer's
     rounding then makes 0.225 um contacts, 0.265 um vias and slivers (bias, W = 1.435 um)."""
     return round(v / DBU) * DBU
 
@@ -116,7 +116,7 @@ def _row(top, fets):
 
 
 def _risers(refs, fets):
-    """(net, x, y_bus, channel, tag) per terminal: S at left end, D at right end, G centre."""
+    """(net, x, y_bus, channel, tag) per terminal: S at left end, D at right end, G center."""
     out = []
     for f in fets:
         r = refs[f.name]
@@ -179,7 +179,7 @@ def two_row(cell, name: str, order_n=None, order_p=None, dummy_l: float = 1.0,
     res_seg: longest bar of an n-well resistor (um); default: about the height of the rows."""
     if cap_place not in ("beside", "over_devices"):
         raise ValueError(f"cap_place {cap_place!r}: use beside or over_devices")
-    # one ground name: the layout's substrate / guard rings are labelled VSS, so a cell that
+    # one ground name: the layout's substrate / guard rings are labeled VSS, so a cell that
     # calls its ground GND or 0 (DAC, DAC_signed) is drawn and LVS-referenced as VSS
     alias = [n for n in GROUND if n != "VSS"]
     hit = set()
@@ -390,7 +390,7 @@ def two_row(cell, name: str, order_n=None, order_p=None, dummy_l: float = 1.0,
                 idx = {k: remap[v] for k, v in idx.items()}
             # edge pins at least 2 tracks apart: a top-level router lands a via just outside
             # the cell for every pin; at 1 track pitch a middle pin is walled in by its
-            # neighbours' landings (row_111 test: VMEM between Vamp_bias and VT)
+            # neighbors' landings (row_111 test: VMEM between Vamp_bias and VT)
             pin_tr = {i for net, i in idx.items() if net in pins and net not in ("VSS", "VDD")}
             if pin_tr:
                 new, k, prev = {}, 0, False
@@ -484,8 +484,8 @@ def two_row(cell, name: str, order_n=None, order_p=None, dummy_l: float = 1.0,
         R.wire("met3", (x, min(ys + [yt])), (x, max(ys + [yt])), net, tag=tag)
 
     # ------------------------------------------------------------------ resistors
-    # blocks centred on the rows; each end: via stack met1 -> met3 on its head pad, met3 riser
-    # to its net's mid track (A left of the pad centre, B right: a one-bar resistor has both)
+    # blocks centered on the rows; each end: via stack met1 -> met3 on its head pad, met3 riser
+    # to its net's mid track (A left of the pad center, B right: a one-bar resistor has both)
     y_rows = (n_ymin + ng.ref.ymax) / 2
     for r, b, x0 in zip(res, res_blk, P["res_x"]):
         moved(b, _snap(x0 - b.ref.xmin), _snap(y_rows - b.ref.center[1]))
@@ -536,16 +536,16 @@ def two_row(cell, name: str, order_n=None, order_p=None, dummy_l: float = 1.0,
     # ------------------------------------------------------------------ pins
     notes = []
     lab = pdk.get_glayer("met4_label")
-    labelled = set()
+    labeled = set()
     for (ch, net), y in track_y.items():
-        if net in pins and net not in ("VSS", "VDD") and net not in labelled:
+        if net in pins and net not in ("VSS", "VDD") and net not in labeled:
             top.add_label(text=net, position=(tracks[ch][0][net][0] + 0.1, y), layer=lab)
-            labelled.add(net)
+            labeled.add(net)
     for net, port in (("VSS", g.ports["sub_S_top_met_S"]), ("VDD", ng.ports["body_N_top_met_N"])):
         top.add_label(text=net, position=(port.center[0], _ring_y(port)),
                       layer=pdk.get_glayer("met2_label"))
     for p in pins:
-        if p not in labelled | {"VSS", "VDD"}:
+        if p not in labeled | {"VSS", "VDD"}:
             notes.append(f"pin {p} has no metal in this cell (unconnected in the netlist?)")
 
     # ------------------------------------------------------------------ edge pins

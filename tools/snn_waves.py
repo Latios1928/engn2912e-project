@@ -25,7 +25,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-BLUE, FILL, GRID, RED, GREY = "#1f5fa8", "#e8f0fa", "#888888", "#d9534f", "#f2f2f2"
+BLUE, FILL, GRID, RED, GRAY = "#1f5fa8", "#e8f0fa", "#888888", "#d9534f", "#f2f2f2"
 VTH = 1.65                                      # logic threshold (V), as SpiceBind uses
 NEURONS = ["input 0", "input 1", "hidden 0", "hidden 1", "output"]   # spike[0..4]
 
@@ -145,7 +145,7 @@ class Wave:
         y0 = self._y0()
         self.ax.plot(x, y0 + np.clip(v, 0, vmax) / vmax * self.h, color=color, lw=1.2)
         self.ax.plot([x[0], x[-1]], [y0, y0], color="#cccccc", lw=0.6)
-        if note:   # small grey note in the gap above the row (e.g. the neuron's input weights)
+        if note:   # small gray note in the gap above the row (e.g. the neuron's input weights)
             self.ax.text(x[0] + (x[-1] - x[0]) * 0.005, y0 + self.h + 0.06, note, ha="left",
                          va="bottom", fontsize=8.5, color="#666666", family="monospace")
         self.labels.append((y0, label))
@@ -236,8 +236,8 @@ def main():
     segs, insegs = [], []
     for k, t_load, t0, t1 in win:
         _, inv, exp, path, _ = SCENARIOS.get(k, ("", 0, None, "run", {}))
-        segs += [(t_load * ms, t0 * ms, f"{k}: settle", GREY), (t0 * ms, t1 * ms, path, None)]
-        insegs += [(t_load * ms, t0 * ms, "00", GREY), (t0 * ms, t1 * ms, f"{inv:02b}", None)]
+        segs += [(t_load * ms, t0 * ms, f"{k}: settle", GRAY), (t0 * ms, t1 * ms, path, None)]
+        insegs += [(t_load * ms, t0 * ms, "00", GRAY), (t0 * ms, t1 * ms, f"{inv:02b}", None)]
     w.bus("scenario", segs)
     w.bus("in", insegs)
     for i in range(2):

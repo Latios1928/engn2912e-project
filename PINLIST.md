@@ -10,7 +10,7 @@ Sources: `snn_top.v`, `digital/regs.v`, `SNN_signed.gds` (pin labels),
 | Pin | Dir | Domain | Width | Function | Connects to |
 |---|---|---|---|---|---|
 | `clk` | in | digital | 1 | system clock, **1 MHz** (LibreLane `CLOCK_PERIOD` 1000 ns). With the reset pulse timing (period 200, width 10 clk cycles) the inputs spike at the network's **5 kHz** operating rate, 10 µs wide | digital: `regs`, `pulse_gen` |
-| `rst` | in | digital | 1 | synchronous reset, active high: pulse generator, pulse timing, trim code, `cal` and input enables (not weights or signs) | digital: `regs`, `pulse_gen` |
+| `rst` | in | digital | 1 | synchronous reset, active high: pulse generator, pulse timing, trim code, `cal`, and input enables (not weights or signs) | digital: `regs`, `pulse_gen` |
 | `data[3:0]` | in | digital | 4 | value to write | digital: `regs` |
 | `addr[3:0]` | in | digital | 4 | register address, written every clock; `4'hF` = idle (no `wren` pin). 0–7 magnitudes (synapse k, see §3), 8–9 signs, 10–11 pulse period, 12 pulse width, 13 trim code, 14 `cal` and input enables (below) | digital: `regs` |
 | `out[4:0]` | out | analog → pin | 5 | spikes `{output, hidden[1:0], input[1:0]}`, full-swing 0 … VDD, ≈ 9–13 µs pulses | analog `spike[4:0]` |
@@ -26,11 +26,11 @@ Total: 15 digital signal pins (`clk`, `rst`, 4 + 4 inputs, 5 outputs) + `Imon` +
 **Pad slots.** The Chipathon integrates the block (team E01, slot A) into a shared pad frame. The
 block is drawn as NW (1110 × 1110 µm, pads on its left and top edges only, 11 each) and the flow
 mirrors it top-bottom into the chip's SW corner. Pads follow the order of `info.yaml`; each pin is
-labelled on its edge across from its pad (`signoff/check_slot.py` checks this). Pad centres in the
-block's own coordinates (100 µm pitch, measured from the organisers' floorplan; confirm against
+labeled on its edge across from its pad (`signoff/check_slot.py` checks this). Pad centers in the
+block's own coordinates (100 µm pitch, measured from the organizers' floorplan; confirm against
 their pad-frame DEF):
 
-| Slot | Edge | Centre (µm) | Pin |
+| Slot | Edge | Center (µm) | Pin |
 |---|---|---|---|
 | 1–11 | left, x = 0 | y = 41, 141, …, 1041 | `VDDD`, `VSSD`, `clk`, `rst`, `data[0:3]`, `addr[0:2]` |
 | 12–22 | top, y = 1110 | x = 67.5, 167.5, …, 1067.5 | `addr[3]`, `out[0:4]`, `VDDA`, `VSSA`, `Imon`, `VT`, (unused) |

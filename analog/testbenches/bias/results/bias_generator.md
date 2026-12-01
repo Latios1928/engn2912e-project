@@ -32,7 +32,7 @@ Simulated in ngspice on `biasgen.spice`, where every unit is its own device, so 
 
 1. **Nominal.** Ibias = 100.00 nA. Every bias equals its value from an ideal 100 nA source to 0.01 mV: Vb 0.616, Vlk 0.425, VKdn 0.588, VIp 0.573, Vamp_bias 0.535, VK 1.220, VNA 1.930, VKup 2.350, Vthr 2.909, VT_dpi 2.900, VT_inh 2.790 V.
 2. **Trim law.** Ibias is within 0.01 % of (14 + code) × 4.348 nA at every code, monotonic and linear (Vb 0.592 V at code 0 to 0.628 V at code 15).
-3. **Process and temperature, after trim.** Untrimmed Ibias is 79–81 nA at ss and 125–129 nA at ff. The code whose Imon is closest to 102.7 nA (PINLIST.md §5) is 14–15 at ss, 4 at ff and 9–10 elsewhere. That puts Ibias within −1.9 % / +2.1 % at all 5 corners × 0 / 27 / 85 °C.
+3. **Process and temperature, after trim.** Untrimmed Ibias is 79–81 nA at ss and 125–129 nA at ff. The code whose Imon is closest to 102.7 nA (PINLIST.md §5) is 14–15 at ss, 4 at ff, and 9–10 elsewhere. That puts Ibias within −1.9 % / +2.1 % at all 5 corners × 0 / 27 / 85 °C.
    - A chip trimmed once at 27 °C stays within −3.3 % / +1.0 % from 0 to 85 °C.
 4. **Supply.** Ibias 98.2 nA at 2.97 V and 102.7 nA at 3.63 V (±10 %).
 5. **Start-up.** Supply ramps of 10 ns, 1 µs, 100 µs and 10 ms, all nodes from 0 V, 5 corners × 0 / 27 / 85 °C: 60 / 60 settle within 1 %.

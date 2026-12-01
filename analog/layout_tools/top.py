@@ -241,7 +241,7 @@ def _block_files(c: dict, symbol: str) -> dict:
                 pins=(HERE / b["pins"]).resolve(), signoff=None)
 
 
-def _unlabelled(src: Path, out: Path) -> None:
+def _unlabeled(src: Path, out: Path) -> None:
     """Copy of a block GDS without text: the flat top must carry only top-level labels."""
     import klayout.db as kdb
     ly = kdb.Layout()
@@ -303,7 +303,7 @@ def st_abstract(top):
         if extra:
             problems.append(f"{cell}: block pins {extra} not in symbol {sym}")
         gds = ad / f"{cell}_nolabels.gds"
-        _unlabelled(Path(f["gds"]), gds)
+        _unlabeled(Path(f["gds"]), gds)
         ab = dict(cell=cell, symbol=sym, kind=kind_of(cell), source=c["blocks"][sym]["source"],
                   gds=str(gds), gds_src=str(f["gds"]), lvs_ref=str(f["lvs_ref"]), lvs_pins=ref_pins,
                   bbox=[x0, y0, x1, y1], size=[round(x1 - x0, 4), round(y1 - y0, 4)], ports=pins["ports"],
@@ -484,7 +484,7 @@ def layout_geometry(top: str, growth: dict | None = None) -> dict:
     fp, rt = c["floorplan"], c["routing"]
     growth = growth if growth is not None else _growth(top)
     pitch = 0.8                                     # router track pitch on met3 / met4 (RouterTech)
-    util = float(rt.get("track_utilisation", 0.7))
+    util = float(rt.get("track_utilization", 0.7))
     edge = float(rt.get("channel_margin_um", 3.0))
     inst = nl["instances"]
 

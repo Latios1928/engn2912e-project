@@ -2,13 +2,13 @@
 
 Architecture of the chip: [main README](../README.md#architecture).
 
-This page summarises the signoff state of the full chip, as published on this branch, and how to re-run every check.
+This page summarizes the signoff state of the full chip, as published on this branch, and how to re-run every check.
 
 | | |
 |---|---|
 | Layout | [`gds/snn_top.gds`](../gds/snn_top.gds) (640 × 910 µm, top cell `snn_top`) |
 | Gate-level netlist | [`verilog/gl/snn_top.v`](../verilog/gl/snn_top.v) |
-| Pins, supplies, power-up and test procedure | [`PINLIST.md`](../PINLIST.md) |
+| Pins, supplies, power-up, and test procedure | [`PINLIST.md`](../PINLIST.md) |
 | LibreLane run | `RUN_2026-11-24_03-27-16` ([`librelane/snn_top/results/`](../librelane/snn_top/results)) |
 | Collected results | [`signoff/results/`](results) (re-run with [`run_checks.sh`](run_checks.sh)) |
 
@@ -25,7 +25,7 @@ This page summarises the signoff state of the full chip, as published on this br
 | Mixed-signal gate-level simulation, **post-layout** analog macro, scenarios 1–8 | ✅ PASS, all 8 | [gls_ms_pex](results/gls_ms_pex.txt) |
 | Mixed-signal gate-level simulation, schematic analog macro, scenarios 1–8 | ✅ PASS, all 8 | [gls_ms](results/gls_ms.txt) |
 
-Still open before tape-out: fill, the pad ring, and confirming with the organisers that their precheck accepts the `ISOSUB` marker layer (see [Open items](#open-items)).
+Still open before tape-out: fill, the pad ring, and confirming with the organizers that their precheck accepts the `ISOSUB` marker layer (see [Open items](#open-items)).
 
 ## Physical verification
 

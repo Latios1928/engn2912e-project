@@ -2,7 +2,7 @@
 
 Characterization of the analog cells and of the network. Each block has a folder with xschem
 testbenches (`*_tb.sch`) and runner scripts (`run_*.py`) that netlist the same schematics, run
-them across sweeps, process corners, temperature, supply and mismatch, and write reports to the
+them across sweeps, process corners, temperature, supply, and mismatch, and write reports to the
 folder's `results/` (`.md` / `.csv` / `.png`; post-layout runs end in `__pex`).
 
 | Folder | Device under test | Runners |
@@ -19,7 +19,7 @@ broken for the cell runners: it expects the hand-layout era's extractions in
 
 ## Running
 
-Start xschem from the project root or from `analog/neuron`, `analog/DAC` or `analog/DPI`: their
+Start xschem from the project root or from `analog/neuron`, `analog/DAC`, or `analog/DPI`: their
 `xschemrc` files source the root one, which puts every cell folder on the symbol path. In the GUI,
 *Netlist* then *Simulate*; each testbench plots its waveforms and prints `RES name=value` lines.
 

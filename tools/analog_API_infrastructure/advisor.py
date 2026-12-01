@@ -41,7 +41,7 @@ KEEP_RECENT = 20
 SYSTEM_PROMPT = (
     "You are assisting with transistor and bias sizing for an analog CMOS circuit "
     "in the GF180MCU 3.3 V process. You are given the tunable parameters with their "
-    "bounds and grid steps (SI units: metres, volts), a target spec of acceptable "
+    "bounds and grid steps (SI units: meters, volts), a target spec of acceptable "
     "ranges per metric, and a table of already-simulated points with their measured "
     "metrics (nan = the measurement failed, e.g. the circuit did not spike). "
     "Propose new parameter sets that are likely to meet the spec. Reason from the "

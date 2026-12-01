@@ -46,7 +46,7 @@ GRID = 0.01          # bar lengths: gdsfactory's rectangle rounds sizes to 10 nm
 class ResBlock:
     name: str
     ref: object                  # reference of the block in `top`
-    pads: dict                   # "A" / "B" -> (x, y) of the end-head met1 pad centre
+    pads: dict                   # "A" / "B" -> (x, y) of the end-head met1 pad center
     spice: list                  # LVS reference lines
     bodies: list                 # [(x0, y0, x1, y1)] NWELL and RES_MK per bar, `top` coordinates
     met1: list = field(default_factory=list)   # [(x0, y0, x1, y1, net, tag)] for the router
@@ -142,8 +142,8 @@ def nwell_res(pdk, top, name: str, w: float, l: float, a: str, b: str, bulk: str
     spice = [f"X{rname}_s{k} {nets[k]} {nets[k + 1]} {bulk} nwell r_width={w:g}e-6 r_length={sl:g}e-6"
              for k, sl in enumerate(segs)] if n > 1 else \
             [f"X{rname} {a} {b} {bulk} nwell r_width={w:g}e-6 r_length={segs[0]:g}e-6"]
-    centre = lambda p: ((p[0] + p[2]) / 2, (p[1] + p[3]) / 2)
-    return ResBlock(name, ref, {"A": centre(pad_a), "B": centre(pad_b)}, spice, bodies, met1, segs)
+    center = lambda p: ((p[0] + p[2]) / 2, (p[1] + p[3]) / 2)
+    return ResBlock(name, ref, {"A": center(pad_a), "B": center(pad_b)}, spice, bodies, met1, segs)
 
 
 def moved(blk: ResBlock, dx: float, dy: float) -> ResBlock:

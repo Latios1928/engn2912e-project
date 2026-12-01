@@ -5,7 +5,7 @@ an analog 2-2-1 network of leaky integrate-and-fire neurons with 8 signed synaps
 digital interface that loads the weights and generates the input spike trains.
 
 Signoff state of the chip (layout, every check, how to re-run them): [signoff/](signoff/README.md).
-Pins, supplies and the power-up / test procedure: [PINLIST.md](PINLIST.md).
+Pins, supplies, and the power-up / test procedure: [PINLIST.md](PINLIST.md).
 
 ## Architecture
 
@@ -99,14 +99,14 @@ only by the LVS decks, and no mask is made from it.
 | `analog/layout_tools/` | layout of the cells (`flow/`) and of the macro (`top/SNN_signed/`) |
 | `librelane/` | the chip build: macro wrapper (`macros/snn_analog/`), LibreLane config, chip LVS, gate-level simulations (`snn_top/gls`, `snn_top/gls_ms`) |
 | `gds/`, `verilog/gl/`, `info.yaml`, `lvs_config.json` | published chip layout and netlist, and the submission metadata |
-| `PINLIST.md` | pins, supplies, power-up and test procedure |
+| `PINLIST.md` | pins, supplies, power-up, and test procedure |
 
 **Verification:** `signoff/` (chip-level results and `run_checks.sh`), `mixed/` (RTL + macro in
-ngspice), `analog/testbenches/` (cell and network characterization).
+ngspice), and `analog/testbenches/` (cell and network characterization).
 
 **Not on the chip:** [`explore/`](explore/README.md) (design exploration, and where earlier
 designs went), [`ai/`](ai/README.md) (specs given to the AI and the AI records), `slides/`,
-`docs/` (export-control forms), `tools/` (waveform and power plot scripts).
+`docs/` (export-control forms), and `tools/` (waveform and power plot scripts).
 
 ## Build and verification flow
 

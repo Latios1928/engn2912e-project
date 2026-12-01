@@ -181,7 +181,7 @@ def write_md(path, rows, variant, note, tmax):
     bad = [r for r in rows if not r["ok"]]
     if bad:
         L += [f"Failed simulations: {len(bad)} (see `runs/`)."]
-    L += [f"Plot: `{TB}.png`. Per-point netlists, logs and waveforms: `runs/pulse_{variant}_*/`."]
+    L += [f"Plot: `{TB}.png`. Per-point netlists, logs, and waveforms: `runs/pulse_{variant}_*/`."]
     path.write_text("\n".join(L) + "\n")
 
 

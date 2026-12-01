@@ -5,7 +5,7 @@
 # threshold) are DC pins of the analog macro, not digital signals. base.sdc puts
 # a driving cell, an input delay, an output delay and a pad load on every port,
 # these included (inout ports count as inputs and as outputs). With a
-# minimum-size inverter modelled as driving the long route to the macro, STA
+# minimum-size inverter modeled as driving the long route to the macro, STA
 # reported max-slew violations on the analog pins (then Iref and VT) that do
 # not exist. Here they get no timing
 # constraints and an ideal (zero) input transition. RSZ_DONT_TOUCH_RX in

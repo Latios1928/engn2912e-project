@@ -177,7 +177,7 @@ _STORE_CACHE: dict = {}
 def calibrate(shapes: dict, pex_spice: str | Path, cell: str, nets=None,
               gds: str | Path | None = None) -> dict:
     """Extraction -> predictor feedback. Compares the raw prediction with Magic's per-net C
-    for every net named in both (Magic names only labelled nets; internal a_123# nodes get
+    for every net named in both (Magic names only labeled nets; internal a_123# nodes get
     the cell default), stores per-net factors + history for `cell`, updates the global
     default. Returns a summary dict (also what the flow writes to signoff.json)."""
     import datetime

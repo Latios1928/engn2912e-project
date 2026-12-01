@@ -55,4 +55,4 @@ Shortest interval at which every pulse fires: 28 us (nominal spike width + refra
 | 40 us | 60 | 60 | 1.00 |
 | 60 us | 60 | 60 | 1.00 |
 
-Plot: `neuron_pulse_tb.png`. Per-point netlists, logs and waveforms: `runs/pulse_pex_*/`.
+Plot: `neuron_pulse_tb.png`. Per-point netlists, logs, and waveforms: `runs/pulse_pex_*/`.

@@ -29,7 +29,7 @@ RUNS = HERE / "runs"
 REF = {"vdd": 3.3, "vthr": 2.9, "vtau": 0.40, "iw": 5e-9, "tpw": 100e-6, "rate": 1e3}
 
 # Provisional targets at the reference point. The AI chose these around the
-# simulated typical behaviour; they are not project specs. Replace them once
+# simulated typical behavior; they are not project specs. Replace them once
 # the synapse requirements are set. (lo, hi); None = no limit.
 SPECS = {
     "gain_op": (0.5, 3.0),

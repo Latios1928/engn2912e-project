@@ -47,7 +47,7 @@ Specs (`analog/neuron/sizing_context.txt`): period 190-210 us, t_spike 9-11 us, 
 
 ## Best set over 15 PVT points
 
-Objective: number of passing points, then the mean and worst normalized spec margin (1 = spec centre, 0 = spec limit). Result: **5 / 15 pass**, worst margin -10.00.
+Objective: number of passing points, then the mean and worst normalized spec margin (1 = spec center, 0 = spec limit). Result: **5 / 15 pass**, worst margin -10.00.
 
 `{"INA": 7.1842, "IKup": 0.7824, "Ik": 22.1359, "IIp": 34.143, "IKdn": 34.2, "I_ampbias": 195.3023, "Vlk": 0.3725}`
 

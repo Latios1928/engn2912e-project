@@ -28,7 +28,7 @@ analog/neuron/sizing_context.txt. Stages:
   sens   each bias x0.5 / x0.7 / x1.4 / x2 at tt 27 C
   opt    coordinate search over the 7 biases, objective = worst-case margin over the
          15 corner/temperature points (tt/ss/ff/sf/fs x 0/27/85 C)
-  final  the best set over the 15 points, and the tt-centred set for comparison
+  final  the best set over the 15 points, and the tt-centered set for comparison
 Writes results/neuron_ibias_tb.md and .csv; runs in runs/ibias_<case>/.
 """
 
@@ -337,7 +337,7 @@ def main():
         cs, key = pvt_eval(best, text, a.jobs, "final")
         report += ["## Best set over 15 PVT points", "",
                    f"Objective: number of passing points, then the mean and worst normalized "
-                   f"spec margin (1 = spec centre, 0 = spec limit). Result: **{key[0]} / 15 pass**, "
+                   f"spec margin (1 = spec center, 0 = spec limit). Result: **{key[0]} / 15 pass**, "
                    f"worst margin {key[1]:+.2f}.", "",
                    "`" + json.dumps(fmt_params(best)) + "`", ""] + table(cs, ["corner", "T (C)"]) + [""]
         rows += [dict(stage="final", case=f"{c.corner}{c.temp:g}", corner=c.corner, temp=c.temp,
