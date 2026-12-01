@@ -100,7 +100,7 @@ Across process and mismatch, the analog-only testbench passes scenarios 5 and 7 
 
 ## Open items
 
-Tracked in the [main README's TODO list](../README.md#todo): fill, the `ISOSUB` marker, the pad ring, and the faster post-layout input firing.
+Tracked in the [main README's TODO list](../README.md#todo). `python3 signoff/check_slot.py` checks the Chipathon slot rules (pin list, PR boundary, pin positions, names, pad-control pins).
 
 ## Re-running the checks
 

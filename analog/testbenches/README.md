@@ -14,7 +14,8 @@ folder's `results/` (`.md` / `.csv` / `.png`; post-layout runs end in `__pex`).
 
 `tbtools.py` holds the shared parts: netlisting, corner / temperature / parameter substitution,
 running ngspice and reading results. `tbpex.py` adds the post-layout option `--pex` (currently
-broken for the cell runners: see TODO in the [main README](../../README.md#analog)).
+broken for the cell runners: it expects the hand-layout era's extractions in
+`explore/hand_layout/PEX/`, not the flow's `analog/layout_tools/flow/<cell>/<cell>_pex.spice`).
 
 ## Running
 
