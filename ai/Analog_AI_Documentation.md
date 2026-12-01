@@ -7,7 +7,7 @@ and how far its output was checked. It is updated as the work continues.
 - **Tool:** Claude Code (desktop app), model Claude Opus 5.5 (Anthropic)
 - **User:** Ray Wu
 - **Started:** 2026-10-25
-- **Last updated:** 2026-11-28
+- **Last updated:** 2026-11-30
 
 ---
 
@@ -1427,6 +1427,12 @@ Until entry 44, no existing schematic (`.sch`/`.sym`) or SPICE file had been edi
   - No block changed. DAC, neuron, bias, trim_steer and bias_master were re-signed off once on their unchanged GDS (all DRC clean, LVS match); branch checkouts had made the GDS time stamps newer than the signoff records, which top.py treats as stale, so the committed run resets those time stamps to the signoff times instead of committing the re-signoff logs.
 - **Result:** SNN_signed 859.6 x 818.7 um (0.704 mm2, was 764.8 x 994.6, 0.761 mm2): 176 um less height for 95 um more width. Route: attempt 1 failed Imon and VKdn in channel B, attempt 2 with channel B x 1.4 routed everything. DRC clean, LVS match. Extraction: 4833 devices (unchanged), 2077 capacitors, 18.03 pF total (was 2434, 18.33 pF), same 4098 Magic warnings as before. Sensitive nets: VT_dpi 116.8 um next to spike[3] (limit 50); the previous Vthr / spike[1] violation is gone.
 - **Not done:** `make_macro.py` on the new macro (the librelane views from entry 108 are still the 752.7 x 1006.1 um tall one); post-layout network sims of the new macro (8 scenarios, trim codes, corners, Monte Carlo 5 / 7; `results/snn_signed_tb__pex*.md` describe the previous macro); the effect of the VT_dpi / spike[3] parallel run; chip level, so the 1000 x 1000 um fit is an estimate (about 900 x 930 um die from the previous chip's offsets and 75 um digital strip).
+
+**110. Post-PEX gate-level chip simulation of the new snn_top** *(Simulated: SpiceBind gate-level + post-layout macro, tt 27 C, 1 run)* (2026-11-30)
+- **Asked:** run the post-PEX simulation on the top level. Decided by the user: the chip gate-level run (`librelane/snn_top/gls_ms`, `make run PEX=1`).
+- **AI did:** found two stale inputs and worked around both without changing tracked files. (1) `SNN_signed_pex_sim.spice` (2026-11-29 01:29, 2434 C) predated the side-by-side macro: it was regenerated into the container's `/tmp/claude_glspex/` with the same steps as `run_snn_signed.py`'s `use_pex` (2077 C, 737 FETs after dropping 4096 tied dummies) and passed as `MACRO_PEX=`. (2) The default `NETLIST` (`librelane/snn_top/results/snn_top.nl.v`, 2026-11-27) is the old chip with the `Iref` pin, so the run used `NETLIST=signoff/snn_top/snn_top.nl.v` (commit 80a7e88, `Imon` pin). The extraction's GDS was checked byte-identical to `SNN_signed.gds`. Command: `make run PEX=1 NETLIST=… MACRO_PEX=…`, TRIM 9, SETTLE 4 ms, RUN 3 ms.
+- **Result:** `snn_ms_tb: PASS, all scenarios`, 8 / 8, in 3100 s (README estimate of about 11 min no longer holds). First spikes (us): s2 in0 422; s3 in1 385 -> hid1 572 -> out 748; s4 in1 325 -> hid1 379; s5 in1 169, in0 283; s6 none; s7 in0 / in1 399 -> hid0 / hid1 571; s8 in0 / in1 365 -> hid1 391, hid0 409 -> out 452. Outputs (gitignored) in `gls_ms/`: `gls_ms_pex.log`, `.raw`, `_digital.vcd`.
+- **Not done:** the tracked `SNN_signed_pex_sim.spice` and `results/snn_top.nl.v` are still stale; `mixed/README.md`'s post-layout table is not updated; no corners, trim codes or Monte Carlo at chip level; the chip macro view (`librelane/macros/snn_analog`, 852.95 x 828.72 um) was not compared with `SNN_signed.gds`.
 
 ---
 

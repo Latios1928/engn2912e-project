@@ -5,3 +5,9 @@
 librelane/*/runs/
 librelane/*/run.log
 .venv-glayout/
+
+# editor swap files, Python caches, sizing-tool run output
+*.swp
+__pycache__/
+*.pyc
+tools/analog_API_infrastructure/runs/

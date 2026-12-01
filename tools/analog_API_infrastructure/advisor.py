@@ -22,7 +22,7 @@ import json
 import math
 import os
 import random
-import reW
+import re
 import time
 import urllib.error
 import urllib.request
