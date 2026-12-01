@@ -156,8 +156,11 @@ Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organise
   LibreLane pin placement, then rerun.
 - [ ] **Pad order.** The organisers ask whether the `info.yaml` order suits us; confirm or change.
 - [ ] **`ISOSUB` marker** (23/5): confirm the organisers' precheck accepts it.
-- [ ] **Fill and DRC** on the final GDS (the 27 `DCF.1a` density errors), and decide which file is
-  published: `gds/snn_top_filled.gds` exists, `lvs_config.json` names `gds/snn_top.gds`.
+- [ ] **Fill and DRC** on the final GDS, and decide which file is published (`lvs_config.json`
+  names `gds/snn_top.gds`). PDK density deck (`run_drc.py --density_only --variant=D`):
+  `snn_top_filled.gds` fixes COMP, Poly and Metal1, but Metal2–Metal5 are at 18–24 % against
+  the 30 % minimum. Ask the organisers whether metal density is checked per block or over the
+  whole chip after their fill.
 - [ ] **Signoff** on the final GDS: chip LVS and `signoff/run_checks.sh --spice`; publish
   `verilog/gl/snn_top.v` from that run (the tracked one is from 25 Nov, with `Iref`); refresh
   [signoff/](signoff/README.md).
