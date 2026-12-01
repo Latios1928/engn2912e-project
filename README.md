@@ -134,8 +134,9 @@ T="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_
 | 11 | Collect signoff results | `signoff/run_checks.sh --spice` (reruns 9–10 except the pre-layout `gls_ms`) | `signoff/results/` |
 
 Notes:
-- Step 8: until fill is added, LibreLane exits non-zero on the 27 `DCF.1a` errors and `run.sh`
-  skips its copy step; copy the run's `final/` files by hand (the paths are in `run.sh`).
+- Step 8: LibreLane exits non-zero on the 27 `DCF.1a` density errors (expected: the organizers
+  add fill at chip level) and `run.sh` skips its copy step; copy the run's `final/` files by hand
+  (the paths are in `run.sh`).
 - Step 11 also runs `signoff/check_slot.py`, the Chipathon slot rules; it takes seconds, so run it
   alone after step 8.
 - Step 9 also checks that every link of the chain is current, and names the step to rerun if not;
@@ -145,28 +146,30 @@ Notes:
 
 ## TODO
 
-Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organisers' slot rules
+Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organizers' slot rules
 (pin list, PR boundary, pin positions, pin names, pad-control pins) on `gds/snn_top.gds`.
 
-- [ ] **Pad-control pins.** Get the exact list from the organisers (names, which pads, tie values),
-  then add them to `snn_top.v` as constant outputs. Candidates: `PU` / `PD` on inputs (a pull-up
-  on `addr` would make the idle address the power-on default), `OE` / `IE` / `CS` / `SL` /
-  `PU` / `PD` / drive on the `out` pads.
-- [ ] **Pin placement.** Every pin, supplies included, on its edge across from its pad
-  ([PINLIST.md](PINLIST.md) §1, Pad slots); `out[4:0]` move from the right edge to the top.
-  LibreLane pin placement, then rerun.
-- [ ] **Pad order.** The organisers ask whether the `info.yaml` order suits us; confirm or change.
-- [ ] **`ISOSUB` marker** (23/5): confirm the organisers' precheck accepts it.
-- [ ] **Fill and DRC** on the final GDS, and decide which file is published (`lvs_config.json`
-  names `gds/snn_top.gds`). PDK density deck (`run_drc.py --density_only --variant=D`):
-  `snn_top_filled.gds` fixes COMP, Poly and Metal1, but Metal2–Metal5 are at 18–24 % against
-  the 30 % minimum. Ask the organisers whether metal density is checked per block or over the
-  whole chip after their fill.
-- [ ] **Signoff** on the final GDS: chip LVS and `signoff/run_checks.sh --spice`; publish
-  `verilog/gl/snn_top.v` from that run (the tracked one is from 25 Nov, with `Iref`); refresh
-  [signoff/](signoff/README.md).
-- [ ] **`info.yaml`:** team name, signed export-control PDF, `drc_ready` / `lvs_ready`.
-- [ ] **Docs:** timeline and division of responsibilities.
+- [ ] **`info.yaml`**, which the organizers turn into our pin DEF: team name; ask whether
+  `export_control` (now our unsigned `.docx`) should stay; then set `gf_def_ready` / `ws_def_ready`
+  to `true` and ask for our DEF (template: `resources/info.yaml` in
+  [sscs-chipathon-2026](https://github.com/sscs-ose/sscs-chipathon-2026)). Pad order: keep the
+  current list.
+- [ ] **Pin DEF in LibreLane.** The organizers' DEF has every pin rectangle on the left and top
+  edges, pad-control pins included; LibreLane loads it with `FP_DEF_TEMPLATE`, which also moves
+  `out[4:0]` off the right edge. Pad-control pins are named `<pin>_<CTRL>` (case-sensitive): inputs
+  get `_PU`, `_PD`; `bidirectional` pads get `_PU`, `_PD`, `_CS`, `_SL`, `_IE`, `_OE`, `_PDRV0`,
+  `_PDRV1`, and their data pins are `<pin>_OUT` / `<pin>_IN`. Take the exact names from the DEF
+  (how bus bits such as `out[0]` are written is not documented), add them to `snn_top.v` as
+  constants (inputs: `PU = PD = 0`; outputs: `OE = 1`, `IE = 0`, `CS = SL = PU = PD = 0`,
+  `PDRV = 00`, 4 mA) and update `CONTROLS` / `control_name` in `signoff/check_slot.py` to match.
+- [ ] **`ISOSUB` marker** (23/5): confirm the organizers' precheck accepts it.
+- [ ] **No fill.** The organizers fill the whole chip; individual projects must not have dummy
+  fill. Publish the unfilled, hierarchical `gds/snn_top.gds`, delete `gds/snn_top_filled.gds`,
+  and accept LibreLane's density (`DCF.1a`) errors. No layers outside the 1110 × 1110 µm box.
+- [ ] **Signoff** on the final GDS: LibreLane DRC clean apart from density; chip LVS;
+  `signoff/run_checks.sh --spice` all PASS, slot rules 5 / 5. Then publish `gds/snn_top.gds` and
+  `verilog/gl/snn_top.v` (the tracked netlist is from 25 Nov, with `Iref`), refresh
+  [signoff/](signoff/README.md), and set `drc_ready` / `lvs_ready` to `true` in the same commit.
 
 Known limitations, accepted for this tape-out: post-layout input neurons fire about 2.7× as often
 as in the schematic ([diagnosis](analog/testbenches/snn/results/snn_signed_pex_diagnosis.md)); scenarios
