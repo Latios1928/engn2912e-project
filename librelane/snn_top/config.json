@@ -16,6 +16,9 @@
 
     "FP_SIZING": "absolute",
     "DIE_AREA": [0, 0, 1110, 1110],
+    "FP_DEF_TEMPLATE": "dir::E01_A_librelane.def",
+    "FP_TEMPLATE_MATCH_MODE": "permissive",
+    "FP_TEMPLATE_COPY_POWER_PINS": true,
     "PL_TARGET_DENSITY_PCT": 55,
 
     "MACROS": {
@@ -26,7 +29,7 @@
             "spice": ["dir::../macros/snn_analog/snn_analog_lvs_ref.spice"],
             "instances": {
                 "u_snn_analog": {
-                    "location": [18, 16],
+                    "location": [50, 16],
                     "orientation": "FS"
                 }
             }
@@ -37,6 +40,7 @@
     "GND_NETS": ["VSSD", "VSSA"],
     "PDN_MACRO_CONNECTIONS": ["u_snn_analog VDDA VSSA VDD VSS"],
     "PDN_HPITCH": 40,
+    "PDN_CFG": "dir::pdn_hookup.tcl",
 
     "PNR_SDC_FILE": "dir::snn_top.sdc",
     "SIGNOFF_SDC_FILE": "dir::snn_top.sdc",
