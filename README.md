@@ -15,8 +15,8 @@ The floorplan above is an earlier build (640 × 910 µm, before the on-chip bias
 chip is now 1110 × 1110 µm, the Chipathon slot size. The analog macro takes up most of the chip; the digital logic is a strip of about 400 standard cells along
 the top edge. The macro is placed flipped (`FS`) so its pin edge faces the logic: the control
 wires (`w[31:0]`, `s[7:0]`, `pulse[1:0]`, and the bias trim) enter at its top left, and the five
-spikes leave through output buffers to the `out[4:0]` pins. `snn_top.v` only wires the two parts
-together.
+spikes leave through output buffers to the `out_OUT[4:0]` pins. `snn_top.v` wires the two parts
+together and ties the pad-control pins.
 
 ### Digital: `snn_digital` (`digital/`)
 
@@ -147,18 +147,18 @@ Notes:
 ## TODO
 
 Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organizers' slot rules
-(pin list, PR boundary, pin positions, pin names, pad-control pins) on `gds/snn_top.gds`.
+(pin list, PR boundary, and pin names and positions against the organizers' DEF) on
+`gds/snn_top.gds`.
 
-- [ ] Get our pin DEF from the organizers (`gf_def_ready` / `ws_def_ready` are set in `info.yaml`).
-- [ ] Ask the organizers how bus bits (`out[0]`) are written in pad-control pin names, and
-  whether their precheck accepts the `ISOSUB` marker (23/5).
-- [ ] Add the pad-control pins to `snn_top.v` as constants, named `<pin>_<CTRL>` as in the DEF:
-  inputs `_PU = _PD = 0`; `out` pads `_OE = 1`, `_IE = 0`, `_CS = _SL = _PU = _PD = 0`,
-  `_PDRV1/0 = 00` (4 mA). Rename the `out` data pins if the DEF calls them `<pin>_OUT`. Update
-  `CONTROLS` / `control_name` in `signoff/check_slot.py` to match.
-- [ ] Rerun LibreLane with the DEF (`FP_DEF_TEMPLATE`); this places every pin across from its pad.
+- [ ] Rerun LibreLane with the organizers' DEF: add `"FP_DEF_TEMPLATE": "dir::E01_A_librelane.def"`,
+  `"FP_TEMPLATE_MATCH_MODE": "strict"`, and `"FP_TEMPLATE_COPY_POWER_PINS": true` to
+  `librelane/snn_top/config.json` (the DEF is already in that folder; without the third line the
+  supply pins are not copied). `snn_top.v` already has the DEF's ports: `out_OUT` / `out_IN` and
+  the tied pad-control pins. Check that the power grid connects to the copied supply pins (six
+  Metal2 rectangles each on the edge).
+- [ ] Ask the organizers whether their precheck accepts the `ISOSUB` marker (23/5).
 - [ ] Signoff on the new GDS: LibreLane DRC clean apart from density (`DCF.1a`), chip LVS,
-  `signoff/run_checks.sh --spice` all PASS with slot rules 5 / 5.
+  `signoff/run_checks.sh --spice` all PASS with slot rules 4 / 4.
 - [ ] Publish the unfilled, hierarchical `gds/snn_top.gds` and `verilog/gl/snn_top.v`, refresh
   [signoff/](signoff/README.md), and set `drc_ready` / `lvs_ready` to `true` in the same commit.
 

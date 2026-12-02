@@ -149,7 +149,7 @@ for c in ("ss_125C_3v00", "tt_025C_3v30", "ff_n40C_3v60"):
         print(f"  {k:20s} {m[f'timing__setup__ws__corner:{k}']:8.2f}  {m[f'timing__hold__ws__corner:{k}']:6.2f}")
 EOF
 
-# ---- 5. Chipathon slot rules: pins, PR boundary, pad-control pins (reads only the GDS, seconds)
+# ---- 5. Chipathon slot rules: pins and PR boundary against the organizers' DEF (seconds)
 F=$OUT/slot.txt
 header "$F" "Chipathon slot rules (signoff/check_slot.py)" gds/snn_top.gds
 python3 signoff/check_slot.py gds/snn_top.gds 2>&1 | sed "s|$ROOT/||g" >> "$F"

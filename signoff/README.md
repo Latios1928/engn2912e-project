@@ -25,7 +25,7 @@ This page summarizes the signoff state of the full chip, as published on this br
 | Mixed-signal gate-level simulation, **post-layout** analog macro, scenarios 1–8 | ✅ PASS, all 8 | [gls_ms_pex](results/gls_ms_pex.txt) |
 | Mixed-signal gate-level simulation, schematic analog macro, scenarios 1–8 | ✅ PASS, all 8 | [gls_ms](results/gls_ms.txt) |
 
-Still open before tape-out: fill, the pad ring, and confirming with the organizers that their precheck accepts the `ISOSUB` marker layer (see [Open items](#open-items)).
+What is still open before tape-out is in the [main README's TODO list](../README.md#todo).
 
 ## Physical verification
 
@@ -82,7 +82,7 @@ Spike counts are over the 3 ms run window; times are the first spike after `in` 
 | 7 | k0, k1, k2, k5, k7 +15, **hid0 → out (k6) −15**: a +15 / −15 tie at the output | 11 | `01111` output silent | ✅ `01111` | in0 33 (394), in1 33 (394), hid0 35 (574), hid1 35 (576); out silent |
 | 8 | control for 7: k6 = 0 | 11 | `11111` all fire | ✅ `11111` | in0 35 (359), in1 35 (359), hid0 35 (455), hid1 35 (542), out 37 (334\*) |
 
-The same eight scenarios also pass with the schematic macro ([gls_ms](results/gls_ms.txt)). With the post-layout macro every neuron fires at the same time (within 1 µs) or earlier, by up to 123 µs (output in scenario 3; scenario 8's carry-over spike aside), which fits the faster post-layout input firing listed under [Open items](#open-items).
+The same eight scenarios also pass with the schematic macro ([gls_ms](results/gls_ms.txt)). With the post-layout macro every neuron fires at the same time (within 1 µs) or earlier, by up to 123 µs (output in scenario 3; scenario 8's carry-over spike aside), which fits the faster post-layout input firing listed under the known limitations in the [main README](../README.md#todo).
 
 ![Mixed-signal overview, post-layout](img/gls_ms_pex_overview.png)
 
@@ -98,10 +98,6 @@ The other scenarios have the same per-scenario plots, showing membrane voltages 
 
 Across process and mismatch, the analog-only testbench passes scenarios 5 and 7 in 93 of 100 post-layout Monte Carlo chips. The failures are 1–3 stray output spikes ([report](../analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)).
 
-## Open items
-
-Tracked in the [main README's TODO list](../README.md#todo). `python3 signoff/check_slot.py` checks the Chipathon slot rules (pin list, PR boundary, pin positions, names, pad-control pins).
-
 ## Re-running the checks
 
 From the repository root, inside the IIC-OSIC-TOOLS container:
@@ -111,5 +107,9 @@ signoff/run_checks.sh             # full-chip LVS + gate-level tests + slot rule
 signoff/run_checks.sh --spice     # also the post-layout mixed-signal run, about 11 min more
 signoff/run_checks.sh --collect   # only refresh signoff/results/ from the last outputs
 ```
+
+The slot rules alone (seconds): `python3 signoff/check_slot.py`, which checks the pin list, the PR
+boundary, and the pin names and positions against the organizers' DEF,
+`librelane/snn_top/E01_A_librelane.def`.
 
 The script writes the verdict lines of each check, with the date and commit, to [`results/`](results) and a one-line-per-check summary to [`results/STATUS.txt`](results/STATUS.txt). It also redraws the plots in [`img/`](img) and exits non-zero if anything fails. To rebuild the chip itself after a design change, follow *Build and verification flow* in the [main README](../README.md#build-and-verification-flow).

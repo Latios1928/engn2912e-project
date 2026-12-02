@@ -23,17 +23,22 @@ Sources: `snn_top.v`, `digital/regs.v`, `SNN_signed.gds` (pin labels),
 
 Total: 15 digital signal pins (`clk`, `rst`, 4 + 4 inputs, 5 outputs) + `Imon` + `VT` + 4 supplies (`VDDA`, `VSSA`, `VDDD`, `VSSD`) = **21 pads**, one under the limit of 22.
 
-**Pad slots.** The Chipathon integrates the block (team E01, slot A) into a shared pad frame. The
-block is drawn as NW (1110 × 1110 µm, pads on its left and top edges only, 11 each) and the flow
-mirrors it top-bottom into the chip's SW corner. Pads follow the order of `info.yaml`; each pin is
-labeled on its edge across from its pad (`signoff/check_slot.py` checks this). Pad centers in the
-block's own coordinates (100 µm pitch, measured from the organizers' floorplan; confirm against
-their pad-frame DEF):
+**Pad slots and block ports.** The Chipathon integrates the block (team E01, slot A) into a
+shared pad frame. The block is 1110 × 1110 µm, with its pins on the west (left) and north (top)
+edges in `info.yaml` order; the organizers' DEF `librelane/snn_top/E01_A_librelane.def` fixes every
+pin rectangle (Metal2), and `signoff/check_slot.py` checks the GDS against it. The block's ports
+differ from the pad names in two ways:
 
-| Slot | Edge | Center (µm) | Pin |
-|---|---|---|---|
-| 1–11 | left, x = 0 | y = 41, 141, …, 1041 | `VDDD`, `VSSD`, `clk`, `rst`, `data[0:3]`, `addr[0:2]` |
-| 12–22 | top, y = 1110 | x = 67.5, 167.5, …, 1067.5 | `addr[3]`, `out[0:4]`, `VDDA`, `VSSA`, `Imon`, `VT`, (unused) |
+- an `out[i]` pad is a bidirectional cell used as an output: the spike drives `out_OUT[i]`, and the
+  pad's input side `out_IN[i]` is unused;
+- every input and `out` pad has pad-control ports `<pin>_<CTRL>`, tied to constants in
+  `snn_top.v`: `clk`, `rst`, `data`, `addr` get `_PU = _PD = 0` (no pulls); `out` gets
+  `_OE = 1`, `_IE = 0`, `_CS = _SL = _PU = _PD = 0`, `_PDRV1/0 = 00` (4 mA).
+
+| Edge | Pins, in order |
+|---|---|
+| west, bottom to top | `VDDD`, `VSSD`, `clk`, `rst`, `data[0:3]`, `addr[0:2]` |
+| north, left to right | `addr[3]`, `out[0:4]`, `VDDA`, `VSSA`, `Imon`, `VT` |
 
 **Input enables and `cal` (register 14).** The two input pulse channels are switched on and off by
 register 14: write `data = 4'b0 c b1 b0` to `addr = 14`, where bit i enables channel i (`0011` both,
@@ -60,7 +65,7 @@ pulses. The pulse period (registers 10, 11) is 8 bits in steps of 4 clk cycles: 
 | `pulse[1:0]` | 2 | `snn_digital.pulse` → `SNN_signed.pulse[1:0]` | input spike trains, gate the input-layer DAC enables |
 | `trim[3:0]` | 4 | `snn_digital.trim` → `SNN_signed.trim[3:0]` | bias trim code (register 13), static while running |
 | `cal` | 1 | `snn_digital.cal` → `SNN_signed.cal` | 1 while trimming: code changes are glitch-free; 0 otherwise |
-| `spike[4:0]` | 5 | `SNN_signed.spike[4:0]` → chip `out[4:0]` | no logic in between (`snn_top.v`) |
+| `spike[4:0]` | 5 | `SNN_signed.spike[4:0]` → `out_OUT[4:0]` → pads `out[4:0]` | no logic in between (`snn_top.v`) |
 
 ## 3. Analog macro `SNN_signed` pins (748.7 × 988.1 µm, all on the bottom edge, Metal2 labels)
 

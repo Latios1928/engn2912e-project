@@ -54,7 +54,7 @@ module snn_ms_tb #(
       .rst (rst),
       .data(data),
       .addr(addr),
-      .out (spike)
+      .out_OUT(spike)
   );
 
   wire [1:0] pulse = dut.pulse;  // for the waveform

@@ -21,7 +21,7 @@ set clocks [get_clocks $clock_port]
 
 # Digital ports only. The analog pins are left out on purpose.
 set dig_inputs  [get_ports {rst data[*] addr[*]}]
-set dig_outputs [get_ports {out[*]}]
+set dig_outputs [get_ports {out_OUT[*]}]
 set analog_pins [get_ports {Imon VT}]
 
 set io_delay [expr $::env(CLOCK_PERIOD) * $::env(IO_DELAY_CONSTRAINT) / 100]

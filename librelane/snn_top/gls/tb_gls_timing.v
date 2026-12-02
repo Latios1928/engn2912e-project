@@ -40,12 +40,12 @@ module tb_gls_timing;
 
   snn_top dut (
       .Imon(Imon),
-      .VT  (VT),
-      .clk (clk),
-      .rst (rst),
+      .VT(VT),
+      .clk(clk),
+      .rst(rst),
       .data(data),
       .addr(addr),
-      .out (out)
+      .out_OUT(out)
   );
 
 `ifdef SDF_FILE
@@ -129,11 +129,15 @@ module tb_gls_timing;
       if ((r2 - r1) < per_exp * TCLK - TOL || (r2 - r1) > per_exp * TCLK + TOL ||
           (f1 - r1) < wid_exp * TCLK - TOL || (f1 - r1) > wid_exp * TCLK + TOL) begin
         fail("pulse timing");
-        $display("  channel %0d: period %0.3f ns width %0.3f ns, expected %0.0f / %0.0f clk",
-                 ch, r2 - r1, f1 - r1, per_exp, wid_exp);
+        $display("  channel %0d: period %0.3f ns width %0.3f ns, expected %0.0f / %0.0f clk", ch,
+                 r2 - r1, f1 - r1, per_exp, wid_exp);
       end else
-        $display("tb_gls_timing: channel %0d: period %0.3f us, width %0.3f us", ch,
-                 (r2 - r1) / 1000.0, (f1 - r1) / 1000.0);
+        $display(
+            "tb_gls_timing: channel %0d: period %0.3f us, width %0.3f us",
+            ch,
+            (r2 - r1) / 1000.0,
+            (f1 - r1) / 1000.0
+        );
     end
   endtask
 

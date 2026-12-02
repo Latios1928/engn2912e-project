@@ -3,18 +3,14 @@
 
     python3 signoff/check_slot.py [gds/snn_top.gds]
 
-The organizers integrate the block into a shared pad frame, drawn as NW: pads only on the
-left and top edges, 11 each. The flow mirrors the block top-bottom into the chip's SW corner.
-Checks:
-  1. pin list: at most 22 pins, in info.yaml order: slots 1-11 on the left edge (bottom to
-     top), 12-22 on the top edge (left to right)
-  2. PR boundary: a 0/0 rectangle (0, 0)-(SIZE, SIZE) in the top cell
-  3. pin positions: each pin labeled on its edge (x = 0 or y = SIZE), across from its pad
-  4. pin names: exactly as in info.yaml (case-sensitive)
-  5. pad-control pins: every <pin>_<CTRL> label present (see CONTROLS)
-
-Pad centers: 100 um pitch, measured from the organizers' floorplan images. Confirm them against
-the pad-frame DEF before relying on positions to better than a few um.
+The organizers integrate the block into a shared pad frame and gave us its pin DEF,
+librelane/snn_top/E01_A_librelane.def: every pin rectangle, pad-control pins included, on the
+west (left) and north (top) edges. LibreLane builds from it (FP_DEF_TEMPLATE). Checks:
+  1. pin list: info.yaml has at most 22 pins, and every one is in the DEF (a bidirectional
+     pin <p> appears there as <p>_OUT)
+  2. PR boundary: a 0/0 rectangle equal to the DEF die area, in the top cell
+  3. pin names: every DEF pin has a label in the top cell (case-sensitive)
+  4. pin positions: each of those labels lies inside one of its DEF rectangles
 """
 import re
 import sys
@@ -24,37 +20,35 @@ import klayout.db as db
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZE = 1110.0
-SLOTS = 11                 # per edge
-PITCH = 100.0
-LEFT_Y0 = 41.0             # first left-edge pad center (bottom), um
-TOP_X0 = 67.5              # first top-edge pad center (left), um
-TOL = 37.5                 # half a pad width: a label within this of the pad center counts
-EDGE_TOL = 1.0             # how close to the edge a label must be
-# Control pins per io_type, named <pin>_<CTRL> (bus bits: <bus>_<CTRL>[i]). Assumed from the
-# pad cells (in_c / in_s: PU, PD; bi_t: OE, CS, SL, IE, PU, PD, PDRV0, PDRV1); the organizers'
-# exact list is still to be confirmed.
-CONTROLS = {
-    "input_cmos": ["PU", "PD"],
-    "input_schmitt": ["PU", "PD"],
-    "bidirectional": ["OE", "CS", "SL", "IE", "PU", "PD", "PDRV0", "PDRV1"],
-}
+DEF = ROOT / "librelane/snn_top/E01_A_librelane.def"
+SLOTS = 22
+TOL = 0.5  # um, slack around a DEF rectangle
 
 
-def pad_center(slot):
-    """(edge, coordinate along it) of slot 0..21."""
-    if slot < SLOTS:
-        return "left", LEFT_Y0 + PITCH * slot
-    return "top", TOP_X0 + PITCH * (slot - SLOTS)
+def read_def(path):
+    """(die DBox, {pin: [DBox, ...]}) in um."""
+    t = path.read_text()
+    unit = int(re.search(r"UNITS DISTANCE MICRONS (\d+)", t).group(1))
+    x0, y0, x1, y1 = map(int, re.search(r"DIEAREA \( (-?\d+) (-?\d+) \) \( (-?\d+) (-?\d+) \)", t).groups())
+    die = db.DBox(x0 / unit, y0 / unit, x1 / unit, y1 / unit)
+    pins = {}
+    for m in re.finditer(r"^- (\S+) \+ NET .*?;", t, re.S | re.M):
+        pins[m.group(1)] = [db.DBox(*(int(v) / unit for v in r)) for r in
+                            re.findall(r"LAYER \w+ \( (-?\d+) (-?\d+) \) \( (-?\d+) (-?\d+) \)", m.group(0))]
+    return die, pins
 
 
-def control_name(pin, ctrl):
-    m = re.fullmatch(r"(\w+)\[(\d+)\]", pin)
-    return f"{m.group(1)}_{ctrl}[{m.group(2)}]" if m else f"{pin}_{ctrl}"
+def def_name(pin):
+    """info.yaml pin -> its data pin in the DEF (bidirectional pads: <p>_OUT)."""
+    if pin["io_type"].startswith("bidirectional"):
+        m = re.fullmatch(r"(\w+)(\[\d+\])?", pin["name"])
+        return f"{m.group(1)}_OUT{m.group(2) or ''}"
+    return pin["name"]
 
 
 def main(gds):
     pins = yaml.safe_load((ROOT / "info.yaml").read_text())["pins"]
+    die, dpins = read_def(DEF)
     ly = db.Layout()
     ly.read(str(gds))
     top = ly.top_cells()
@@ -64,50 +58,40 @@ def main(gds):
         results.append(ok)
         print(f"{'PASS' if ok else 'FAIL'}  {name}: {detail}")
 
-    report("pin list", len(pins) <= 2 * SLOTS, f"{len(pins)} pins for {2 * SLOTS} slots")
+    absent = [p["name"] for p in pins if def_name(p) not in dpins]
+    report("pin list", len(pins) <= SLOTS and not absent,
+           f"{len(pins)} pins for {SLOTS} slots; {len(dpins)} DEF pins"
+           + (f"; not in the DEF: {absent}" if absent else ""))
     if len(top) != 1:
         report("top cell", False, f"{len(top)} top cells")
         return 1
     top = top[0]
-    bb = top.dbbox()
-    print(f"      top cell {top.name}: {bb.width():.2f} x {bb.height():.2f} um")
+    print(f"      top cell {top.name}: {top.dbbox().width():.2f} x {top.dbbox().height():.2f} um")
 
     l00 = ly.find_layer(0, 0)
     boxes = [s.dbbox() for s in top.shapes(l00).each()] if l00 is not None else []
-    want = db.DBox(0, 0, SIZE, SIZE)
-    report("PR boundary", any(b == want for b in boxes),
-           f"0/0 shapes in the top cell: {[str(b) for b in boxes] or 'none'}")
+    report("PR boundary", any(b == die for b in boxes),
+           f"want {die}; 0/0 shapes in the top cell: {[str(b) for b in boxes] or 'none'}")
 
     labels = {}
     for li in ly.layer_indexes():
         for s in top.shapes(li).each():
             if s.is_text():
-                labels.setdefault(s.text_string, []).append((s.text_dpos.x, s.text_dpos.y))
+                labels.setdefault(s.text_string, []).append(db.DPoint(s.text_dpos.x, s.text_dpos.y))
 
-    bad_pos, missing = [], []
-    for slot, p in enumerate(pins):
-        edge, c = pad_center(slot)
-        pts = labels.get(p["name"], [])
-        if not pts:
-            missing.append(p["name"])
-            continue
-        ok = any(abs(x) < EDGE_TOL and abs(y - c) <= TOL if edge == "left"
-                 else abs(y - SIZE) < EDGE_TOL and abs(x - c) <= TOL for x, y in pts)
-        if not ok:
-            near = min(pts, key=lambda q: abs(q[1] - c) if edge == "left" else abs(q[0] - c))
-            bad_pos.append(f"{p['name']} (slot {slot + 1}, {edge} at {c:.1f}; "
-                           f"nearest label ({near[0]:.1f}, {near[1]:.1f}))")
-    report("pin positions", not bad_pos and not missing,
-           f"{len(pins) - len(bad_pos) - len(missing)} / {len(pins)} across from their pads"
-           + "".join(f"\n        {b}" for b in bad_pos))
-    report("pin names", not missing,
-           "all present (case-sensitive)" if not missing else f"no label for {missing}")
+    missing = [n for n in dpins if n not in labels]
+    report("pin names", not missing, f"{len(dpins) - len(missing)} / {len(dpins)} DEF pins labeled"
+           + (f"; missing e.g. {missing[:6]}" if missing else ""))
 
-    need = [control_name(p["name"], c) for p in pins for c in CONTROLS.get(p["io_type"], [])]
-    absent = [n for n in need if n not in labels]
-    report("pad-control pins", not absent,
-           f"{len(need) - len(absent)} / {len(need)} present"
-           + (f"; missing e.g. {absent[:6]}" if absent else ""))
+    bad = []
+    for n, rects in dpins.items():
+        pts = labels.get(n)
+        if pts and not any(r.enlarged(TOL, TOL).contains(p) for r in rects for p in pts):
+            c = rects[0].center()
+            bad.append(f"{n}: label at ({pts[0].x:.1f}, {pts[0].y:.1f}), DEF at ({c.x:.1f}, {c.y:.1f})")
+    placed = len(dpins) - len(missing) - len(bad)
+    report("pin positions", not bad and not missing, f"{placed} / {len(dpins)} inside their DEF rectangle"
+           + "".join(f"\n        {b}" for b in bad[:12]) + ("\n        ..." if len(bad) > 12 else ""))
 
     print(f"\n{sum(results)} / {len(results)} checks pass")
     return 0 if all(results) else 1
