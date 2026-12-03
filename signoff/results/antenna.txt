@@ -1,0 +1,23 @@
+# KLayout antenna rules, PDK deck (signoff/check_antenna.py)
+# source: gds/snn_top.gds (committed 2026-12-03 04:46)
+# collected 2026-12-03 12:30 at commit f212faa (with uncommitted changes)
+
+KLayout antenna rules, PDK deck (gf180mcuD/libs.tech/klayout/tech/drc), variant D, snn_top.gds
+FAIL  15 antenna violations: ANT.16_i_ANT.5 15
+      15 inside the analog macro snn_analog (its own routing: LibreLane's check treats the macro as a black box), 0 in the digital part
+rule, x0 y0 x1 y1 (um, chip coordinates), where
+ANT.16_i_ANT.5  228.200 149.770 228.200 150.770  macro
+ANT.16_i_ANT.5  247.700 149.770 247.700 150.770  macro
+ANT.16_i_ANT.5  250.700 149.770 250.700 150.770  macro
+ANT.16_i_ANT.5  253.700 149.770 253.700 150.770  macro
+ANT.16_i_ANT.5  262.850 150.020 262.850 150.520  macro
+ANT.16_i_ANT.5  265.930 150.020 265.930 150.520  macro
+ANT.16_i_ANT.5  269.010 150.020 269.010 150.520  macro
+ANT.16_i_ANT.5  272.090 150.020 272.090 150.520  macro
+ANT.16_i_ANT.5  275.170 150.020 275.170 150.520  macro
+ANT.16_i_ANT.5  278.100 149.770 278.100 150.770  macro
+ANT.16_i_ANT.5  290.635 107.490 290.635 108.490  macro
+ANT.16_i_ANT.5  293.715 107.490 293.715 108.490  macro
+ANT.16_i_ANT.5  296.795 107.490 296.795 108.490  macro
+ANT.16_i_ANT.5  299.875 107.490 299.875 108.490  macro
+ANT.16_i_ANT.5  302.955 107.490 302.955 108.490  macro

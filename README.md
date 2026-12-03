@@ -149,6 +149,14 @@ Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organize
 (pin list, PR boundary, and pin names and positions against the organizers' DEF) on
 `gds/snn_top.gds`.
 
+- [ ] Fix the 15 KLayout antenna violations (`ANT.16_i_ANT.5`: Metal4 perimeter to gate oxide
+  ratio above 400, no diode), all inside the macro's `trim_steer` cell
+  (`python3 signoff/check_antenna.py` lists them; the organizers' integration run in issue #218
+  reports the same rule). Needs a change to the macro layout (analog team): a diode on the affected
+  gate nets, or shorter Metal4 runs. Then rebuild from step 3.
+- [ ] Reply on issue #218: the integration (`SSCS_2026_13.v8`) used the chip from before our DEF
+  update (its `E01_snn_top` equals commit `80a7e88`), so ask for a re-integration from current
+  `main`; the 30 `DPF.1` errors listed as E01 are in their `POLY2_FILL` cell outside our block.
 - [ ] Confirm with the organizers that their precheck accepts the `ISOSUB` marker (23/5), which
   keeps VSSA and VSSD apart in extraction (our chip LVS relies on it).
 

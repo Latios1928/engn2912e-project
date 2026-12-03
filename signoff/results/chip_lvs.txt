@@ -1,6 +1,6 @@
 # Full-chip LVS (Magic extraction + netgen) and build-chain checks
 # source: librelane/snn_top/chip_lvs/summary.txt (written 2026-12-03 10:31)
-# collected 2026-12-03 10:35 at commit 769224f (with uncommitted changes)
+# collected 2026-12-03 12:30 at commit f212faa (with uncommitted changes)
 
 PASS  macro signoff: SNN_signed signoff 2026-11-29 22:36:40: drc clean, lvs match
 PASS  macro reference: snn_analog_lvs_ref.spice contains SNN_signed_lvs_ref.spice

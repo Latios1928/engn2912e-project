@@ -2,8 +2,9 @@
 # Re-run the chip signoff checks on the published chip (gds/snn_top.gds, verilog/gl/snn_top.v,
 # librelane/snn_top/results/) and collect the results into signoff/results/ and signoff/img/.
 #
-#   signoff/run_checks.sh             full-chip LVS + digital gate-level tests (about 5 min),
-#                                     and the Chipathon slot rules (check_slot.py, seconds)
+#   signoff/run_checks.sh             full-chip LVS + digital gate-level tests (about 6 min),
+#                                     the PDK's KLayout antenna rules (check_antenna.py, 1 min), and
+#                                     the Chipathon slot rules (check_slot.py, seconds)
 #   signoff/run_checks.sh --spice     also the post-layout mixed-signal run, scenarios 1-8 in parallel
 #   signoff/run_checks.sh --collect   re-run nothing; collect from the last outputs
 #
@@ -156,7 +157,14 @@ python3 signoff/check_slot.py gds/snn_top.gds 2>&1 | sed "s|$ROOT/||g" >> "$F"
 if [ "${PIPESTATUS[0]}" -eq 0 ]; then STATUS+=("PASS  Chipathon slot rules (check_slot.py)")
 else STATUS+=("FAIL  Chipathon slot rules (check_slot.py): $(tail -1 "$F")"); fi
 
-# ---- 6. layout pictures
+# ---- 6. KLayout antenna rules of the PDK, as the organizers run them on the integrated layout
+F=$OUT/antenna.txt
+header "$F" "KLayout antenna rules, PDK deck (signoff/check_antenna.py)" gds/snn_top.gds
+python3 signoff/check_antenna.py gds/snn_top.gds $([ $RUN = 1 ] || echo --collect) 2>&1 | sed "s|$ROOT/||g" >> "$F"
+if [ "${PIPESTATUS[0]}" -eq 0 ]; then STATUS+=("PASS  KLayout antenna rules (check_antenna.py)")
+else STATUS+=("FAIL  KLayout antenna rules (check_antenna.py): $(grep -m1 '^FAIL' "$F" | cut -c7-)"); fi
+
+# ---- 7. layout pictures
 python3 signoff/make_layout_png.py > /dev/null
 
 echo

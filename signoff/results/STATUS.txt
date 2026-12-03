@@ -1,6 +1,7 @@
-# signoff/run_checks.sh --collect, 2026-12-03 10:35, commit 769224f (with uncommitted changes)
+# signoff/run_checks.sh --collect, 2026-12-03 12:31, commit f212faa (with uncommitted changes)
 PASS  full-chip LVS and build chain (chip_lvs.py)
 PASS  gate-level timing, zero-delay + ss/tt/ff SDF (gls: make timing)
 PASS  mixed-signal gate-level, post-layout macro (extracted parasitics) (gls_ms_pex)
 PASS  mixed-signal gate-level, schematic macro (gls_ms)
 PASS  Chipathon slot rules (check_slot.py)
+FAIL  KLayout antenna rules (check_antenna.py): 15 antenna violations: ANT.16_i_ANT.5 15

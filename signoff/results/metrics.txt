@@ -1,6 +1,6 @@
 # LibreLane signoff metrics
-# source: librelane/snn_top/results/metrics.json (committed 2026-12-02 18:26)
-# collected 2026-12-03 10:35 at commit 769224f (with uncommitted changes)
+# source: librelane/snn_top/results/metrics.json (committed 2026-12-03 04:46)
+# collected 2026-12-03 12:30 at commit f212faa (with uncommitted changes)
 
 die area (um^2)                               1232100
 analog macro area (um^2)                      706857

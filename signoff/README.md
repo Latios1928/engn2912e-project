@@ -18,7 +18,8 @@ This page summarizes the signoff state of the full chip, as published on this br
 |---|---|---|
 | DRC, Magic (full deck) | ✅ 0 errors | [metrics](results/metrics.txt) |
 | Routing DRC | ✅ 0 errors | [metrics](results/metrics.txt) |
-| Antenna, power grid, max slew | ✅ 0 violations | [metrics](results/metrics.txt) |
+| Antenna (LibreLane, macro black-boxed), power grid, max slew | ✅ 0 violations | [metrics](results/metrics.txt) |
+| Antenna, PDK KLayout deck (the organizers run it on the integrated layout) | ❌ 15 × `ANT.16_i_ANT.5`, all in the macro's `trim_steer` cell | [antenna](results/antenna.txt) |
 | Max cap / max fanout | ⚠️ 1 / 1, the same count in all 9 corners; setup and hold are met in every corner | [metrics](results/metrics.txt) |
 | Static timing, 9 corners (ss / tt / ff × min / nom / max RC), 1 MHz | ✅ no setup or hold violations | [metrics](results/metrics.txt) |
 | Full-chip LVS, down to transistors | ✅ match, VSSA and VSSD kept separate | [chip_lvs](results/chip_lvs.txt) |
@@ -46,7 +47,8 @@ What is still open before tape-out is in the [main README's TODO list](../README
   - the published GDS and netlist equal the LibreLane run.
 
   The "8 known port errors" in [the summary](results/chip_lvs.txt) are the isolated p-wells of the `Isum` nodes in the DAC/DPI cells. Magic exports them as macro ports, and at the top level they connect to nothing. The script accepts only these and fails on any other port error.
-- **Antenna, power grid, max slew:** 0 violations. LibreLane reports 1 max-cap and 1 max-fanout violation in every corner; the net is not named in the copied results (the run's `runs/` folder has the STA reports).
+- **Antenna.** LibreLane's check (0 violations) treats the analog macro as a black box, so it cannot see the macro's own routing. [`check_antenna.py`](check_antenna.py) runs the PDK's KLayout antenna deck on the full GDS, as the organizers do on the integrated layout: 15 violations of `ANT.16_i_ANT.5` (maximum ratio of Metal4 perimeter to thin gate oxide area is 400, with diode filtering), all in the macro's `trim_steer` cell. They are listed in [antenna](results/antenna.txt) and open in the [main README TODO](../README.md#todo).
+- **Power grid, max slew:** 0 violations. LibreLane reports 1 max-cap and 1 max-fanout violation in every corner; the net is not named in the copied results (the run's `runs/` folder has the STA reports).
 
 ## Timing
 
@@ -105,12 +107,12 @@ Across mismatch, the analog-only testbench passes both scenarios 5 and 7 in 96 o
 From the repository root, inside the IIC-OSIC-TOOLS container:
 
 ```bash
-signoff/run_checks.sh             # full-chip LVS + gate-level timing + slot rules, about 5 min
+signoff/run_checks.sh             # full-chip LVS + gate-level timing + antenna deck + slot rules, about 6 min
 signoff/run_checks.sh --spice     # also the post-layout mixed-signal run (8 scenarios in parallel)
 signoff/run_checks.sh --collect   # only refresh signoff/results/ from the last outputs
 ```
 
-The slot rules alone (seconds): `python3 signoff/check_slot.py`, which checks the pin list, the PR
+The antenna deck alone (about a minute): `python3 signoff/check_antenna.py`. The slot rules alone (seconds): `python3 signoff/check_slot.py`, which checks the pin list, the PR
 boundary, and the pin names and positions against the organizers' DEF,
 `librelane/snn_top/E01_A_librelane.def`.
 

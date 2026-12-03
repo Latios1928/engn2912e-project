@@ -1,6 +1,6 @@
 # Mixed-signal gate-level simulation, post-layout macro (extracted parasitics), scenarios 1-8
 # source: librelane/snn_top/gls_ms/gls_ms_pex.log (written 2026-12-03 09:44)
-# collected 2026-12-03 10:35 at commit 769224f (with uncommitted changes)
+# collected 2026-12-03 12:30 at commit f212faa (with uncommitted changes)
 
 # snn_ms_run.py scenarios 1-8, SETTLE=4000 RUN=3000 TRIM=9 PEX=1 NETLIST=../../../librelane/snn_top/results/snn_top.nl.v
 snn_ms_tb: PASS scenario 1: fired 00000
