@@ -24,9 +24,10 @@ writes the bias trim code through the register interface (`TRIM`, default 9).
 From this folder, in the container:
 
 ```bash
-make run                              # scenarios 1-8, pre-layout macro, about 11 min
-make run PEX=1                        # scenarios 1-8, post-layout macro, about 11 min
+make run                              # scenarios 1-8, pre-layout macro, in parallel
+make run PEX=1                        # scenarios 1-8, post-layout macro
 make run SCEN_FIRST=3 SCEN_LAST=3     # one scenario
+make run JOBS=4                       # at most 4 simulations at a time (default 8)
 make run TRIM=12                      # another bias trim code (default 9)
 make run SETTLE=2000 RUN=1500         # shorter windows (us)
 make regs                             # ../digital/tb_snn_digital.v
@@ -34,18 +35,20 @@ make vcd                              # .raw -> .vcd
 make clean
 ```
 
-`make run` prints the testbench's lines and fails unless the summary says PASS. Log:
-`snn_ms_tb[_pex][__trim<TRIM>].log` (the first line records the settings). Waveforms: analog in
-the `.raw` (supply and `Imon` currents included; `.vcd` after `make vcd`), digital in
-`snn_ms_tb[_pex]_digital.vcd`. `../librelane/snn_top/gls_ms` runs this testbench on the gate-level
-netlist with the same options (`IREF` instead of `TRIM` until it is updated).
+The Makefile only builds the macro netlist; `snn_ms_run.py` does the run. Every scenario is its
+own simulation, started from the DC operating point, so none inherits charge from the one
+before, and up to `JOBS` run at once. With `OUT` = `snn_ms_tb[_pex][__trim<TRIM>]`:
+`OUT.log` holds every scenario's testbench lines and one verdict (the first line records the
+settings), and per scenario N `OUT_sN.log` (full output), `OUT_sN.raw` (analog, supply and
+`Imon` currents included; `.vcd` after `make vcd`), and `OUT_sN_digital.vcd`. `make run` fails
+unless every scenario passes. Plots: `python3 ../tools/snn_waves.py OUT_s*.raw -o <prefix>`
+draws the scenarios one after the other, and one plot per scenario.
+`../librelane/snn_top/gls_ms` runs the same testbench and runner on the gate-level netlist.
 
-The scenarios are listed at the top of `snn_ms_tb.v` (the same testbench runs on the gate-level
-netlist in `../librelane/snn_top/gls_ms`; results in [signoff](../signoff/README.md)). Each one
-loads the weights and signs through the register interface, waits `SETTLE` µs with the inputs off
-(the network has no reset pin), then enables the inputs for `RUN` µs. First-spike times include
-up to 200 µs of waiting for the next `pulse_gen` period, and shift by tens of µs with history and
-pulse phase: which neurons fire is reliable, exact times are not.
+The scenarios are listed at the top of `snn_ms_tb.v`. Each one loads the weights and signs
+through the register interface, waits `SETTLE` µs with the inputs off, then enables the inputs
+for `RUN` µs. First-spike times include up to 200 µs of waiting for the next `pulse_gen` period,
+and shift by tens of µs with pulse phase: which neurons fire is reliable, exact times are not.
 
 ## Results
 
@@ -55,21 +58,21 @@ First spike after the inputs are enabled, in µs (`{out, hid1, hid0, in1, in0}` 
 | # | Fired | Pre-layout macro | Post-layout macro |
 |---|---|---|---|
 | 1 | `00000` | none | none |
-| 2 | `00001` | in0 453 | in0 430 |
-| 3 | `11010` | in1 412 → hid1 652 → out 878 | in1 370 → hid1 565 → out 748 |
-| 4 | `01010` | in1 361 → hid1 600 | in1 304 → hid1 462 |
-| 5 | `00011` | in1 266, in0 295 | in1 258, in0 284 |
+| 2 | `00001` | in0 488 | in0 453 |
+| 3 | `11010` | in1 477 → hid1 720 → out 946 | in1 443 → hid1 641 → out 826 |
+| 4 | `01010` | in1 478 → hid1 718 | in1 436 → hid1 632 |
+| 5 | `00011` | in0, in1 415 | in1 402, in0 403 |
 | 6 | `00000` | none | none |
-| 7 | `01111` | in0, in1 410 → hid0, hid1 611 | in1 398, in0 399 → hid1 581, hid0 586 |
-| 8 | `11111` | in0, in1 384 → hid1 510, hid0 511 → out 697 | in1 280, in0 287 → hid1 374, hid0 393 → out 510 |
+| 7 | `01111` | in0, in1 415 → hid0, hid1 616 | in1, in0 400 → hid1 580, hid0 583 |
+| 8 | `11111` | in0, in1 414 → hid0, hid1 615 → out 834 | in1 399, in0 400 → hid1 578, hid0 581 → out 751 |
 
-The post-layout macro fires at the same time or earlier. `gls_ms` (gate level) still has the
-previous macro with the `Iref` pin until the chip is rebuilt.
+The post-layout macro fires earlier, by up to 120 µs (the output in scenario 3). The gate-level
+runs in `../librelane/snn_top/gls_ms` give the same times to within 1 µs.
 
 ## Pitfalls
 
 - **ngspice crashes at start with a bus error and no output.** In this container uid 1000 has no
-  `/etc/passwd` entry, and `ngSpice_Init` dereferences `getpwuid()` unchecked. The Makefile
+  `/etc/passwd` entry, and `ngSpice_Init` dereferences `getpwuid()` unchecked. `snn_ms_run.py`
   preloads `no_passwd_shim.so`.
 - **Verilog-driven nets** must be `external` sources named `V<net>` in the netlist
   (`Vw[5] w[5] 0 0 external`). Outputs are plain nodes.

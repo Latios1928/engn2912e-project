@@ -1,45 +1,58 @@
 # Mixed-signal gate-level simulation, post-layout macro (extracted parasitics), scenarios 1-8
-# source: librelane/snn_top/gls_ms/gls_ms_pex.log (written 2026-12-02 06:37)
-# collected 2026-12-02 06:37 at commit 1a41994 (with uncommitted changes)
+# source: librelane/snn_top/gls_ms/gls_ms_pex.log (written 2026-12-03 08:58)
+# collected 2026-12-03 09:29 at commit 3dcfe90 (with uncommitted changes)
 
-# make run PEX=1 TRIM=9 SCEN_FIRST=1 SCEN_LAST=8 SETTLE=4000 RUN=3000 NETLIST=librelane/snn_top/results/snn_top.nl.v
+# snn_ms_run.py scenarios 1-8, SETTLE=4000 RUN=3000 TRIM=9 PEX=1 NETLIST=../../../librelane/snn_top/results/snn_top.nl.v
 snn_ms_tb: PASS scenario 1: fired 00000
-snn_ms_tb: scenario 2: spike[0] first at 430 us
+snn_ms_tb: scenario 2: spike[0] first at 453 us
 snn_ms_tb: PASS scenario 2: fired 00001
-snn_ms_tb: scenario 3: spike[1] first at 372 us
-snn_ms_tb: scenario 3: spike[3] first at 567 us
-snn_ms_tb: scenario 3: spike[4] first at 750 us
+snn_ms_tb: scenario 3: spike[1] first at 443 us
+snn_ms_tb: scenario 3: spike[3] first at 641 us
+snn_ms_tb: scenario 3: spike[4] first at 826 us
 snn_ms_tb: PASS scenario 3: fired 11010
-snn_ms_tb: scenario 4: spike[1] first at 307 us
-snn_ms_tb: scenario 4: spike[3] first at 439 us
+snn_ms_tb: scenario 4: spike[1] first at 436 us
+snn_ms_tb: scenario 4: spike[3] first at 632 us
 snn_ms_tb: PASS scenario 4: fired 01010
-snn_ms_tb: scenario 5: spike[4] first at 120 us
-snn_ms_tb: scenario 5: spike[1] first at 244 us
-snn_ms_tb: scenario 5: spike[0] first at 274 us
-snn_ms_tb: FAIL scenario 5: fired 10011, expected 00011
+snn_ms_tb: scenario 5: spike[1] first at 402 us
+snn_ms_tb: scenario 5: spike[0] first at 403 us
+snn_ms_tb: PASS scenario 5: fired 00011
 snn_ms_tb: PASS scenario 6: fired 00000
-snn_ms_tb: scenario 7: spike[1] first at 396 us
-snn_ms_tb: scenario 7: spike[0] first at 397 us
-snn_ms_tb: scenario 7: spike[3] first at 577 us
-snn_ms_tb: scenario 7: spike[2] first at 581 us
+snn_ms_tb: scenario 7: spike[1] first at 400 us
+snn_ms_tb: scenario 7: spike[0] first at 400 us
+snn_ms_tb: scenario 7: spike[3] first at 580 us
+snn_ms_tb: scenario 7: spike[2] first at 583 us
 snn_ms_tb: PASS scenario 7: fired 01111
-snn_ms_tb: scenario 8: spike[4] first at 69 us
-snn_ms_tb: scenario 8: spike[1] first at 356 us
-snn_ms_tb: scenario 8: spike[0] first at 358 us
-snn_ms_tb: scenario 8: spike[3] first at 407 us
-snn_ms_tb: scenario 8: spike[2] first at 428 us
+snn_ms_tb: scenario 8: spike[1] first at 399 us
+snn_ms_tb: scenario 8: spike[0] first at 400 us
+snn_ms_tb: scenario 8: spike[3] first at 578 us
+snn_ms_tb: scenario 8: spike[2] first at 581 us
+snn_ms_tb: scenario 8: spike[4] first at 751 us
 snn_ms_tb: PASS scenario 8: fired 11111
-snn_ms_tb: FAIL, 1 scenarios failed
+snn_ms_tb: PASS, all scenarios
 
 ## spike summary (tools/snn_waves.py)
-librelane/snn_top/gls_ms/gls_ms_pex.raw: 56.29 ms simulated, 567577 points, 8 scenario(s)
-membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
+librelane/snn_top/gls_ms/gls_ms_pex_s1.raw: 7.05 ms simulated, 70572 points, 1 scenario(s)
+  membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
   scenario 1 [all weights max, no input], in=00: pulses 0/0, fired 00000 PASS; no spikes
-  scenario 2 [pulse 0 -> input 0 only], in=01: pulses 15/0, fired 00001 PASS; input 0 34 (427 us)
-  scenario 3 [path in1 -> hid1 -> out], in=11: pulses 15/15, fired 11010 PASS; input 1 35 (367 us); hidden 1 33 (562 us); output 34 (745 us)
-  scenario 4 [as 3, hid1 -> out = 0], in=11: pulses 15/15, fired 01010 PASS; input 1 35 (300 us); hidden 1 34 (433 us)
-  scenario 5 [as 3 + in0 -| hid1 (inhibitory)], in=11: pulses 15/15, fired 10011 FAIL (expected 00011); input 0 43 (265 us); input 1 44 (235 us); output 1 (112 us)
+librelane/snn_top/gls_ms/gls_ms_pex_s2.raw: 7.05 ms simulated, 70876 points, 1 scenario(s)
+  membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
+  scenario 2 [pulse 0 -> input 0 only], in=01: pulses 15/0, fired 00001 PASS; input 0 35 (452 us)
+librelane/snn_top/gls_ms/gls_ms_pex_s3.raw: 7.05 ms simulated, 71123 points, 1 scenario(s)
+  membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
+  scenario 3 [path in1 -> hid1 -> out], in=11: pulses 15/15, fired 11010 PASS; input 1 35 (443 us); hidden 1 33 (640 us); output 32 (826 us)
+librelane/snn_top/gls_ms/gls_ms_pex_s4.raw: 7.05 ms simulated, 70978 points, 1 scenario(s)
+  membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
+  scenario 4 [as 3, hid1 -> out = 0], in=11: pulses 15/15, fired 01010 PASS; input 1 33 (435 us); hidden 1 32 (631 us)
+librelane/snn_top/gls_ms/gls_ms_pex_s5.raw: 7.05 ms simulated, 70921 points, 1 scenario(s)
+  membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
+  scenario 5 [as 3 + in0 -| hid1 (inhibitory)], in=11: pulses 15/15, fired 00011 PASS; input 0 40 (402 us); input 1 40 (401 us)
+librelane/snn_top/gls_ms/gls_ms_pex_s6.raw: 7.05 ms simulated, 70749 points, 1 scenario(s)
+  membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
   scenario 6 [p0 -| in0 (inhibitory = off)], in=01: pulses 15/0, fired 00000 PASS; no spikes
-  scenario 7 [hid0 -| out against hid1 -> out (tie)], in=11: pulses 15/15, fired 01111 PASS; input 0 41 (385 us); input 1 41 (384 us); hidden 0 35 (568 us); hidden 1 35 (565 us)
-  scenario 8 [control for 7: hid0 -> out = 0], in=11: pulses 15/15, fired 11111 PASS; input 0 40 (343 us); input 1 40 (342 us); hidden 0 36 (414 us); hidden 1 36 (392 us); output 37 (55 us)
-wrote signoff/img/gls_ms_pex_overview.png and signoff/img/gls_ms_pex_scen<N>.png (some scenarios differ from the expected set)
+librelane/snn_top/gls_ms/gls_ms_pex_s7.raw: 7.05 ms simulated, 71235 points, 1 scenario(s)
+  membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
+  scenario 7 [hid0 -| out against hid1 -> out (tie)], in=11: pulses 15/15, fired 01111 PASS; input 0 40 (400 us); input 1 40 (399 us); hidden 0 35 (582 us); hidden 1 35 (579 us)
+librelane/snn_top/gls_ms/gls_ms_pex_s8.raw: 7.05 ms simulated, 71309 points, 1 scenario(s)
+  membranes: input 0 = x1.vmem_0, input 1 = x1.vmem_1, hidden 0 = x1.vmem_2, hidden 1 = x1.vmem_3, output = x1.vmem_4
+  scenario 8 [control for 7: hid0 -> out = 0], in=11: pulses 15/15, fired 11111 PASS; input 0 40 (399 us); input 1 40 (399 us); hidden 0 35 (581 us); hidden 1 35 (578 us); output 34 (750 us)
+wrote signoff/img/gls_ms_pex_overview.png and signoff/img/gls_ms_pex_scen<N>.png (all scenarios as expected)

@@ -6,10 +6,10 @@ This page summarizes the signoff state of the full chip, as published on this br
 
 | | |
 |---|---|
-| Layout | [`gds/snn_top.gds`](../gds/snn_top.gds) (640 × 910 µm, top cell `snn_top`) |
+| Layout | [`gds/snn_top.gds`](../gds/snn_top.gds) (1110 × 1110 µm, the Chipathon slot; top cell `snn_top`) |
 | Gate-level netlist | [`verilog/gl/snn_top.v`](../verilog/gl/snn_top.v) |
 | Pins, supplies, power-up, and test procedure | [`PINLIST.md`](../PINLIST.md) |
-| LibreLane run | `RUN_2026-11-24_03-27-16` ([`librelane/snn_top/results/`](../librelane/snn_top/results)) |
+| LibreLane run | key outputs in [`librelane/snn_top/results/`](../librelane/snn_top/results) (copied by `run.sh`); build notes in [`librelane/`](../librelane/README.md) |
 | Collected results | [`signoff/results/`](results) (re-run with [`run_checks.sh`](run_checks.sh)) |
 
 ## Status at a glance
@@ -17,24 +17,26 @@ This page summarizes the signoff state of the full chip, as published on this br
 | Check | Result | Details |
 |---|---|---|
 | DRC, Magic (full deck) | ✅ 0 errors | [metrics](results/metrics.txt) |
-| DRC, KLayout (741 rules incl. density) | ⚠️ 27 errors, all `DCF.1a` (COMP density): needs metal/COMP fill | [metrics](results/metrics.txt) |
-| Antenna, power grid, max slew / cap / fanout | ✅ 0 violations | [metrics](results/metrics.txt) |
+| Routing DRC | ✅ 0 errors | [metrics](results/metrics.txt) |
+| Antenna, power grid, max slew | ✅ 0 violations | [metrics](results/metrics.txt) |
+| Max cap / max fanout | ⚠️ 1 / 1, the same count in all 9 corners; setup and hold are met in every corner | [metrics](results/metrics.txt) |
 | Static timing, 9 corners (ss / tt / ff × min / nom / max RC), 1 MHz | ✅ no setup or hold violations | [metrics](results/metrics.txt) |
-| Full-chip LVS, down to transistors | ✅ match, VSSA and VSSD kept separate | [chip_lvs](results/chip_lvs.txt) |
+| Full-chip LVS, down to transistors | ❌ fails on VSSA (open: [main README TODO](../README.md#todo)); build-chain checks pass | [chip_lvs](results/chip_lvs.txt) |
 | Gate-level timing simulation with SDF (zero-delay, ss, tt, ff) | ✅ PASS, 20 checks each | [gls_timing](results/gls_timing.txt) |
 | Mixed-signal gate-level simulation, **post-layout** analog macro, scenarios 1–8 | ✅ PASS, all 8 | [gls_ms_pex](results/gls_ms_pex.txt) |
 | Mixed-signal gate-level simulation, schematic analog macro, scenarios 1–8 | ✅ PASS, all 8 | [gls_ms](results/gls_ms.txt) |
+| Chipathon slot rules: pin list, PR boundary, pin names and positions against the organizers' DEF | ✅ 4 / 4 | [slot](results/slot.txt) |
 
 What is still open before tape-out is in the [main README's TODO list](../README.md#todo).
 
 ## Physical verification
 
-- **DRC.** Magic DRC is clean. KLayout's deck (741 rules, density included) reports 27 errors, all `DCF.1a`, the minimum COMP density, because fill has not been added yet. The flow / glayout cell GDS and `SNN_signed.gds` use a
+- **DRC.** Magic DRC and routing DRC are clean. The project GDS has no fill: the organizers add it at chip level, so density rules are theirs to close. The flow / glayout cell GDS and `SNN_signed.gds` use a
   0.005 µm database unit; the macro GDS LibreLane uses (`librelane/macros/snn_analog`) and the chip GDS use 0.001 µm.
 - **LVS.** LibreLane's own LVS treats the analog macro as a black box, so it only checks the digital part. [`librelane/snn_top/chip_lvs.py`](../librelane/snn_top/chip_lvs.py) runs the full check:
   - it extracts the whole chip with Magic, down to every transistor of the macro;
   - it compares that with netgen against the gate-level netlist plus the macro's transistor-level reference;
-  - result: *Circuits match uniquely* (962 pFETs, 2291 nFETs, 18 MIM capacitors in the macro), with the four supplies extracted as four separate nets.
+  - result: **fails**. The four supplies extract as four separate nets, but the bias generator's n-well resistors are lost in extraction, so netgen cannot match the macro and VSSA loses its pin ([`lvs.rpt`](../librelane/snn_top/chip_lvs/lvs.rpt)). This is tied to the `ISOSUB` marker, an open question for the organizers ([main README TODO](../README.md#todo)).
 
   It also checks that every step of the build chain is up to date:
   - the macro's own DRC/LVS signoff;
@@ -42,17 +44,17 @@ What is still open before tape-out is in the [main README's TODO list](../README
   - the published GDS and netlist equal the LibreLane run.
 
   The "8 known port errors" in [the summary](results/chip_lvs.txt) are the isolated p-wells of the `Isum` nodes in the DAC/DPI cells. Magic exports them as macro ports, and at the top level they connect to nothing. The script accepts only these and fails on any other port error.
-- **Antenna, power grid, max slew/cap/fanout:** 0 violations.
+- **Antenna, power grid, max slew:** 0 violations. LibreLane reports 1 max-cap and 1 max-fanout violation in every corner; the net is not named in the copied results (the run's `runs/` folder has the STA reports).
 
 ## Timing
 
-1 MHz clock (1000 ns period). The project SDC ([`snn_top.sdc`](../librelane/snn_top/snn_top.sdc)) leaves `Iref` and `VT` untimed, since they are analog.
+1 MHz clock (1000 ns period). The project SDC ([`snn_top.sdc`](../librelane/snn_top/snn_top.sdc)) leaves `Imon` and `VT` untimed, since they are analog.
 
 | Corner | Worst setup slack (ns) | Worst hold slack (ns) |
 |---|---|---|
-| ss, 125 °C, 3.0 V | 792.1 | 2.13 |
-| tt, 25 °C, 3.3 V | 795.9 | 0.93 |
-| ff, −40 °C, 3.6 V | 797.5 | 0.41 |
+| ss, 125 °C, 3.0 V | 791.0 | 2.14 |
+| tt, 25 °C, 3.3 V | 795.3 | 0.93 |
+| ff, −40 °C, 3.6 V | 797.2 | 0.41 |
 
 These are the worst values over min/nom/max parasitics; all 9 corners are in [metrics](results/metrics.txt). Setup slack is large because the clock is slow by design: the network runs at 5 kHz spikes, and 200 cycles of a 1 MHz clock give that rate within the 8-bit period register.
 
@@ -67,28 +69,26 @@ Every test runs on the **gate-level netlist from the layout** (`verilog/gl/snn_t
 
 ### Network scenarios (mixed-signal, post-layout macro)
 
-Each scenario loads weights and signs through the chip's register interface. It then waits 4 ms with `in = 00`, because the network has no reset pin. Next it enables the inputs for 3 ms (`in` is the input enable register, address 14) and checks which neurons fire. All synapses that are used have magnitude 15. tt, 27 °C, `Iref` = 100 nA, `VT` = 1.66 V.
+Each scenario is its own simulation, started from the DC operating point, so none inherits charge from the one before (the network has no reset pin); the eight run in parallel. Each loads weights and signs through the chip's register interface, then waits 4 ms with `in = 00`. Next it enables the inputs for 3 ms (`in` is the input enable register, address 14) and checks which neurons fire. All synapses that are used have magnitude 15. tt, 27 °C, bias trim code 9 (on-chip 100 nA reference), `VT` = 1.66 V.
 
 Spike counts are over the 3 ms run window; times are the first spike after `in` is applied, including up to 200 µs of waiting for the next `pulse_gen` period. Expected and observed patterns are `{output, hidden 1, hidden 0, input 1, input 0}`.
 
 | # | Weights (others 0) | `in` | Expected | Observed (post-layout) | Spikes: count (first, µs) |
 |---|---|---|---|---|---|
 | 1 | all 8 synapses +15 | 00 | `00000` nothing | ✅ `00000` | none |
-| 2 | k0, k1 +15 (pulse → input only) | 01 | `00001` input 0 only | ✅ `00001` | in0 29 (424) |
-| 3 | path in1 → hid1 → out: k1, k5, k7 +15 | 11 | `11010` | ✅ `11010` | in1 29 (380) → hid1 32 (571) → out 34 (746) |
-| 4 | as 3, but hid1 → out (k7) = 0 | 11 | `01010` | ✅ `01010` | in1 30 (330) → hid1 32 (521) |
-| 5 | as 3, plus k0 +15 and **in0 → hid1 (k4) −15**: excitation and inhibition cancel at hid1 | 11 | `00011` | ✅ `00011` | in0 36 (279), in1 36 (256); hid1, out silent |
+| 2 | k0, k1 +15 (pulse → input only) | 01 | `00001` input 0 only | ✅ `00001` | in0 35 (452) |
+| 3 | path in1 → hid1 → out: k1, k5, k7 +15 | 11 | `11010` | ✅ `11010` | in1 35 (443) → hid1 33 (640) → out 32 (826) |
+| 4 | as 3, but hid1 → out (k7) = 0 | 11 | `01010` | ✅ `01010` | in1 33 (435) → hid1 32 (631) |
+| 5 | as 3, plus k0 +15 and **in0 → hid1 (k4) −15**: excitation and inhibition cancel at hid1 | 11 | `00011` | ✅ `00011` | in0 40 (402), in1 40 (401); hid1, out silent |
 | 6 | **pulse 0 → in0 (k0) −15**: inputs have no inhibitory DPI, so the synapse is off | 01 | `00000` | ✅ `00000` | none |
-| 7 | k0, k1, k2, k5, k7 +15, **hid0 → out (k6) −15**: a +15 / −15 tie at the output | 11 | `01111` output silent | ✅ `01111` | in0 33 (394), in1 33 (394), hid0 35 (574), hid1 35 (576); out silent |
-| 8 | control for 7: k6 = 0 | 11 | `11111` all fire | ✅ `11111` | in0 35 (359), in1 35 (359), hid0 35 (455), hid1 35 (542), out 37 (334\*) |
+| 7 | k0, k1, k2, k5, k7 +15, **hid0 → out (k6) −15**: a +15 / −15 tie at the output | 11 | `01111` output silent | ✅ `01111` | in0 40 (400), in1 40 (399), hid0 35 (582), hid1 35 (579); out silent |
+| 8 | control for 7: k6 = 0 | 11 | `11111` all fire | ✅ `11111` | in0 40 (399), in1 40 (399), hid0 35 (581), hid1 35 (578), out 34 (750) |
 
-The same eight scenarios also pass with the schematic macro ([gls_ms](results/gls_ms.txt)). With the post-layout macro every neuron fires at the same time (within 1 µs) or earlier, by up to 123 µs (output in scenario 3; scenario 8's carry-over spike aside), which fits the faster post-layout input firing listed under the known limitations in the [main README](../README.md#todo).
+The same eight scenarios also pass with the schematic macro ([gls_ms](results/gls_ms.txt)). With the post-layout macro every neuron fires at the same time (within 1 µs) or earlier, by up to 120 µs (output in scenario 3), which fits the faster post-layout input firing listed under the known limitations in the [main README](../README.md#todo).
 
 ![Mixed-signal overview, post-layout](img/gls_ms_pex_overview.png)
 
-\* Scenario 8's first output spike (334 µs) is carry-over from scenario 7, not the tested path: the output membrane starts the window still charged and fires once before any input spike. It then fires from about 690 µs on, after hidden 1, as the path drives it ([scenario 8 plot](img/gls_ms_pex_scen8.png)).
-
-Dashed lines mark the start of each run window. The network has no reset pin, so neurons can keep firing for a short time after a window ends. That's why the output also fires during the settle periods of scenarios 5 and 8: the hidden neurons are still active when the next scenario's weights are loaded. Every check counts spikes inside the run window only.
+Dashed lines mark the start of each run window, solid lines the start of the next simulation. Every check counts spikes inside the run window only.
 
 The tie in scenario 7 is the tightest case: hidden 1 drives the output with +15 and hidden 0 holds it back with −15. Here the output stays silent:
 
@@ -96,15 +96,15 @@ The tie in scenario 7 is the tightest case: hidden 1 drives the output with +15 
 
 The other scenarios have the same per-scenario plots, showing membrane voltages and spikes: [`img/`](img).
 
-Across process and mismatch, the analog-only testbench passes scenarios 5 and 7 in 93 of 100 post-layout Monte Carlo chips. The failures are 1–3 stray output spikes ([report](../analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)).
+Across mismatch, the analog-only testbench passes both scenarios 5 and 7 in 87 of 100 post-layout Monte Carlo chips (scenario 5 alone: 98, scenario 7 alone: 88). The failures are 1–2 stray spikes ([report](../analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)).
 
 ## Re-running the checks
 
 From the repository root, inside the IIC-OSIC-TOOLS container:
 
 ```bash
-signoff/run_checks.sh             # full-chip LVS + gate-level tests + slot rules, about 5 min
-signoff/run_checks.sh --spice     # also the post-layout mixed-signal run, about 11 min more
+signoff/run_checks.sh             # full-chip LVS + gate-level timing + slot rules, about 5 min
+signoff/run_checks.sh --spice     # also the post-layout mixed-signal run (8 scenarios in parallel)
 signoff/run_checks.sh --collect   # only refresh signoff/results/ from the last outputs
 ```
 

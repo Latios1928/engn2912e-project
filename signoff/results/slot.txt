@@ -1,6 +1,6 @@
 # Chipathon slot rules (signoff/check_slot.py)
-# source: gds/snn_top.gds (committed 2026-11-30 19:57)
-# collected 2026-12-02 06:37 at commit 1a41994 (with uncommitted changes)
+# source: gds/snn_top.gds (written 2026-12-02 23:35)
+# collected 2026-12-03 09:29 at commit 3dcfe90 (with uncommitted changes)
 
 PASS  pin list: 21 pins for 22 slots; 86 DEF pins
       top cell snn_top: 1110.00 x 1110.00 um

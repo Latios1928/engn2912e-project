@@ -1,12 +1,12 @@
 # LibreLane signoff metrics
-# source: librelane/snn_top/results/metrics.json (committed 2026-11-25 16:12)
-# collected 2026-12-02 06:37 at commit 1a41994 (with uncommitted changes)
+# source: librelane/snn_top/results/metrics.json (written 2026-12-02 23:35)
+# collected 2026-12-03 09:29 at commit 3dcfe90 (with uncommitted changes)
 
 die area (um^2)                               1232100
 analog macro area (um^2)                      706857
 standard cells, logic (count)                 376
 Magic DRC errors                              0
-KLayout DRC errors (all DCF.1a density)       None
+KLayout DRC errors                            None
 routing DRC errors                            0
 antenna violations (nets)                     0
 power grid violations                         0
