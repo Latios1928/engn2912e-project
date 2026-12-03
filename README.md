@@ -149,18 +149,15 @@ Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organize
 (pin list, PR boundary, and pin names and positions against the organizers' DEF) on
 `gds/snn_top.gds`.
 
-- [ ] Ask the organizers whether their precheck accepts the `ISOSUB` marker (23/5). Chip LVS
-  (`chip_lvs.py`) fails on it: the bias generator's n-well resistors are lost in extraction, so
-  netgen cannot match the macro and VSSA loses its pin
-  (`librelane/snn_top/chip_lvs/lvs.rpt`).
-- [ ] Once chip LVS is settled, set `lvs_ready` to `true` in `info.yaml`.
+- [ ] Confirm with the organizers that their precheck accepts the `ISOSUB` marker (23/5), which
+  keeps VSSA and VSSD apart in extraction (our chip LVS relies on it).
 
 The organizers add fill at chip level, so the project GDS has none. `gds/snn_top_filled.gds`
 (the build with fill) is kept for reference only and is not submitted.
 
 Known limitations, accepted for this tape-out: post-layout input neurons fire about 2.7× as often
 as in the schematic ([diagnosis](analog/testbenches/snn/results/snn_signed_pex_diagnosis.md)); scenarios
-5 and 7 (−15 against +15) are a near tie that 87 of 100 Monte Carlo chips pass
+5 and 7 (−15 against +15) are a near tie that 96 of 100 Monte Carlo chips pass
 ([report](analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)); the neurons have
 no membrane reset, so on the chip test cases need 8 ms with the inputs off between them
 ([PINLIST.md](PINLIST.md) §5; the simulations sidestep this by starting each scenario from the

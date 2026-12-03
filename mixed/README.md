@@ -58,15 +58,15 @@ First spike after the inputs are enabled, in µs (`{out, hid1, hid0, in1, in0}` 
 | # | Fired | Pre-layout macro | Post-layout macro |
 |---|---|---|---|
 | 1 | `00000` | none | none |
-| 2 | `00001` | in0 488 | in0 453 |
-| 3 | `11010` | in1 477 → hid1 720 → out 946 | in1 443 → hid1 641 → out 826 |
-| 4 | `01010` | in1 478 → hid1 718 | in1 436 → hid1 632 |
-| 5 | `00011` | in0, in1 415 | in1 402, in0 403 |
+| 2 | `00001` | in0 488 | in0 448 |
+| 3 | `11010` | in1 477 → hid1 720 → out 946 | in1 447 → hid1 639 → out 818 |
+| 4 | `01010` | in1 478 → hid1 718 | in1 447 → hid1 639 |
+| 5 | `00011` | in0, in1 415 | in0, in1 401 |
 | 6 | `00000` | none | none |
-| 7 | `01111` | in0, in1 415 → hid0, hid1 616 | in1, in0 400 → hid1 580, hid0 583 |
-| 8 | `11111` | in0, in1 414 → hid0, hid1 615 → out 834 | in1 399, in0 400 → hid1 578, hid0 581 → out 751 |
+| 7 | `01111` | in0, in1 415 → hid0, hid1 616 | in0, in1 403 → hid0 573, hid1 575 |
+| 8 | `11111` | in0, in1 414 → hid0, hid1 615 → out 834 | in0, in1 410 → hid0 584, hid1 588 → out 761 |
 
-The post-layout macro fires earlier, by up to 120 µs (the output in scenario 3). The gate-level
+The post-layout macro fires earlier, by up to 128 µs (the output in scenario 3). The gate-level
 runs in `../librelane/snn_top/gls_ms` give the same times to within 1 µs.
 
 ## Pitfalls

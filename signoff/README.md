@@ -21,7 +21,7 @@ This page summarizes the signoff state of the full chip, as published on this br
 | Antenna, power grid, max slew | ✅ 0 violations | [metrics](results/metrics.txt) |
 | Max cap / max fanout | ⚠️ 1 / 1, the same count in all 9 corners; setup and hold are met in every corner | [metrics](results/metrics.txt) |
 | Static timing, 9 corners (ss / tt / ff × min / nom / max RC), 1 MHz | ✅ no setup or hold violations | [metrics](results/metrics.txt) |
-| Full-chip LVS, down to transistors | ❌ fails on VSSA (open: [main README TODO](../README.md#todo)); build-chain checks pass | [chip_lvs](results/chip_lvs.txt) |
+| Full-chip LVS, down to transistors | ✅ match, VSSA and VSSD kept separate | [chip_lvs](results/chip_lvs.txt) |
 | Gate-level timing simulation with SDF (zero-delay, ss, tt, ff) | ✅ PASS, 20 checks each | [gls_timing](results/gls_timing.txt) |
 | Mixed-signal gate-level simulation, **post-layout** analog macro, scenarios 1–8 | ✅ PASS, all 8 | [gls_ms_pex](results/gls_ms_pex.txt) |
 | Mixed-signal gate-level simulation, schematic analog macro, scenarios 1–8 | ✅ PASS, all 8 | [gls_ms](results/gls_ms.txt) |
@@ -36,7 +36,9 @@ What is still open before tape-out is in the [main README's TODO list](../README
 - **LVS.** LibreLane's own LVS treats the analog macro as a black box, so it only checks the digital part. [`librelane/snn_top/chip_lvs.py`](../librelane/snn_top/chip_lvs.py) runs the full check:
   - it extracts the whole chip with Magic, down to every transistor of the macro;
   - it compares that with netgen against the gate-level netlist plus the macro's transistor-level reference;
-  - result: **fails**. The four supplies extract as four separate nets, but the bias generator's n-well resistors are lost in extraction, so netgen cannot match the macro and VSSA loses its pin ([`lvs.rpt`](../librelane/snn_top/chip_lvs/lvs.rpt)). This is tied to the `ISOSUB` marker, an open question for the organizers ([main README TODO](../README.md#todo)).
+  - result: *Circuits match uniquely* (3034 nFETs, 1766 pFETs, 18 MIM capacitors, and 15 n-well resistor bars in the macro), with the four supplies extracted as four separate nets.
+
+  Two steps make Magic and netgen handle the bias generator's n-well resistors, as the cell and macro flows do. Magic's GDS import reads a resistor body as plain n-well, so the script paints Magic's `rnw` type over each body (n-well under the resistor marker) before extracting. The PDK's netgen setup makes resistor ends interchangeable only under its own device names, so the script adds that for `nwell`.
 
   It also checks that every step of the build chain is up to date:
   - the macro's own DRC/LVS signoff;
@@ -76,15 +78,15 @@ Spike counts are over the 3 ms run window; times are the first spike after `in` 
 | # | Weights (others 0) | `in` | Expected | Observed (post-layout) | Spikes: count (first, µs) |
 |---|---|---|---|---|---|
 | 1 | all 8 synapses +15 | 00 | `00000` nothing | ✅ `00000` | none |
-| 2 | k0, k1 +15 (pulse → input only) | 01 | `00001` input 0 only | ✅ `00001` | in0 35 (452) |
-| 3 | path in1 → hid1 → out: k1, k5, k7 +15 | 11 | `11010` | ✅ `11010` | in1 35 (443) → hid1 33 (640) → out 32 (826) |
-| 4 | as 3, but hid1 → out (k7) = 0 | 11 | `01010` | ✅ `01010` | in1 33 (435) → hid1 32 (631) |
-| 5 | as 3, plus k0 +15 and **in0 → hid1 (k4) −15**: excitation and inhibition cancel at hid1 | 11 | `00011` | ✅ `00011` | in0 40 (402), in1 40 (401); hid1, out silent |
+| 2 | k0, k1 +15 (pulse → input only) | 01 | `00001` input 0 only | ✅ `00001` | in0 33 (448) |
+| 3 | path in1 → hid1 → out: k1, k5, k7 +15 | 11 | `11010` | ✅ `11010` | in1 34 (447) → hid1 33 (638) → out 33 (818) |
+| 4 | as 3, but hid1 → out (k7) = 0 | 11 | `01010` | ✅ `01010` | in1 33 (447) → hid1 32 (639) |
+| 5 | as 3, plus k0 +15 and **in0 → hid1 (k4) −15**: excitation and inhibition cancel at hid1 | 11 | `00011` | ✅ `00011` | in0 41 (400), in1 41 (400); hid1, out silent |
 | 6 | **pulse 0 → in0 (k0) −15**: inputs have no inhibitory DPI, so the synapse is off | 01 | `00000` | ✅ `00000` | none |
-| 7 | k0, k1, k2, k5, k7 +15, **hid0 → out (k6) −15**: a +15 / −15 tie at the output | 11 | `01111` output silent | ✅ `01111` | in0 40 (400), in1 40 (399), hid0 35 (582), hid1 35 (579); out silent |
-| 8 | control for 7: k6 = 0 | 11 | `11111` all fire | ✅ `11111` | in0 40 (399), in1 40 (399), hid0 35 (581), hid1 35 (578), out 34 (750) |
+| 7 | k0, k1, k2, k5, k7 +15, **hid0 → out (k6) −15**: a +15 / −15 tie at the output | 11 | `01111` output silent | ✅ `01111` | in0 45 (402), in1 45 (402), hid0 38 (573), hid1 38 (575); out silent |
+| 8 | control for 7: k6 = 0 | 11 | `11111` all fire | ✅ `11111` | in0 39 (410), in1 39 (410), hid0 37 (583), hid1 37 (587), out 34 (761) |
 
-The same eight scenarios also pass with the schematic macro ([gls_ms](results/gls_ms.txt)). With the post-layout macro every neuron fires at the same time (within 1 µs) or earlier, by up to 120 µs (output in scenario 3), which fits the faster post-layout input firing listed under the known limitations in the [main README](../README.md#todo).
+The same eight scenarios also pass with the schematic macro ([gls_ms](results/gls_ms.txt)). With the post-layout macro every neuron fires at the same time (within 1 µs) or earlier, by up to 128 µs (output in scenario 3), which fits the faster post-layout input firing listed under the known limitations in the [main README](../README.md#todo).
 
 ![Mixed-signal overview, post-layout](img/gls_ms_pex_overview.png)
 
@@ -96,7 +98,7 @@ The tie in scenario 7 is the tightest case: hidden 1 drives the output with +15 
 
 The other scenarios have the same per-scenario plots, showing membrane voltages and spikes: [`img/`](img).
 
-Across mismatch, the analog-only testbench passes both scenarios 5 and 7 in 87 of 100 post-layout Monte Carlo chips (scenario 5 alone: 98, scenario 7 alone: 88). The failures are 1–2 stray spikes ([report](../analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)).
+Across mismatch, the analog-only testbench passes both scenarios 5 and 7 in 96 of 100 post-layout Monte Carlo chips (scenario 5 alone: 99, scenario 7 alone: 97), with the macro's on-chip reference at trim code 9. The failures are 1–2 stray spikes ([report](../analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)).
 
 ## Re-running the checks
 
