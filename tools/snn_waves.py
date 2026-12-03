@@ -2,11 +2,16 @@
 """Plot a mixed-signal SNN run (ngspice .raw from mixed/ or librelane/snn_top/gls_ms) as
 clean waveform PNGs in the style of tools/vcd2png.py, and print a per-scenario summary.
 
-    python3 tools/snn_waves.py librelane/snn_top/gls_ms/gls_ms.raw -o slides/gls_ms
-    python3 tools/snn_waves.py mixed/snn_ms_tb.raw -o slides/rtl_ms --title "RTL + SPICE"
+    python3 tools/snn_waves.py librelane/snn_top/gls_ms/gls_ms_s*.raw -o slides/gls_ms
+    python3 tools/snn_waves.py mixed/snn_ms_tb_s*.raw -o slides/rtl_ms --title "RTL + SPICE"
 
-Writes <out>_overview.png (all scenarios: pulses and spikes) and <out>_scen<N>.png (the run
-window of scenario N: pulses, each neuron's membrane voltage and spikes).
+The Makefiles run every scenario as its own simulation and write one .raw per scenario,
+<OUT>_s<N>.raw; give them all. The scenario number comes from the _s<N> in the name (a file
+without one starts at --first, for a run of several scenarios in one simulation).
+
+Writes <out>_overview.png (all scenarios: pulses and spikes, the runs placed one after the
+other) and <out>_scen<N>.png (the run window of scenario N: pulses, each neuron's membrane
+voltage and spikes).
 
 The .raw has no digital testbench signals, so the scenario windows come from the testbench
 timing (mixed/snn_ms_tb.v, 1 us clock): 3 us reset + 4 register writes, then per scenario
@@ -180,58 +185,80 @@ class Wave:
         plt.close(self.fig)
 
 
+def load(path, first, settle, run):
+    """One .raw: (signals, time, its scenario windows, membrane pairs, pulse edges, spike edges)."""
+    sig = read_raw(path)
+    t = sig["time"]
+    n_scen = 0
+    for k in range(first, max(SCENARIOS) + 1):
+        # the testbench calls $finish right at the end of the last run window
+        if windows(k - first + 1, first, settle, run)[-1][3] <= t[-1] + 100e-6:
+            n_scen = k - first + 1
+    return dict(path=path, sig=sig, t=t, win=windows(n_scen, first, settle, run), pairs=pair_vmem(sig, t),
+                pulses=[rising(t, sig[f"pulse[{i}]"]) for i in range(2)],
+                spikes=[rising(t, sig[f"spike[{k}]"]) for k in range(5)])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("raw")
+    ap.add_argument("raw", nargs="+", help="one .raw per scenario (<OUT>_s<N>.raw), or one run of several")
     ap.add_argument("-o", "--out", required=True, help="output prefix, e.g. slides/gls_ms")
     ap.add_argument("--title", default="Gate-level + SPICE")
-    ap.add_argument("--first", type=int, default=1, help="first scenario in the run (SCEN_FIRST)")
+    ap.add_argument("--first", type=int, default=1, help="first scenario of a .raw without _s<N> (SCEN_FIRST)")
     ap.add_argument("--settle", type=float, default=4000, help="SETTLE (us)")
     ap.add_argument("--run", type=float, default=3000, help="RUN (us)")
     ap.add_argument("--width", type=float, default=14)
     a = ap.parse_args()
 
-    sig = read_raw(a.raw)
-    t = sig["time"]
-    n_scen = 0
-    for k in range(a.first, max(SCENARIOS) + 1):
-        # the testbench calls $finish right at the end of the last run window
-        if windows(k - a.first + 1, a.first, a.settle, a.run)[-1][3] <= t[-1] + 100e-6:
-            n_scen = k - a.first + 1
-    win = windows(n_scen, a.first, a.settle, a.run)
-    pairs = pair_vmem(sig, t)
-    pulses = [rising(t, sig[f"pulse[{i}]"]) for i in range(2)]
-    spikes = [rising(t, sig[f"spike[{k}]"]) for k in range(5)]
+    runs = []
+    for path in a.raw:
+        m = re.search(r"_s(\d+)\.raw$", path)
+        runs.append(load(path, int(m.group(1)) if m else a.first, a.settle, a.run))
+    runs = sorted((r for r in runs if r["win"]), key=lambda r: r["win"][0][0])
+    n_scen = sum(len(r["win"]) for r in runs)
 
     # ---- summary (and the timing check)
-    print(f"{a.raw}: {t[-1] * 1e3:.2f} ms simulated, {len(t)} points, {n_scen} scenario(s)")
-    print("membranes: " + ", ".join(f"{NEURONS[k]} = {pairs[k]}" for k in sorted(pairs)))
     ok_all = True
-    for k, t_load, t0, t1 in win:
-        name, inv, exp, _, _ = SCENARIOS.get(k, (f"scenario {k}", None, None, "", {}))
-        np_ = [int(((p >= t0) & (p < t1)).sum()) for p in pulses]
-        if inv:
-            firsts = [p[(p >= t0) & (p < t1)] for p in pulses]
-            starts = [f[0] - t0 for f in firsts if len(f)]
-            if not starts or min(starts) > 205e-6:
-                print(f"  WARNING scenario {k}: no input pulse within 200 us of the computed run start; "
-                      f"check --first/--settle/--run")
-        cnt = [((s >= t0) & (s < t1)).sum() for s in spikes]
-        first = [(s[(s >= t0) & (s < t1)][0] - t0) * 1e6 if cnt[j] else None for j, s in enumerate(spikes)]
-        fired = "".join("1" if cnt[j] else "0" for j in (4, 3, 2, 1, 0))
-        verdict = "" if exp is None else ("PASS" if fired == exp else f"FAIL (expected {exp})")
-        ok_all &= verdict in ("", "PASS")
-        parts = [f"{NEURONS[j]} {cnt[j]} ({first[j]:.0f} us)" for j in range(5) if cnt[j]]
-        print(f"  scenario {k} [{name}], in={inv:02b}: pulses {np_[0]}/{np_[1]}, fired {fired} {verdict}; "
-              + ("; ".join(parts) if parts else "no spikes"))
+    for r in runs:
+        t, pulses, spikes, pairs = r["t"], r["pulses"], r["spikes"], r["pairs"]
+        print(f"{r['path']}: {t[-1] * 1e3:.2f} ms simulated, {len(t)} points, {len(r['win'])} scenario(s)")
+        print("  membranes: " + ", ".join(f"{NEURONS[k]} = {pairs[k]}" for k in sorted(pairs)))
+        for k, t_load, t0, t1 in r["win"]:
+            name, inv, exp, _, _ = SCENARIOS.get(k, (f"scenario {k}", None, None, "", {}))
+            np_ = [int(((p >= t0) & (p < t1)).sum()) for p in pulses]
+            if inv:
+                firsts = [p[(p >= t0) & (p < t1)] for p in pulses]
+                starts = [f[0] - t0 for f in firsts if len(f)]
+                if not starts or min(starts) > 205e-6:
+                    print(f"  WARNING scenario {k}: no input pulse within 200 us of the computed run start; "
+                          f"check --first/--settle/--run")
+            cnt = [((s >= t0) & (s < t1)).sum() for s in spikes]
+            first = [(s[(s >= t0) & (s < t1)][0] - t0) * 1e6 if cnt[j] else None for j, s in enumerate(spikes)]
+            fired = "".join("1" if cnt[j] else "0" for j in (4, 3, 2, 1, 0))
+            verdict = "" if exp is None else ("PASS" if fired == exp else f"FAIL (expected {exp})")
+            ok_all &= verdict in ("", "PASS")
+            parts = [f"{NEURONS[j]} {cnt[j]} ({first[j]:.0f} us)" for j in range(5) if cnt[j]]
+            print(f"  scenario {k} [{name}], in={inv:02b}: pulses {np_[0]}/{np_[1]}, fired {fired} {verdict}; "
+                  + ("; ".join(parts) if parts else "no spikes"))
 
-    # ---- overview: all scenarios
+    # ---- overview: all scenarios, the runs placed one after the other
     ms = 1e3
-    tt = t * ms
+    tt, sigs, win, starts, off = [], {}, [], [], 0.0
+    names = [f"pulse[{i}]" for i in range(2)] + [f"spike[{k}]" for k in range(5)]
+    for r in runs:
+        tt.append((r["t"] + off) * ms)
+        for n in names:
+            sigs.setdefault(n, []).append(r["sig"][n])
+        win += [(k, tl + off, t0 + off, t1 + off) for k, tl, t0, t1 in r["win"]]
+        starts.append(off)
+        off += r["t"][-1]
+    tt = np.concatenate(tt)
+    sigs = {n: np.concatenate(v) for n, v in sigs.items()}
     rows = 2 + 2 + 5
+    sep = "each its own simulation, " if len(runs) > 1 else ""
     # about 2.25 in per scenario keeps each run window's label inside its box
     w = Wave(rows, max(a.width, 2.25 * n_scen), f"{a.title}: scenarios {win[0][0]}-{win[-1][0]} "
-             f"(settle {a.settle / 1000:g} ms with in = 00, then run {a.run / 1000:g} ms)", "time (ms)")
+             f"({sep}settle {a.settle / 1000:g} ms with in = 00, then run {a.run / 1000:g} ms)", "time (ms)")
     w.ax.set_xlim(0, tt[-1])
     segs, insegs = [], []
     for k, t_load, t0, t1 in win:
@@ -241,37 +268,41 @@ def main():
     w.bus("scenario", segs)
     w.bus("in", insegs)
     for i in range(2):
-        w.digital(f"pulse[{i}]", tt, sig[f"pulse[{i}]"])
+        w.digital(f"pulse[{i}]", tt, sigs[f"pulse[{i}]"])
     for k in (0, 1, 2, 3, 4):
-        w.digital(f"{NEURONS[k]} spike", tt, sig[f"spike[{k}]"])
+        w.digital(f"{NEURONS[k]} spike", tt, sigs[f"spike[{k}]"])
     for _, _, t0, _ in win:
         w.vline(t0 * ms)
+    for s0 in starts[1:]:                                # where one simulation ends and the next starts
+        w.vline(s0 * ms, color="#444444", ls="-", lw=1.2)
     w.save(f"{a.out}_overview.png", 0, tt[-1])
 
     # ---- one figure per scenario: its run window
     us = 1e6
-    for k, t_load, t0, t1 in win:
-        name, inv, exp, _, wts = SCENARIOS.get(k, (f"scenario {k}", 0, None, "", {}))
-        i0, i1 = np.searchsorted(t, t0 - 100e-6), np.searchsorted(t, t1)
-        x = (t[i0:i1] - t0) * us
-        cnt = [((s >= t0) & (s < t1)).sum() for s in spikes]
-        fired = "".join("1" if cnt[j] else "0" for j in (4, 3, 2, 1, 0))
-        verdict = "" if exp is None else ("PASS" if fired == exp else f"FAIL, expected {exp}")
-        w = Wave(2 + 10, a.width, f"{a.title}, scenario {k}: {name} (in = {inv:02b}) - fired {fired} {verdict}",
-                 "time from run start (us)")
-        w.ax.set_xlim(x[0], x[-1])
-        for i in range(2):
-            w.digital(f"pulse[{i}]", x, sig[f"pulse[{i}]"][i0:i1])
-        for j in range(5):
-            vm = pairs.get(j)
-            if vm:
-                w.analog(f"{NEURONS[j]} VMEM", x, sig[vm][i0:i1], note=inputs_of(wts, j) if wts else None)
-            w.digital(f"{NEURONS[j]} spike", x, sig[f"spike[{j}]"][i0:i1],
-                      color=RED if exp and fired != exp and fired[4 - j] != exp[4 - j] else BLUE)
-        for p in pulses[0][(pulses[0] >= t0) & (pulses[0] < t1)] if inv & 1 else \
-                pulses[1][(pulses[1] >= t0) & (pulses[1] < t1)]:
-            w.vline((p - t0) * us, lw=0.8)
-        w.save(f"{a.out}_scen{k}.png", x[0], x[-1])
+    for r in runs:
+        t, sig, pulses, spikes, pairs = r["t"], r["sig"], r["pulses"], r["spikes"], r["pairs"]
+        for k, t_load, t0, t1 in r["win"]:
+            name, inv, exp, _, wts = SCENARIOS.get(k, (f"scenario {k}", 0, None, "", {}))
+            i0, i1 = np.searchsorted(t, t0 - 100e-6), np.searchsorted(t, t1)
+            x = (t[i0:i1] - t0) * us
+            cnt = [((s >= t0) & (s < t1)).sum() for s in spikes]
+            fired = "".join("1" if cnt[j] else "0" for j in (4, 3, 2, 1, 0))
+            verdict = "" if exp is None else ("PASS" if fired == exp else f"FAIL, expected {exp}")
+            w = Wave(2 + 10, a.width, f"{a.title}, scenario {k}: {name} (in = {inv:02b}) - fired {fired} {verdict}",
+                     "time from run start (us)")
+            w.ax.set_xlim(x[0], x[-1])
+            for i in range(2):
+                w.digital(f"pulse[{i}]", x, sig[f"pulse[{i}]"][i0:i1])
+            for j in range(5):
+                vm = pairs.get(j)
+                if vm:
+                    w.analog(f"{NEURONS[j]} VMEM", x, sig[vm][i0:i1], note=inputs_of(wts, j) if wts else None)
+                w.digital(f"{NEURONS[j]} spike", x, sig[f"spike[{j}]"][i0:i1],
+                          color=RED if exp and fired != exp and fired[4 - j] != exp[4 - j] else BLUE)
+            for p in pulses[0][(pulses[0] >= t0) & (pulses[0] < t1)] if inv & 1 else \
+                    pulses[1][(pulses[1] >= t0) & (pulses[1] < t1)]:
+                w.vline((p - t0) * us, lw=0.8)
+            w.save(f"{a.out}_scen{k}.png", x[0], x[-1])
 
     print(f"wrote {a.out}_overview.png and {a.out}_scen<N>.png "
           f"({'all scenarios as expected' if ok_all else 'some scenarios differ from the expected set'})")

@@ -11,12 +11,14 @@ Pins, supplies, and the power-up / test procedure: [PINLIST.md](PINLIST.md).
 
 ![snn_top floorplan](signoff/img/snn_top_floorplan.png)
 
-The floorplan above is an earlier build (640 × 910 µm, before the on-chip bias generator); the
-chip is now 1110 × 1110 µm, the Chipathon slot size. The analog macro takes up most of the chip; the digital logic is a strip of about 400 standard cells along
-the top edge. The macro is placed flipped (`FS`) so its pin edge faces the logic: the control
-wires (`w[31:0]`, `s[7:0]`, `pulse[1:0]`, and the bias trim) enter at its top left, and the five
-spikes leave through output buffers to the `out_OUT[4:0]` pins. `snn_top.v` wires the two parts
-together and ties the pad-control pins.
+The chip is 1110 × 1110 µm, the Chipathon slot, with its pads on the west and north edges as
+the organizers' DEF places them. The analog macro takes up most of the chip. The digital logic
+(436 standard cells) sits in a cluster above the macro's top left, plus pin buffers along the two
+pad edges. The macro is placed flipped (`FS`) so its pin edge faces the logic: the control wires
+(`w[31:0]`, `s[7:0]`, `pulse[1:0]`, and the bias trim) enter at its top left, and the five spikes
+leave through output buffers to the `out[4:0]` pads on the north edge. `snn_top.v` wires the two
+parts together and ties the pad-control pins. The picture is drawn from `gds/snn_top.gds` by
+`signoff/make_layout_png.py`.
 
 ### Digital: `snn_digital` (`digital/`)
 
@@ -97,7 +99,7 @@ only by the LVS decks, and no mask is made from it.
 | `digital/` | `snn_digital` RTL (`regs`, `pulse_gen`) and its testbench |
 | `analog/DAC/`, `analog/DPI/`, `analog/neuron/`, `analog/bias/`, `analog/snn/` | schematics of the macro's cells and network; `snn_analog.v` black box |
 | `analog/layout_tools/` | layout of the cells (`flow/`) and of the macro (`top/SNN_signed/`) |
-| `librelane/` | the chip build: macro wrapper (`macros/snn_analog/`), LibreLane config, chip LVS, gate-level simulations (`snn_top/gls`, `snn_top/gls_ms`) |
+| [`librelane/`](librelane/README.md) | the chip build: macro wrapper (`macros/snn_analog/`), LibreLane config, chip LVS, gate-level simulations (`snn_top/gls`, `snn_top/gls_ms`) |
 | `gds/`, `verilog/gl/`, `info.yaml`, `lvs_config.json` | published chip layout and netlist, and the submission metadata |
 | `PINLIST.md` | pins, supplies, power-up, and test procedure |
 
@@ -130,13 +132,10 @@ T="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_
 | 7 | Macro for LibreLane | `cd librelane/macros/snn_analog && python3 make_macro.py` | `snn_analog.gds/.lef`, `snn_analog_lvs_ref.spice` |
 | 8 | Chip place and route | `librelane/snn_top/run.sh` | `librelane/snn_top/results/`, `gds/snn_top.gds`, `verilog/gl/snn_top.v` |
 | 9 | Full-chip LVS | `python3 librelane/snn_top/chip_lvs.py` | `librelane/snn_top/chip_lvs/summary.txt` |
-| 10 | Gate-level simulations | `make -C librelane/snn_top/gls`; `make -C librelane/snn_top/gls_ms run` and `run PEX=1` | timing: 4 × 20 checks; mixed-signal: 8 scenarios each |
+| 10 | Gate-level simulations | `make -C librelane/snn_top/gls`; `make -C librelane/snn_top/gls_ms run` and `run PEX=1` | timing: 4 × 20 checks; mixed-signal: 8 scenarios each, one simulation per scenario, in parallel (about 4 min) |
 | 11 | Collect signoff results | `signoff/run_checks.sh --spice` (reruns 9–10 except the pre-layout `gls_ms`) | `signoff/results/` |
 
 Notes:
-- Step 8: LibreLane exits non-zero on the 27 `DCF.1a` density errors (expected: the organizers
-  add fill at chip level) and `run.sh` skips its copy step; copy the run's `final/` files by hand
-  (the paths are in `run.sh`).
 - Step 11 also runs `signoff/check_slot.py`, the Chipathon slot rules; it takes seconds, so run it
   alone after step 8.
 - Step 9 also checks that every link of the chain is current, and names the step to rerun if not;
@@ -150,23 +149,16 @@ Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organize
 (pin list, PR boundary, and pin names and positions against the organizers' DEF) on
 `gds/snn_top.gds`.
 
-- [ ] Rerun LibreLane with the organizers' DEF: add `"FP_DEF_TEMPLATE": "dir::E01_A_librelane.def"`,
-  `"FP_TEMPLATE_MATCH_MODE": "strict"`, and `"FP_TEMPLATE_COPY_POWER_PINS": true` to
-  `librelane/snn_top/config.json` (the DEF is already in that folder; without the third line the
-  supply pins are not copied). `snn_top.v` already has the DEF's ports: `out_OUT` / `out_IN` and
-  the tied pad-control pins. Check that the power grid connects to the copied supply pins (six
-  Metal2 rectangles each on the edge).
-- [ ] Ask the organizers whether their precheck accepts the `ISOSUB` marker (23/5).
-- [ ] Signoff on the new GDS: LibreLane DRC clean apart from density (`DCF.1a`), chip LVS,
-  `signoff/run_checks.sh --spice` all PASS with slot rules 4 / 4.
-- [ ] Publish the unfilled, hierarchical `gds/snn_top.gds` and `verilog/gl/snn_top.v`, refresh
-  [signoff/](signoff/README.md), and set `drc_ready` / `lvs_ready` to `true` in the same commit.
+- [ ] Confirm with the organizers that their precheck accepts the `ISOSUB` marker (23/5), which
+  keeps VSSA and VSSD apart in extraction (our chip LVS relies on it).
 
 The organizers add fill at chip level, so the project GDS has none. `gds/snn_top_filled.gds`
 (the build with fill) is kept for reference only and is not submitted.
 
 Known limitations, accepted for this tape-out: post-layout input neurons fire about 2.7× as often
 as in the schematic ([diagnosis](analog/testbenches/snn/results/snn_signed_pex_diagnosis.md)); scenarios
-5 and 7 (−15 against +15) are a near tie that about 90 % of Monte Carlo chips pass
-([report](analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)); the network has no
-membrane reset, so test cases need 8 ms with the inputs off between them ([PINLIST.md](PINLIST.md) §5).
+5 and 7 (−15 against +15) are a near tie that 96 of 100 Monte Carlo chips pass
+([report](analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)); the neurons have
+no membrane reset, so on the chip test cases need 8 ms with the inputs off between them
+([PINLIST.md](PINLIST.md) §5; the simulations sidestep this by starting each scenario from the
+DC operating point).

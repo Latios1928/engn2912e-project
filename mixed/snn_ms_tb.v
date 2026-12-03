@@ -22,7 +22,8 @@
 // written through regs at the start. in is the
 // input enable register (address 14, INPUT EN), written like the weights; rst
 // clears it. The network has no reset pin, so each run is preceded by SETTLE us
-// with in = 0. Per scenario: 10 writes (30 us), SETTLE, write in (3 us), RUN,
+// with in = 0. The runner (snn_ms_run.py) makes every scenario its own simulation,
+// started from the DC operating point. Per scenario: 10 writes (30 us), SETTLE, write in (3 us), RUN,
 // write in = 0 (3 us); tools/snn_waves.py relies on this timing.
 `timescale 1ns / 1ns
 
@@ -54,7 +55,8 @@ module snn_ms_tb #(
       .rst (rst),
       .data(data),
       .addr(addr),
-      .out_OUT(spike)
+      .out_OUT(spike),
+      .out_IN (5'b0)  // the pad's input side, unused
   );
 
   wire [1:0] pulse = dut.pulse;  // for the waveform

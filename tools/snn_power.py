@@ -2,11 +2,11 @@
 """Power estimate of snn_top from a gate-level mixed-signal run (librelane/snn_top/gls_ms), and
 one VCD with the digital and the analog signals together.
 
-    python3 tools/snn_power.py librelane/snn_top/gls_ms/gls_ms_pex.raw \\
-        librelane/snn_top/gls_ms/gls_ms_pex_digital.vcd -o slides/power_pex
+    python3 tools/snn_power.py librelane/snn_top/gls_ms/gls_ms_pex_s3.raw --first 3 \\
+        librelane/snn_top/gls_ms/gls_ms_pex_s3_digital.vcd -o slides/power_pex_s3
 
 Analog (the SNN_signed macro, VDDA): from SPICE. The run saves the supply current i(Vdd)
-(gls_ms/Makefile adds the .save), so P = VDD * average(-i(Vdd)), per scenario window.
+(mixed/snn_ms_run.py adds the .save), so P = VDD * average(-i(Vdd)), per scenario window.
 For a macro with an Iref pin, this includes the 100 nA Iref current source, which in the
 testbench draws from VDD; on the chip Iref came from a pin (the bench), so it is listed
 separately. The current macro makes its own reference (the run saves i(VImon) instead), so

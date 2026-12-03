@@ -1,6 +1,6 @@
 # Gate-level timing simulation at 1 MHz, zero-delay and SDF corners (gls/tb_gls_timing.v)
-# source: librelane/snn_top/gls/timing_zero.log (written 2026-11-24 03:32)
-# collected 2026-11-24 04:15 at commit 0cd223f (with uncommitted changes)
+# source: librelane/snn_top/gls/timing_zero.log (written 2026-11-26 21:11)
+# collected 2026-12-03 10:35 at commit 769224f (with uncommitted changes)
 
 ## zero
 tb_gls_timing: zero-delay cells

@@ -45,7 +45,8 @@ module tb_gls_timing;
       .rst(rst),
       .data(data),
       .addr(addr),
-      .out_OUT(out)
+      .out_OUT(out),
+      .out_IN(5'b0)  // the pad's input side, unused
   );
 
 `ifdef SDF_FILE

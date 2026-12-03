@@ -4,7 +4,7 @@
 #
 #   signoff/run_checks.sh             full-chip LVS + digital gate-level tests (about 5 min),
 #                                     and the Chipathon slot rules (check_slot.py, seconds)
-#   signoff/run_checks.sh --spice     also the post-layout mixed-signal run, scenarios 1-8 (+11 min)
+#   signoff/run_checks.sh --spice     also the post-layout mixed-signal run, scenarios 1-8 in parallel
 #   signoff/run_checks.sh --collect   re-run nothing; collect from the last outputs
 #
 # Each check's own tool writes its full log where it always does (gitignored); this script
@@ -88,7 +88,7 @@ fi
 
 # ---- 3. mixed-signal gate-level: netlist in Icarus, analog macro (post-layout) in ngspice
 if [ $SPICE = 1 ]; then
-  echo "== gls_ms: make run PEX=1 (about 11 min)"
+  echo "== gls_ms: make run PEX=1 (8 scenarios in parallel)"
   make -C librelane/snn_top/gls_ms run PEX=1 > /dev/null 2>&1
 fi
 for v in gls_ms_pex gls_ms; do
@@ -99,11 +99,11 @@ for v in gls_ms_pex gls_ms; do
   header "$F" "Mixed-signal gate-level simulation, $what, scenarios 1-8" "${log#$ROOT/}"
   head -1 "$log" | sed "s|$ROOT/||g" >> "$F"
   tr '\r' '\n' < "$log" | grep -E '^snn_ms_tb: ' | awk '!seen[$0]++' >> "$F"
-  raw=librelane/snn_top/gls_ms/$v.raw
-  if [ -f "$raw" ]; then
+  raws=$(ls librelane/snn_top/gls_ms/${v}_s*.raw 2>/dev/null)
+  if [ -n "$raws" ]; then
     echo >> "$F"; echo "## spike summary (tools/snn_waves.py)" >> "$F"
     title="Gate-level + SPICE, post-layout macro"; [ $v = gls_ms ] && title="Gate-level + SPICE, schematic macro"
-    python3 tools/snn_waves.py "$raw" -o "$IMG/$v" --title "$title" 2>&1 | sed "s|$ROOT/||g" >> "$F"
+    python3 tools/snn_waves.py $raws -o "$IMG/$v" --title "$title" 2>&1 | sed "s|$ROOT/||g" >> "$F"
   fi
   verdict "mixed-signal gate-level, $what ($v)" "$F" "snn_ms_tb: PASS, all scenarios" "FAIL"
 done
@@ -119,7 +119,7 @@ rows = [
     ("analog macro area (um^2)", "design__instance__area__macros"),
     ("standard cells, logic (count)", None),
     ("Magic DRC errors", "magic__drc_error__count"),
-    ("KLayout DRC errors (all DCF.1a density)", "klayout__drc_error__count"),
+    ("KLayout DRC errors", "klayout__drc_error__count"),
     ("routing DRC errors", "route__drc_errors"),
     ("antenna violations (nets)", "antenna__violating__nets"),
     ("power grid violations", "design__power_grid_violation__count"),
