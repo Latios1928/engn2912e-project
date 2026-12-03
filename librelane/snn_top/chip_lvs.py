@@ -28,9 +28,12 @@ Checks (in this order; all run, the summary lists each):
   5. published files  LAYOUT_FILE == results/snn_top.gds, LVS_VERILOG_FILES == results/snn_top.pnl.v
                       (else the run's outputs were not copied; run.sh skips its copy step when
                       LibreLane exits non-zero, e.g. on the fill errors before fill is added)
-  6. extraction       Magic extraction of LAYOUT_FILE; VDDA, VSSA, VDDD and VSSD are four separate
+  6. extraction       Magic extraction of LAYOUT_FILE, with Magic's rnw type painted over every
+                      n-well resistor body first (its GDS import reads them as plain n-well); every
+                      body extracted as a resistor, and VDDA, VSSA, VDDD and VSSD four separate
                       ports of snn_top (VSSA joined to VSSD means the ISOSUB marker is missing or wrong)
-  7. LVS              netgen: "Circuits match uniquely" at the top; the macro's port errors only
+  7. LVS              netgen, with the PDK setup plus interchangeable ends for `nwell`: "Circuits
+                      match uniquely" at the top; the macro's port errors only
                       on the known isolated Isum / Isum_i p-wells (Magic exports those well nodes as
                       macro ports; at the top they connect to nothing)
 
@@ -56,6 +59,7 @@ SIGNOFF_DIR = ROOT / "analog/layout_tools/top/SNN_signed"
 MACRO_DIR = ROOT / "librelane/macros/snn_analog"
 RESULTS = HERE / "results"
 ISOSUB = (23, 5)
+NWELL, RES_MK = (21, 0), (110, 5)    # n-well resistor: NWELL under RES_MK
 SUPPLIES = ("VDDA", "VSSA", "VDDD", "VSSD")
 # Isolated p-well nodes of the DPI / DAC cells that Magic exports as ports of the macro
 ALLOWED_PORT_ERROR = re.compile(r"/(Isum|Isum_i)$")
@@ -116,6 +120,25 @@ def xor_layers(a, b, ignore=()):
         if not x.is_empty():
             diffs.append(f"{key[0]}/{key[1]} ({x.area() * 1e-6:.3f} um2)")
     return diffs
+
+
+def res_bodies(layout):
+    """{cell: [(x0, y0, x1, y1) um]}: n-well resistor bodies (NWELL under RES_MK) in each cell's
+    own coordinates. Magic's GDS import has no rule for this resistor (it reads the body as plain
+    n-well), so the extraction paints Magic's rnw type over each body first, as the cell and macro
+    flows do (flow.py, top_pex.sh). The KLayout LVS of the macro signoff needs no such step."""
+    nw, mk = layout.find_layer(*NWELL), layout.find_layer(*RES_MK)
+    out = {}
+    if nw is None or mk is None:
+        return out
+    for c in layout.each_cell():
+        marks = db.Region(c.shapes(mk))
+        if marks.is_empty():
+            continue
+        bodies = db.Region(c.begin_shapes_rec(nw)) & marks
+        out[c.name] = [tuple(round(v * layout.dbu, 4) for v in (b.left, b.bottom, b.right, b.top))
+                       for b in (poly.bbox() for poly in bodies.each())]
+    return {k: v for k, v in out.items() if v}
 
 
 def read_gds(path):
@@ -199,9 +222,12 @@ def main():
     # 6. extraction
     ext = WORK / f"{TOP}_ext.spice"
     ext.unlink(missing_ok=True)
+    bodies = res_bodies(chip)
+    paint = "".join(f"load {c}\n" + "".join(f"box {x0:g}um {y0:g}um {x1:g}um {y1:g}um\npaint rnw\n"
+                                            for x0, y0, x1, y1 in bs) for c, bs in bodies.items())
     (WORK / "extract.tcl").write_text(
         "drc off\ncrashbackups disable\nlocking disable\n"
-        f"cd {WORK}\ngds read {cfg['layout']}\nload {TOP}\nextract all\n"
+        f"cd {WORK}\ngds read {cfg['layout']}\n{paint}load {TOP}\nextract all\n"
         f"ext2spice lvs\next2spice -o {ext}\nquit -noprompt\n")
     rc = login_shell(f"magic -dnull -noconsole -rcfile {PDK_ROOT}/{PDK}/libs.tech/magic/{PDK}.magicrc "
                      f"{WORK}/extract.tcl", WORK / "extract.log")
@@ -214,12 +240,15 @@ def main():
     missing = [s for s in SUPPLIES if s not in ports]
     joined = text.replace("\n+", " ")
     devices = len(re.findall(r"\b[np]fet_(?:03v3|05v0)\b", joined))
+    n_res = len(re.findall(r"\bnwell\b", joined))
+    n_bodies = sum(len(v) for v in bodies.values())
     cells = len(re.findall(r"^\.subckt ", joined, re.M))
-    check("extraction", not missing,
-          f"hierarchical netlist, {cells} subcircuits, {devices} transistor lines (each cell type once); "
-          "supplies " + ("all four separate" if not missing else
-                                                  f"missing as ports: {', '.join(missing)}"),
-          "VSSA merged into VSSD: check the ISOSUB marker (make_macro.py)")
+    check("extraction", not missing and n_res == n_bodies,
+          f"hierarchical netlist, {cells} subcircuits, {devices} transistor lines (each cell type once), "
+          f"{n_res} of {n_bodies} n-well resistor bodies extracted; supplies "
+          + ("all four separate" if not missing else f"missing as ports: {', '.join(missing)}"),
+          "VSSA merged into VSSD: check the ISOSUB marker (make_macro.py)" if missing else
+          "n-well resistors not extracted: check the rnw painting in extract.tcl")
 
     # 7. LVS
     rpt = WORK / "lvs.rpt"
@@ -227,7 +256,15 @@ def main():
     lines = [f"set c1 [readnet spice {ext}]", f"set c2 [readnet spice {cfg['stdcells']}]"]
     lines += [f"readnet spice {s} $c2" for s in cfg["spice"]]
     lines += [f"readnet verilog {v} $c2" for v in cfg["verilog"]]
-    lines += [f'lvs "$c1 {TOP}" "$c2 {TOP}" {PDK_ROOT}/{PDK}/libs.tech/netgen/{PDK}_setup.tcl {rpt} -json']
+    # The PDK setup makes resistor ends interchangeable only for its own device names (nwell_1p5,
+    # ...); both netlists call the n-well resistor `nwell`, so add the same permute for it, or every
+    # bar drawn in the other direction mismatches.
+    (WORK / "setup.tcl").write_text(
+        f"source {PDK_ROOT}/{PDK}/libs.tech/netgen/{PDK}_setup.tcl\n"
+        "foreach c {1 2} {\n"
+        "    if {[lsearch [set cells$c] nwell] >= 0} { permute \"-circuit$c nwell\" 1 2 }\n"
+        "}\n")
+    lines += [f'lvs "$c1 {TOP}" "$c2 {TOP}" {WORK}/setup.tcl {rpt} -json']
     (WORK / "lvs.tcl").write_text("\n".join(lines) + "\n")
     rc = login_shell(f"netgen -batch source {WORK}/lvs.tcl", WORK / "lvs.log")
     if not rpt.exists():
