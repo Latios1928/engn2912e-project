@@ -1,0 +1,5 @@
+# Gate-level timing at 1 MHz (librelane/snn_top/gls, make timing) on the trial chip's netlist and SDF
+timing_nom_ff_n40C_3v60: tb_gls_timing: PASS, 22 checks
+timing_nom_ss_125C_3v00: tb_gls_timing: PASS, 22 checks
+timing_nom_tt_025C_3v30: tb_gls_timing: PASS, 22 checks
+timing_zero: tb_gls_timing: PASS, 22 checks

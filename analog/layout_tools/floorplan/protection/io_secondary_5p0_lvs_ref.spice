@@ -1,0 +1,13 @@
+* Secondary ESD protection of an analog pin: 87.5 ohm poly resistor, then diodes to VDD and VSS.
+* LVS reference for io_secondary_5p0.gds (Chipathon 2026 organizers, see README.md).
+.subckt io_secondary_5p0 ASIG5V to_gate VDD VSS
+XD1 VSS to_gate diode_nd2ps_06v0 A=100p P=40u
+XD2 VSS to_gate diode_nd2ps_06v0 A=100p P=40u
+XD3 VSS to_gate diode_nd2ps_06v0 A=100p P=40u
+XD4 VSS to_gate diode_nd2ps_06v0 A=100p P=40u
+XD5 to_gate VDD diode_pd2nw_06v0 A=100p P=40u
+XD6 to_gate VDD diode_pd2nw_06v0 A=100p P=40u
+XD7 to_gate VDD diode_pd2nw_06v0 A=100p P=40u
+XD8 to_gate VDD diode_pd2nw_06v0 A=100p P=40u
+XR1 to_gate ASIG5V VDD ppolyf_u W=40u L=10u
+.ends

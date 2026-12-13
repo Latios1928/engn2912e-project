@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analog macro floorplan</title>
+<style>
+:root {
+  --bg: #f4f5f3; --panel: #ffffff; --ink: #1d2420; --soft: #5d6862; --line: #d6dbd7; --hover: #eceeeb;
+  --accent: #14665a; --err: #b3261e; --warn: #8f5a00; --note: #5d6862; --errbg: #fbeceb; --warnbg: #fbf2e0;
+  --stage: #e6e9e6; --sheet: #fbfcfb; --grid: #edf0ed; --wire: #14665a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161a18; --panel: #1e2421; --ink: #e6ebe8; --soft: #9ba8a1; --line: #343d38; --hover: #29312d;
+    --accent: #63c7b5; --err: #ff8f86; --warn: #f0b95b; --note: #9ba8a1; --errbg: #3a2322; --warnbg: #352c1a;
+    --stage: #121513; --sheet: #1b201d; --grid: #222824; --wire: #63c7b5;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template: auto 1fr / 1fr 350px; background: var(--bg); color: var(--ink);
+  font: 13px/1.45 system-ui, "Segoe UI", "Helvetica Neue", sans-serif; overflow: hidden; }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 14px;
+  background: var(--panel); border-bottom: 1px solid var(--line); }
+h1 { font-size: 14px; font-weight: 650; margin: 0 6px 0 0; }
+.set { display: flex; align-items: center; gap: 4px; }
+button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 5px;
+  padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { background: var(--hover); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+button.main:hover { filter: brightness(1.08); background: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label { display: inline-flex; align-items: center; gap: 5px; color: var(--soft); white-space: nowrap; }
+select, input[type=text] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 5px; padding: 4px 7px; }
+input[type=text] { width: 130px; }
+.push { margin-left: auto; }
+#stage { position: relative; min-width: 0; min-height: 0; background: var(--stage); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 5px;
+  padding: 4px 8px; max-width: 280px; box-shadow: 0 2px 8px rgb(0 0 0 / .14); display: none; }
+#tip b { font-weight: 600; }
+#help { position: absolute; left: 12px; bottom: 10px; color: var(--soft); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 5px; padding: 5px 9px; font-size: 12px; }
+aside { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 14px; }
+h2 { font-size: 13px; font-weight: 650; margin: 18px 0 6px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+td:nth-child(2) { text-align: right; font-weight: 600; }
+td:nth-child(3) { text-align: right; width: 74px; color: var(--soft); }
+#verdict { padding: 9px 11px; border-radius: 6px; font-weight: 600; background: var(--hover); margin-bottom: 10px; }
+#verdict.err { background: var(--errbg); color: var(--err); }
+#verdict.warn { background: var(--warnbg); color: var(--warn); }
+#list { list-style: none; margin: 0; padding: 0; }
+#list button { display: block; width: 100%; text-align: left; white-space: normal; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 7px 4px; }
+#list .tag { font-weight: 650; }
+.err .tag { color: var(--err); } .warn .tag { color: var(--warn); } .note .tag { color: var(--note); }
+#list li.on button { background: var(--hover); }
+#list small { display: block; color: var(--soft); font-size: 12px; }
+p.fine { color: var(--soft); font-size: 12px; margin: 14px 0 0; }
+@media (max-width: 860px) { body { grid-template: auto 1fr 42% / 1fr; } aside { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Analog macro floorplan</h1>
+  <div class="set">
+    <button id="undo" title="Ctrl+Z">Undo</button>
+    <button id="redo" title="Ctrl+Shift+Z">Redo</button>
+    <button id="mirror" title="M">Mirror</button>
+  </div>
+  <div class="set">
+    <button id="shrink" title="Pull the outline in to the blocks">Shrink outline</button>
+    <button id="fit" title="F">Fit view</button>
+    <button id="reset" title="Back to the arrangement on the chip now">Today's layout</button>
+  </div>
+  <label>Connections
+    <select id="conn"><option value="sel">of selection</option><option value="all">all</option><option value="none">none</option></select></label>
+  <label><input type="checkbox" id="heat" checked> Routing density</label>
+  <div class="set push">
+    <label for="name">Name</label><input type="text" id="name" value="arrangement1" spellcheck="false">
+    <button id="open">Open</button><button id="export" class="main">Export</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </div>
+</header>
+<div id="stage"><canvas id="cv" tabindex="0" aria-label="Floorplan: drag blocks to move them"></canvas><div id="tip"></div>
+  <div id="help">Drag a block to move it, or an outline edge to resize. Shift-click or drag a box to select several. Scroll to zoom, right-drag to pan. Arrow keys nudge, Alt turns snapping off.</div></div>
+<aside>
+  <div id="verdict" role="status"></div>
+  <table><tbody id="score"></tbody></table>
+  <h2>Checks</h2>
+  <ul id="list"></ul>
+  <p class="fine">Estimates, not signoff. Lengths and congestion come from a coarse router that only checks channel space.
+    Routing, DRC, LVS, and post-layout simulation decide.</p>
+</aside>
+<script>// Fast routing estimate for the floorplan page (no DOM, also runs in node for tests).
+//
+// A coarse global router: the outline is cut into G x G um cells; every net is routed cell to cell
+// around the blocks (nothing crosses a block, as in top.py's router), and each cell boundary holds
+// only as many tracks as its free length allows. Boundaries that need more tracks than they have
+// are where the real router (glayout.floorplan) is likely to fail. Metal3 horizontal, Metal4 vertical.
+(function (root) {
+  const DEF = { G: 8, pitch: 0.8, util: 0.52, clear: 0.6, reach: 2.0, iters: 14 };
+
+  // free length of the segment [a, b] minus the intervals in `cuts`
+  function freeLen(a, b, cuts) {
+    cuts.sort((p, q) => p[0] - q[0]);
+    let at = a, free = 0;
+    for (const [lo, hi] of cuts) {
+      if (hi <= at) continue;
+      if (lo >= b) break;
+      if (lo > at) free += lo - at;
+      at = Math.max(at, hi);
+    }
+    return free + Math.max(0, b - at);
+  }
+
+  // fp: {W, H, blocks: [{id, x, y, w, h}], nets: [{name, pins: [{x, y, side, ref}]}]}, origin at (0, 0)
+  function estimate(fp, opt) {
+    const o = Object.assign({}, DEF, opt || {}), G = o.G;
+    const nx = Math.max(1, Math.ceil(fp.W / G)), ny = Math.max(1, Math.ceil(fp.H / G)), N = nx * ny;
+    const capE = new Float32Array(N), capN = new Float32Array(N);       // boundary to the east / north
+    const useE = new Float32Array(N), useN = new Float32Array(N);
+    const histE = new Float32Array(N), histN = new Float32Array(N);
+    const bl = fp.blocks.map(b => [b.x - o.clear, b.y - o.clear, b.x + b.w + o.clear, b.y + b.h + o.clear]);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i, x = (i + 1) * G, y = (j + 1) * G;
+      if (i < nx - 1) capE[k] = o.util / o.pitch * freeLen(j * G, Math.min(fp.H, y),
+        bl.filter(b => b[0] < x && x < b[2]).map(b => [b[1], b[3]]));
+      if (j < ny - 1) capN[k] = o.util / o.pitch * freeLen(i * G, Math.min(fp.W, x),
+        bl.filter(b => b[1] < y && y < b[3]).map(b => [b[0], b[2]]));
+    }
+    // pins -> the cell just outside the block edge
+    const D = { W: [-1, 0], E: [1, 0], N: [0, 1], S: [0, -1] };
+    const blocked = [], nets = [];
+    for (const n of fp.nets) {
+      // a block's pins on the same net are alternatives: the router needs to reach only one
+      const alt = new Map(), mx = n.pins.reduce((t, p) => t + p.x, 0) / n.pins.length, my = n.pins.reduce((t, p) => t + p.y, 0) / n.pins.length;
+      for (const p of n.pins) {
+        const d = D[p.side], x = p.x + d[0] * o.reach, y = p.y + d[1] * o.reach;
+        const bad = x < 0 || y < 0 || x > fp.W || y > fp.H ||
+          fp.blocks.some(b => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h);
+        const q = { p, bad, d: Math.abs(x - mx) + Math.abs(y - my),
+          cell: bad ? -1 : Math.min(ny - 1, Math.floor(y / G)) * nx + Math.min(nx - 1, Math.floor(x / G)) };
+        const was = alt.get(p.ref);
+        if (!was || (was.bad && !bad) || (was.bad === bad && q.d < was.d)) alt.set(p.ref, q);
+      }
+      const cells = [];
+      for (const q of alt.values()) {
+        if (q.bad) blocked.push({ net: n.name, ref: q.p.ref, x: q.p.x, y: q.p.y }); else cells.push(q.cell);
+      }
+      const u = [...new Set(cells)];
+      const xs = u.map(c => c % nx), ys = u.map(c => Math.floor(c / nx));
+      const hp = u.length ? Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) : 0;
+      nets.push({ name: n.name, cells: u, hp, E: [], N: [], failed: 0 });
+    }
+    const order = nets.filter(n => n.cells.length > 1).sort((a, b) => a.hp - b.hp);
+
+    // A* from a whole tree to one cell
+    const dist = new Float64Array(N), from = new Int32Array(N), mark = new Int32Array(N), done = new Int32Array(N);
+    let stamp = 0, press = 0.6;
+    const heapK = [], heapV = [];
+    function push(k, v) {
+      let i = heapK.length; heapK.push(k); heapV.push(v);
+      while (i) { const p = (i - 1) >> 1; if (heapK[p] <= k) break; heapK[i] = heapK[p]; heapV[i] = heapV[p]; i = p; }
+      heapK[i] = k; heapV[i] = v;
+    }
+    function pop() {
+      const v = heapV[0], k = heapK.pop(), w = heapV.pop(), n = heapK.length;
+      if (n) {
+        let i = 0;
+        for (;;) {
+          let c = 2 * i + 1; if (c >= n) break;
+          if (c + 1 < n && heapK[c + 1] < heapK[c]) c++;
+          if (heapK[c] >= k) break;
+          heapK[i] = heapK[c]; heapV[i] = heapV[c]; i = c;
+        }
+        heapK[i] = k; heapV[i] = w;
+      }
+      return v;
+    }
+    const step = (cap, use, hist) => cap < 0.5 ? Infinity
+      : 1 + hist + press * Math.max(0, use + 1 - cap) + 0.3 * Math.max(0, (use + 1) / cap - 0.7);
+    function path(tree, goal) {
+      stamp++; heapK.length = heapV.length = 0;
+      const gx = goal % nx, gy = (goal / nx) | 0;
+      const h = c => Math.abs(c % nx - gx) + Math.abs(((c / nx) | 0) - gy);
+      for (const c of tree) { dist[c] = 0; from[c] = -1; mark[c] = stamp; push(h(c), c); }
+      while (heapK.length) {
+        const c = pop();
+        if (done[c] === stamp) continue;
+        done[c] = stamp;
+        if (c === goal) return true;
+        const i = c % nx, j = (c / nx) | 0;
+        for (let d = 0; d < 4; d++) {
+          let m, w;
+          if (d === 0) { if (i === nx - 1) continue; m = c + 1; w = step(capE[c], useE[c], histE[c]); }
+          else if (d === 1) { if (!i) continue; m = c - 1; w = step(capE[m], useE[m], histE[m]); }
+          else if (d === 2) { if (j === ny - 1) continue; m = c + nx; w = step(capN[c], useN[c], histN[c]); }
+          else { if (!j) continue; m = c - nx; w = step(capN[m], useN[m], histN[m]); }
+          if (w === Infinity || done[m] === stamp) continue;
+          // a small cost per bend (a via) keeps paths straight
+          const f = from[c], bend = f >= 0 && (Math.abs(c - f) === 1) !== (d < 2) ? 0.4 : 0;
+          const g = dist[c] + w + bend;
+          if (mark[m] !== stamp || g < dist[m] - 1e-9) { mark[m] = stamp; dist[m] = g; from[m] = c; push(g + h(m), m); }
+        }
+      }
+      return false;
+    }
+    function routeNet(n) {
+      n.E = []; n.N = []; n.failed = 0;
+      const tree = new Set([n.cells[0]]), left = new Set(n.cells.slice(1));
+      const d2 = new Map([...left].map(c => [c, Infinity]));
+      let last = n.cells[0];
+      while (left.size) {
+        let best = -1, bd = Infinity;
+        for (const c of left) {
+          const d = Math.abs(c % nx - last % nx) + Math.abs(((c / nx) | 0) - ((last / nx) | 0));
+          if (d < d2.get(c)) d2.set(c, d);
+          if (d2.get(c) < bd) { bd = d2.get(c); best = c; }
+        }
+        left.delete(best); last = best;
+        if (tree.has(best)) continue;
+        if (!path(tree, best)) { n.failed++; continue; }
+        for (let c = best; from[c] >= 0; c = from[c]) {
+          const f = from[c], lo = Math.min(c, f);
+          if (Math.abs(c - f) === 1) { n.E.push(lo); useE[lo]++; } else { n.N.push(lo); useN[lo]++; }
+          tree.add(c);
+        }
+      }
+    }
+    const over = () => {
+      let s = 0;
+      for (let k = 0; k < N; k++) s += Math.max(0, useE[k] - capE[k]) + Math.max(0, useN[k] - capN[k]);
+      return s;
+    };
+    for (const n of order) routeNet(n);
+    for (let it = 1; it < o.iters && over() > 0.01; it++) {
+      press *= 1.6;
+      for (let k = 0; k < N; k++) {
+        if (useE[k] > capE[k]) histE[k] += 0.5;
+        if (useN[k] > capN[k]) histN[k] += 0.5;
+      }
+      for (const n of order) {
+        if (!n.E.some(k => useE[k] > capE[k]) && !n.N.some(k => useN[k] > capN[k])) continue;
+        for (const k of n.E) useE[k]--;
+        for (const k of n.N) useN[k]--;
+        routeNet(n);
+      }
+    }
+    // tight spots: neighbouring overfull boundaries merged into one
+    const hot = [];
+    for (let k = 0; k < N; k++) {
+      const i = k % nx, j = (k / nx) | 0;
+      const e = useE[k] - capE[k], n = useN[k] - capN[k];
+      if (e > 0.01) hot.push({ x: (i + 1) * G, y: (j + 0.5) * G, need: useE[k], have: capE[k], dir: "E" });
+      if (n > 0.01) hot.push({ x: (i + 0.5) * G, y: (j + 1) * G, need: useN[k], have: capN[k], dir: "N" });
+    }
+    const spots = [];
+    for (const h of hot) {
+      const s = spots.find(s => s.pts.some(p => Math.abs(p.x - h.x) <= 1.6 * G && Math.abs(p.y - h.y) <= 1.6 * G));
+      if (s) s.pts.push(h); else spots.push({ pts: [h] });
+    }
+    for (const s of spots) {
+      s.x = s.pts.reduce((a, p) => a + p.x, 0) / s.pts.length;
+      s.y = s.pts.reduce((a, p) => a + p.y, 0) / s.pts.length;
+      s.worst = s.pts.reduce((a, p) => p.need - p.have > a.need - a.have ? p : a);
+    }
+    spots.sort((a, b) => (b.worst.need - b.worst.have) - (a.worst.need - a.worst.have));
+    const out = {};
+    for (const n of nets) out[n.name] = { h: n.E.length * G, v: n.N.length * G, failed: n.failed, E: n.E, N: n.N };
+    return {
+      G, nx, ny, capE, capN, useE, useN, blocked, spots, nets: out, overflow: over(),
+      wire: nets.reduce((a, n) => a + (n.E.length + n.N.length) * G, 0),
+      failed: nets.filter(n => n.failed).map(n => n.name),
+    };
+  }
+
+  // length (um) two nets run through the same cells in the same direction: an upper bound on
+  // how far the real router could run them side by side
+  function shared(a, b, G) {
+    const e = new Set(a.E), n = new Set(a.N);
+    return G * (b.E.filter(k => e.has(k)).length + b.N.filter(k => n.has(k)).length);
+  }
+
+  root.FP = { estimate, shared, DEF };
+})(typeof module !== "undefined" ? module.exports : window);
+</script>
+<script>
+"use strict";
+const D = {"top":"SNN_signed","cells":{"DAC":{"kind":"dac","w":222.17,"h":64.94,"pins":[{"pin":"Isum_e","x":222.17,"y":47.84,"side":"E"},{"pin":"w[3]","x":0.0,"y":14.65,"side":"W"},{"pin":"w[2]","x":0.0,"y":12.25,"side":"W"},{"pin":"w[1]","x":0.0,"y":9.85,"side":"W"},{"pin":"w[0]","x":0.0,"y":7.45,"side":"W"},{"pin":"en","x":0.0,"y":0.25,"side":"W"},{"pin":"s","x":0.0,"y":2.65,"side":"W"},{"pin":"Vb","x":0.0,"y":5.05,"side":"W"},{"pin":"Isum_i","x":222.17,"y":45.44,"side":"E"},{"pin":"VSS","x":0.0,"y":28.845,"side":"W"},{"pin":"VDD","x":0.0,"y":57.065,"side":"W"}],"gate":{"en":0.32,"sb":0.32,"s":0.8,"Vb":120.0,"w[0]":0.32,"w[1]":0.64,"w[2]":1.28,"w[3]":2.56,"VSS":162.0,"VDD":8.0},"sd":["Isum_e","Isum_i","VDD","VSS","Y","sb","x1_X","x1_net1","x1_net2","x1_net3","x1_net4"],"met4":{"en":15.7,"sb":199.2,"s":294.6,"Vb":175.8,"w[0]":185.7,"w[1]":189.5,"w[2]":195.0,"w[3]":204.2,"x1_X":194.4,"Y":5.6,"Isum_e":202.2,"Isum_i":199.1,"VSS":171.6,"x1_net1":166.8,"x1_net3":149.6,"x1_net2":124.2,"x1_net4":79.1,"VDD":107.1}},"DPI":{"kind":"dpi","w":59.17,"h":53.04,"pins":[{"pin":"Vthr","x":40.54,"y":53.04,"side":"N"},{"pin":"Isyn","x":59.17,"y":30.84,"side":"E"},{"pin":"Isum","x":0.0,"y":30.84,"side":"W"},{"pin":"VT","x":42.94,"y":0.0,"side":"S"},{"pin":"VSS","x":0.0,"y":15.945,"side":"W"},{"pin":"VDD","x":0.0,"y":42.615,"side":"W"}],"gate":{"Vthr":20.48,"net1":40.96,"VT":20.48,"Isum":32.0,"VDD":32.0},"sd":["Isum","Isyn","VDD","net1"],"met4":{"Vthr":23.1,"net1":143.2,"Isum":21.9,"VDD":49.4,"Isyn":30.3,"VT":26.4}},"DPI_inh":{"kind":"dpi_inh","w":102.17,"h":54.64,"pins":[{"pin":"Vthr","x":83.54,"y":54.64,"side":"N"},{"pin":"VT","x":85.94,"y":0.0,"side":"S"},{"pin":"Isum","x":0.0,"y":30.84,"side":"W"},{"pin":"Iout","x":102.17,"y":32.44,"side":"E"},{"pin":"VSS","x":0.0,"y":15.945,"side":"W"},{"pin":"VDD","x":0.0,"y":44.215,"side":"W"}],"gate":{"Vthr":20.48,"x1_net1":40.96,"Im":35.2,"VT":20.48,"VSS":29.6,"Isum":32.0,"VDD":32.0},"sd":["Im","Iout","Isum","VDD","VSS","x1_net1"],"met4":{"Vthr":23.1,"x1_net1":253.6,"Im":74.9,"Isum":64.9,"VDD":69.7,"VSS":43.5,"Iout":65.9,"VT":46.6}},"bias":{"kind":"bias","w":589.09,"h":119.18,"pins":[{"pin":"Iref","x":560.04,"y":0.0,"side":"S"},{"pin":"Vb","x":562.44,"y":0.0,"side":"S"},{"pin":"Vlk","x":564.84,"y":0.0,"side":"S"},{"pin":"VKdn","x":567.24,"y":0.0,"side":"S"},{"pin":"VIp","x":569.64,"y":0.0,"side":"S"},{"pin":"Vamp_bias","x":572.04,"y":0.0,"side":"S"},{"pin":"VK","x":574.44,"y":0.0,"side":"S"},{"pin":"VNA","x":576.84,"y":0.0,"side":"S"},{"pin":"VKup","x":579.24,"y":0.0,"side":"S"},{"pin":"Vthr","x":581.64,"y":0.0,"side":"S"},{"pin":"VT_dpi","x":584.04,"y":0.0,"side":"S"},{"pin":"VT_inh","x":586.44,"y":0.0,"side":"S"},{"pin":"Imon","x":588.84,"y":0.0,"side":"S"},{"pin":"VSS","x":0.0,"y":32.545,"side":"W"},{"pin":"VDD","x":0.0,"y":94.685,"side":"W"}],"gate":{"Iref":420.88,"Vb":8.0,"Vlk":8.0,"VKdn":4.0,"VIp":1.0,"Vamp_bias":0.32,"VK":45.45,"vgp":383.92,"VNA":22.725,"VKup":8.0,"Vthr":655.36,"VT_dpi":655.36,"VT_inh":15.7696,"VSS":272.0,"VDD":475.76},"sd":["Imon","Iref","VDD","VIp","VK","VKdn","VKup","VNA","VSS","VT_dpi","VT_inh","Vamp_bias","Vb","Vlk","Vthr","vgp","vk_mid"],"met4":{"Iref":707.4,"Vb":859.2,"Vlk":877.6,"VKdn":877.0,"VIp":879.7,"Vamp_bias":896.5,"VK":937.2,"VSS":248.4,"vgp":236.0,"VNA":684.9,"VKup":714.9,"Imon":397.4,"Vthr":825.6,"VT_dpi":1003.7,"VT_inh":1114.0,"vk_mid":94.5,"VDD":512.9}},"bias_master":{"kind":"bias","w":735.98,"h":49.83,"pins":[{"pin":"Iref","x":0.0,"y":29.635,"side":"W"},{"pin":"VSS","x":0.0,"y":14.64,"side":"W"},{"pin":"VDD","x":0.0,"y":40.71,"side":"W"}],"gate":{"Vgn":552.0,"X":2.0,"Vgp":48.0,"VSS":755.25,"VDD":426.0},"sd":["Iref","R_j0","R_j1","R_j10","R_j2","R_j3","R_j4","R_j5","R_j6","R_j7","R_j8","R_j9","VDD","VSS","Vgn","Vgp","Vr","X","net1","net2","net3","net4","net5","net6","net7","net8","s4"],"met4":{"Vgn":702.8,"X":1291.4,"VSS":1280.7,"Iref":227.2,"Vr":480.0,"Vgp":799.4,"VDD":609.2,"net1":2.4,"net2":2.4,"net3":2.4,"s4":2.4,"net4":2.4,"net5":2.4,"net6":2.4,"net7":2.4,"net8":2.4}},"neuron":{"kind":"neuron","w":103.06,"h":77.24,"pins":[{"pin":"VMEM","x":0.0,"y":2.65,"side":"W"},{"pin":"VNA","x":0.0,"y":72.19,"side":"W"},{"pin":"Vlk","x":0.0,"y":14.65,"side":"W"},{"pin":"VK","x":0.0,"y":12.25,"side":"W"},{"pin":"VIp","x":0.0,"y":9.85,"side":"W"},{"pin":"VKup","x":0.0,"y":74.59,"side":"W"},{"pin":"VKdn","x":0.0,"y":7.45,"side":"W"},{"pin":"Vamp_bias","x":0.0,"y":0.25,"side":"W"},{"pin":"VT","x":0.0,"y":5.05,"side":"W"},{"pin":"spike","x":103.06,"y":17.05,"side":"E"},{"pin":"VSS","x":0.0,"y":33.545,"side":"W"},{"pin":"VSS","x":103.06,"y":33.545,"side":"E"},{"pin":"VDD","x":0.0,"y":64.315,"side":"W"},{"pin":"VDD","x":103.06,"y":64.315,"side":"E"}],"gate":{"Vamp_bias":0.32,"VMEM":8.0,"VT":8.0,"net1":0.64,"net2":0.96,"spike":5.68,"VKdn":1.0,"VIp":1.0,"VK":1.0,"Vlk":1.0,"x1_net2":8.0,"VNA":1.0,"VKup":1.0,"VSS":56.0,"VDD":38.0},"sd":["VDD","VMEM","VSS","net1","net2","net3","net4","net5","net6","net7","spike","x1_net1","x1_net2"],"met4":{"Vamp_bias":18.1,"VMEM":95.1,"VT":26.4,"net1":102.3,"net2":117.2,"spike":144.4,"VKdn":50.5,"VIp":54.0,"VK":57.5,"Vlk":61.0,"VSS":130.9,"x1_net1":6.9,"x1_net2":63.3,"net4":25.7,"net5":19.1,"net6":22.9,"VDD":50.1,"net3":11.8,"net7":5.2,"VNA":52.6,"VKup":56.1}},"trim_steer":{"kind":"bias","w":416.73,"h":100.24,"pins":[{"pin":"Iref","x":0.0,"y":61.64,"side":"W"},{"pin":"Ibias","x":0.0,"y":52.84,"side":"W"},{"pin":"trim[3]","x":0.0,"y":9.85,"side":"W"},{"pin":"trim[2]","x":0.0,"y":5.05,"side":"W"},{"pin":"trim[1]","x":0.0,"y":2.65,"side":"W"},{"pin":"trim[0]","x":0.0,"y":0.25,"side":"W"},{"pin":"cal","x":0.0,"y":7.45,"side":"W"},{"pin":"VSS","x":0.0,"y":33.345,"side":"W"},{"pin":"VDD","x":0.0,"y":74.815,"side":"W"}],"gate":{"VDD":342.5,"trim[0]":0.92,"vaux":105.0,"tb0":0.5,"tb1":0.5,"trim[1]":0.92,"trim[2]":0.92,"cal":0.92,"tb2":0.5,"tb3":0.5,"trim[3]":0.92,"calb":22.725,"Vgs":274.0,"Iref":138.0,"VSS":132.0},"sd":["Ibias","Iref","R0_j0","R0_j1","VDD","VSS","Vgs","aux","calb","net1","net2","net3","net4","net5","tb0","tb1","tb2","tb3","vaux"],"met4":{"VDD":530.2,"trim[0]":411.5,"vaux":513.4,"tb0":375.5,"tb1":383.2,"trim[1]":417.7,"trim[2]":423.9,"cal":436.2,"tb2":399.8,"tb3":407.5,"trim[3]":436.1,"calb":448.1,"Ibias":206.7,"net1":44.4,"net2":52.4,"VSS":114.1,"aux":20.4,"net3":43.3,"net4":24.1,"net5":28.3,"Iref":717.1,"Vgs":787.1}},"io_secondary_5p0":{"kind":"esd","w":79.495,"h":75.65,"pins":[{"pin":"ASIG5V","x":21.685,"y":0.0,"side":"S"},{"pin":"to_gate","x":36.685,"y":75.65,"side":"N"},{"pin":"VSS","x":0.0,"y":50.0,"side":"W"},{"pin":"VDD","x":79.495,"y":40.0,"side":"E"}],"gate":{},"sd":["ASIG5V","VDD","VSS","to_gate"],"met4":{}}},"blocks":[{"id":"xdac0_0","cell":"DAC","label":"DAC in0","nets":{"Isum_e":"Isum_0","w[3]":"w[3]","w[2]":"w[2]","w[1]":"w[1]","w[0]":"w[0]","en":"pulse[0]","s":"s[0]","Vb":"Vb","Isum_i":"VDD","VDD":"VDD","VSS":"VSS"}},{"id":"xdpi0","cell":"DPI","label":"DPI in0","nets":{"VDD":"VDD","Vthr":"Vthr","Isyn":"VMEM_0","Isum":"Isum_0","VT":"VT_dpi","VSS":"VSS"}},{"id":"xneu0","cell":"neuron","label":"neuron in0","nets":{"VSS":"VSS","VDD":"VDD","VMEM":"VMEM_0","VNA":"VNA","Vlk":"Vlk","VK":"VK","VIp":"VIp","VKup":"VKup","VKdn":"VKdn","Vamp_bias":"Vamp_bias","VT":"VT_core","spike":"spike[0]"}},{"id":"xdac1_0","cell":"DAC","label":"DAC in1","nets":{"Isum_e":"Isum_1","w[3]":"w[7]","w[2]":"w[6]","w[1]":"w[5]","w[0]":"w[4]","en":"pulse[1]","s":"s[1]","Vb":"Vb","Isum_i":"VDD","VDD":"VDD","VSS":"VSS"}},{"id":"xdpi1","cell":"DPI","label":"DPI in1","nets":{"VDD":"VDD","Vthr":"Vthr","Isyn":"VMEM_1","Isum":"Isum_1","VT":"VT_dpi","VSS":"VSS"}},{"id":"xneu1","cell":"neuron","label":"neuron in1","nets":{"VSS":"VSS","VDD":"VDD","VMEM":"VMEM_1","VNA":"VNA","Vlk":"Vlk","VK":"VK","VIp":"VIp","VKup":"VKup","VKdn":"VKdn","Vamp_bias":"Vamp_bias","VT":"VT_core","spike":"spike[1]"}},{"id":"xdac2_0","cell":"DAC","label":"DAC hid0a","nets":{"Isum_e":"Isum_2","w[3]":"w[11]","w[2]":"w[10]","w[1]":"w[9]","w[0]":"w[8]","en":"spike[0]","s":"s[2]","Vb":"Vb","Isum_i":"Isum_inh2","VDD":"VDD","VSS":"VSS"}},{"id":"xdac2_1","cell":"DAC","label":"DAC hid0b","nets":{"Isum_e":"Isum_2","w[3]":"w[15]","w[2]":"w[14]","w[1]":"w[13]","w[0]":"w[12]","en":"spike[1]","s":"s[3]","Vb":"Vb","Isum_i":"Isum_inh2","VDD":"VDD","VSS":"VSS"}},{"id":"xdpi2","cell":"DPI","label":"DPI hid0","nets":{"VDD":"VDD","Vthr":"Vthr","Isyn":"VMEM_2","Isum":"Isum_2","VT":"VT_dpi","VSS":"VSS"}},{"id":"xneu2","cell":"neuron","label":"neuron hid0","nets":{"VSS":"VSS","VDD":"VDD","VMEM":"VMEM_2","VNA":"VNA","Vlk":"Vlk","VK":"VK","VIp":"VIp","VKup":"VKup","VKdn":"VKdn","Vamp_bias":"Vamp_bias","VT":"VT_core","spike":"spike[2]"}},{"id":"xdac3_0","cell":"DAC","label":"DAC hid1a","nets":{"Isum_e":"Isum_3","w[3]":"w[19]","w[2]":"w[18]","w[1]":"w[17]","w[0]":"w[16]","en":"spike[0]","s":"s[4]","Vb":"Vb","Isum_i":"Isum_inh3","VDD":"VDD","VSS":"VSS"}},{"id":"xdac3_1","cell":"DAC","label":"DAC hid1b","nets":{"Isum_e":"Isum_3","w[3]":"w[23]","w[2]":"w[22]","w[1]":"w[21]","w[0]":"w[20]","en":"spike[1]","s":"s[5]","Vb":"Vb","Isum_i":"Isum_inh3","VDD":"VDD","VSS":"VSS"}},{"id":"xdpi3","cell":"DPI","label":"DPI hid1","nets":{"VDD":"VDD","Vthr":"Vthr","Isyn":"VMEM_3","Isum":"Isum_3","VT":"VT_dpi","VSS":"VSS"}},{"id":"xneu3","cell":"neuron","label":"neuron hid1","nets":{"VSS":"VSS","VDD":"VDD","VMEM":"VMEM_3","VNA":"VNA","Vlk":"Vlk","VK":"VK","VIp":"VIp","VKup":"VKup","VKdn":"VKdn","Vamp_bias":"Vamp_bias","VT":"VT_core","spike":"spike[3]"}},{"id":"xdac4_0","cell":"DAC","label":"DAC outa","nets":{"Isum_e":"Isum_4","w[3]":"w[27]","w[2]":"w[26]","w[1]":"w[25]","w[0]":"w[24]","en":"spike[2]","s":"s[6]","Vb":"Vb","Isum_i":"Isum_inh4","VDD":"VDD","VSS":"VSS"}},{"id":"xdac4_1","cell":"DAC","label":"DAC outb","nets":{"Isum_e":"Isum_4","w[3]":"w[31]","w[2]":"w[30]","w[1]":"w[29]","w[0]":"w[28]","en":"spike[3]","s":"s[7]","Vb":"Vb","Isum_i":"Isum_inh4","VDD":"VDD","VSS":"VSS"}},{"id":"xdpi4","cell":"DPI","label":"DPI out","nets":{"VDD":"VDD","Vthr":"Vthr","Isyn":"VMEM_4","Isum":"Isum_4","VT":"VT_dpi","VSS":"VSS"}},{"id":"xdpi5","cell":"DPI_inh","label":"DPI_inh out","nets":{"Vthr":"Vthr","VT":"VT_dpi","Isum":"Isum_inh4","VDD":"VDD","Iout":"VMEM_4","VSS":"VSS"}},{"id":"xneu4","cell":"neuron","label":"neuron out","nets":{"VSS":"VSS","VDD":"VDD","VMEM":"VMEM_4","VNA":"VNA","Vlk":"Vlk","VK":"VK","VIp":"VIp","VKup":"VKup","VKdn":"VKdn","Vamp_bias":"Vamp_bias","VT":"VT_core","spike":"spike[4]"}},{"id":"xdpi6","cell":"DPI_inh","label":"DPI_inh hid0","nets":{"Vthr":"Vthr","VT":"VT_dpi","Isum":"Isum_inh2","VDD":"VDD","Iout":"VMEM_2","VSS":"VSS"}},{"id":"xdpi7","cell":"DPI_inh","label":"DPI_inh hid1","nets":{"Vthr":"Vthr","VT":"VT_dpi","Isum":"Isum_inh3","VDD":"VDD","Iout":"VMEM_3","VSS":"VSS"}},{"id":"xbias","cell":"bias","label":"bias","nets":{"Vb":"Vb","Vlk":"Vlk","VKdn":"VKdn","VIp":"VIp","Vamp_bias":"Vamp_bias","VK":"VK","VNA":"VNA","VKup":"VKup","Vthr":"Vthr","VT_dpi":"VT_dpi","Imon":"Imon","VT_inh":"xbias_VT_inh_nc","Iref":"Ibias","VSS":"VSS","VDD":"VDD"}},{"id":"xtrim","cell":"trim_steer","label":"trim_steer","nets":{"trim[3]":"trim[3]","trim[2]":"trim[2]","trim[1]":"trim[1]","trim[0]":"trim[0]","cal":"cal","Iref":"Iref_m","Ibias":"Ibias","VSS":"VSS","VDD":"VDD"}},{"id":"xmaster","cell":"bias_master","label":"bias_master","nets":{"Iref":"Iref_m","VSS":"VSS","VDD":"VDD"}},{"id":"xesd","cell":"io_secondary_5p0","label":"VT protection","nets":{"ASIG5V":"VT","to_gate":"VT_core","VDD":"VDD","VSS":"VSS"}}],"ports":["VDD","VSS","Imon","VT","trim[3]","trim[2]","trim[1]","trim[0]","cal","w[31]","w[30]","w[29]","w[28]","w[27]","w[26]","w[25]","w[24]","w[23]","w[22]","w[21]","w[20]","w[19]","w[18]","w[17]","w[16]","w[15]","w[14]","w[13]","w[12]","w[11]","w[10]","w[9]","w[8]","w[7]","w[6]","w[5]","w[4]","w[3]","w[2]","w[1]","w[0]","s[7]","s[6]","s[5]","s[4]","s[3]","s[2]","s[1]","s[0]","pulse[1]","pulse[0]","spike[4]","spike[3]","spike[2]","spike[1]","spike[0]"],"today":{"W":859.6,"H":818.72,"blocks":{"xdac0_0":{"x":307.89,"y":43.0,"mirrored":false},"xdpi0":{"x":540.63,"y":43.0,"mirrored":false},"xneu0":{"x":738.54,"y":43.0,"mirrored":false},"xdac1_0":{"x":307.89,"y":135.38,"mirrored":false},"xdpi1":{"x":540.63,"y":135.38,"mirrored":false},"xneu1":{"x":738.54,"y":135.38,"mirrored":false},"xdac2_0":{"x":40.86,"y":227.76,"mirrored":false},"xdac2_1":{"x":307.89,"y":227.76,"mirrored":false},"xdpi2":{"x":540.63,"y":227.76,"mirrored":false},"xdpi6":{"x":610.37,"y":227.76,"mirrored":false},"xneu2":{"x":738.54,"y":227.76,"mirrored":false},"xdac3_0":{"x":40.86,"y":320.14,"mirrored":false},"xdac3_1":{"x":307.89,"y":320.14,"mirrored":false},"xdpi3":{"x":540.63,"y":320.14,"mirrored":false},"xdpi7":{"x":610.37,"y":320.14,"mirrored":false},"xneu3":{"x":738.54,"y":320.14,"mirrored":false},"xdac4_0":{"x":40.86,"y":412.52,"mirrored":false},"xdac4_1":{"x":307.89,"y":412.52,"mirrored":false},"xdpi4":{"x":540.63,"y":412.52,"mirrored":false},"xdpi5":{"x":610.37,"y":412.52,"mirrored":false},"xneu4":{"x":738.54,"y":412.52,"mirrored":false},"xbias":{"x":151.1,"y":515.19,"mirrored":false},"xtrim":{"x":24.86,"y":649.51,"mirrored":false},"xmaster":{"x":24.86,"y":764.89,"mirrored":false},"xesd":{"x":650.0,"y":660.0,"mirrored":false}},"pads":{"trim[3]":22.43,"trim[2]":24.03,"trim[1]":25.63,"trim[0]":27.23,"cal":28.83,"w[27]":30.43,"w[26]":32.03,"w[25]":33.63,"w[24]":35.23,"w[19]":36.83,"w[18]":38.43,"w[17]":40.03,"w[16]":41.63,"w[11]":43.23,"w[10]":44.83,"w[9]":46.43,"w[8]":48.03,"s[6]":49.63,"s[4]":51.23,"s[2]":52.83,"w[31]":285.46,"w[30]":287.06,"w[29]":288.66,"w[28]":290.26,"w[23]":291.86,"w[22]":293.46,"w[21]":295.06,"w[20]":296.66,"w[15]":298.26,"w[14]":299.86,"w[13]":301.46,"w[12]":303.06,"w[7]":304.66,"w[6]":306.26,"w[5]":307.86,"w[4]":309.46,"w[3]":311.06,"w[2]":312.66,"w[1]":314.26,"w[0]":315.86,"s[7]":317.46,"s[5]":319.06,"s[3]":320.66,"s[1]":322.26,"s[0]":323.86,"pulse[1]":325.46,"pulse[0]":327.06,"VDD":535.34,"VSS":536.94,"VT":725.54,"Imon":739.94,"spike[4]":848.6,"spike[3]":850.2,"spike[2]":851.8,"spike[1]":853.4,"spike[0]":855.0}},"optional":["xesd"],"rules":{"min_gap":4.0,"margin":4.0,"pad_pitch":1.6,"pad_w":0.5,"pad_h":1.0,"sensitive":[{"nets":["VMEM_*"],"aggressors":["spike[*]","pulse[*]","w[*]","s[*]"],"min_spacing_um":2.0,"max_parallel_um":20,"shield":false},{"nets":["Isum_*","Isum_inh*"],"aggressors":["spike[*]","pulse[*]"],"min_spacing_um":1.2,"max_parallel_um":30,"shield":false},{"nets":["Vb","Vthr","VT_dpi"],"aggressors":["spike[*]","pulse[*]"],"min_spacing_um":1.2,"max_parallel_um":50,"shield":false},{"nets":["Ibias","Iref_m"],"aggressors":["trim[*]","cal","spike[*]","pulse[*]"],"min_spacing_um":1.2,"max_parallel_um":50,"shield":false}],"driver_diode":0.8976,"antenna":{"limit":400,"thickness":0.54,"diode_factor":2}}};
+const $ = id => document.getElementById(id);
+const R = D.rules, cellOf = {}, blockOf = {};
+for (const b of D.blocks) { blockOf[b.id] = b; cellOf[b.id] = D.cells[b.cell]; }
+const IDS = D.blocks.map(b => b.id);
+const FLIP = { W: "E", E: "W", N: "N", S: "S" };
+const HUE = { dac: [205, 45], dpi: [150, 40], dpi_inh: [95, 35], neuron: [28, 62], bias: [275, 28], esd: [350, 60] };
+const hueOf = id => HUE[blockOf[id].cell === "DPI_inh" ? "dpi_inh" : cellOf[id].kind] || HUE.bias;
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const r2 = v => Math.round(v * 100) / 100;
+
+// ------------------------------------------------------------------ state
+// blocks in absolute um; box = the macro outline [x0, y0, x1, y1]
+const today = () => ({ box: [0, 0, D.today.W, D.today.H],
+  at: Object.fromEntries(IDS.map(n => [n, { x: D.today.blocks[n].x, y: D.today.blocks[n].y, m: D.today.blocks[n].mirrored }])) });
+const clone = s => ({ box: s.box.slice(), at: Object.fromEntries(Object.entries(s.at).map(([k, v]) => [k, { ...v }])) });
+let S = today(), sel = new Set(), undo = [], redo = [], focus = null, res = null, base = null;
+const FILL = { safe: 0.52, max: 0.7 };
+const KEY = "floorplan:" + D.top;
+
+function commit(before) {
+  undo.push(before); if (undo.length > 200) undo.shift();
+  redo = []; store(); refresh();
+}
+function store() { try { localStorage.setItem(KEY, JSON.stringify({ S, name: $("name").value })); } catch (e) { /* private mode */ } }
+
+// ------------------------------------------------------------------ geometry -> nets, pads
+const rect = (s, n) => { const p = s.at[n], c = cellOf[n]; return [p.x, p.y, p.x + c.w, p.y + c.h]; };
+function pinsOf(s, n) {
+  const p = s.at[n], c = cellOf[n], nets = blockOf[n].nets;
+  return c.pins.map(q => ({ x: p.x + (p.m ? c.w - q.x : q.x), y: p.y + q.y, side: p.m ? FLIP[q.side] : q.side,
+    net: nets[q.pin], pin: q.pin, id: n }));
+}
+function pads(s) {                          // each macro pin under its net's lowest block pin, kept at the pad pitch
+  const low = {}, [x0, y0, x1] = s.box;
+  for (const n of IDS) for (const q of pinsOf(s, n)) {
+    const x = q.x + (q.side === "W" ? -3 : q.side === "E" ? 3 : 0);
+    if (!low[q.net] || q.y < low[q.net][1]) low[q.net] = [x, q.y];
+  }
+  const t = D.ports.map((n, k) => [low[n] ? low[n][0] : (x0 + x1) / 2, k, n]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const xs = []; let prev = x0 + R.margin - R.pad_pitch;
+  for (const [x, , n] of t) { prev = Math.max(x, prev + R.pad_pitch); xs.push([n, prev]); }
+  for (let k = xs.length - 1; k >= 0; k--)
+    xs[k][1] = Math.min(xs[k][1], k + 1 < xs.length ? xs[k + 1][1] - R.pad_pitch : x1 - R.margin - R.pad_w);
+  return Object.fromEntries(xs.map(([n, x]) => [n, { x: r2(x - x0) + x0, y: y0 + R.margin, w: R.pad_w, h: R.pad_h }]));
+}
+function problem(s) {                       // estimator input, origin at the outline's corner
+  const [x0, y0, x1, y1] = s.box, nets = new Map(), pd = pads(s);
+  const add = (net, p) => { if (!nets.has(net)) nets.set(net, { name: net, pins: [] }); nets.get(net).pins.push(p); };
+  for (const n of IDS) for (const q of pinsOf(s, n)) add(q.net, { x: q.x - x0, y: q.y - y0, side: q.side, ref: n, pin: q.pin });
+  for (const n in pd) add(n, { x: pd[n].x - x0 + R.pad_w / 2, y: pd[n].y - y0 + R.pad_h, side: "N", ref: "pad" });
+  const blocks = IDS.map(n => ({ id: n, x: s.at[n].x - x0, y: s.at[n].y - y0, w: cellOf[n].w, h: cellOf[n].h }));
+  return { W: x1 - x0, H: y1 - y0, blocks, nets: [...nets.values()], pads: pd };
+}
+
+// ------------------------------------------------------------------ checks
+const glob = pat => new RegExp("^" + pat.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\[\*\]/g, "\\[\\d+\\]").replace(/\*/g, ".*") + "$");
+const analogPin = new Set(["Imon", "VT"]);
+// gate-only nets driven from outside the macro: the only diode is the chip buffer's
+const ANT = (() => {
+  const t = {};
+  for (const b of D.blocks) for (const pin in b.nets) {
+    const net = b.nets[pin], c = cellOf[b.id], e = t[net] = t[net] || { gate: 0, inside: 0, sd: false };
+    e.gate += c.gate[pin] || 0; e.inside += c.met4[pin] || 0; e.sd = e.sd || c.sd.includes(pin);
+  }
+  return Object.entries(t).filter(([n, e]) => D.ports.includes(n) && !analogPin.has(n) && !e.sd && e.gate > 0)
+    .map(([net, e]) => ({ net, ...e }));
+})();
+const antRatio = (a, v) => 2 * (a.inside + v) * R.antenna.thickness / (a.gate + R.antenna.diode_factor * R.driver_diode);
+const antRoom = a => R.antenna.limit * (a.gate + R.antenna.diode_factor * R.driver_diode) / (2 * R.antenna.thickness) - a.inside;
+
+function measure(s) {
+  // Channel fill the real router manages, from trial routes of 41 arrangements (README.md): it
+  // coped up to about half of the tracks, was hit or miss up to 70 %, and mostly failed beyond.
+  const p = problem(s), e = FP.estimate(p, { util: FILL.safe, iters: 14 });
+  const hard = e.overflow > 0.01 ? FP.estimate(p, { util: FILL.max, iters: 14 }) : null;
+  const w = p.W, h = p.H, used = IDS.reduce((a, n) => a + cellOf[n].w * cellOf[n].h, 0);
+  const route = e.failed.length || (hard && hard.overflow > 0.01) ? "full" : hard ? "tight" : "loose";
+  return { p, e, w, h, area: w * h / 1e6, fill: used / (w * h), route, spots: route === "full" ? hard.spots : e.spots };
+}
+const len = (m, n) => m.e.nets[n] ? m.e.nets[n].h + m.e.nets[n].v : 0;
+const name = n => blockOf[n] ? blockOf[n].label : n;
+const um = v => Math.round(v).toLocaleString("en-US") + " µm";
+
+function checks(s, m) {
+  const out = [], add = (lev, text, more, f) => out.push({ lev, text, more, f: f || {} });
+  const [x0, y0, x1, y1] = s.box, gap = R.min_gap;
+  for (let i = 0; i < IDS.length; i++) {
+    const a = rect(s, IDS[i]);
+    for (let j = i + 1; j < IDS.length; j++) {
+      const b = rect(s, IDS[j]), g = Math.max(b[0] - a[2], a[0] - b[2], b[1] - a[3], a[1] - b[3]);
+      if (g < gap - 1e-6) add("err", g < 0 ? `${name(IDS[i])} overlaps ${name(IDS[j])}` : `${name(IDS[i])} is too close to ${name(IDS[j])}`,
+        g < 0 ? "" : `${g.toFixed(2)} µm apart; the minimum is ${gap} µm.`, { blocks: [IDS[i], IDS[j]] });
+    }
+    const e = Math.min(a[0] - x0, a[1] - y0, x1 - a[2], y1 - a[3]);
+    if (e < -1e-6) add("err", `${name(IDS[i])} is outside the outline`, "Move it in, or drag the outline edge out.", { blocks: [IDS[i]] });
+    else if (e < R.margin - 1e-6) add("warn", `${name(IDS[i])} is at the outline edge`, `${e.toFixed(1)} µm from it; keep ${R.margin} µm.`, { blocks: [IDS[i]] });
+    if (a[1] - y0 < R.margin + R.pad_h + 1.5 && a[1] - y0 > -1e-6 && e >= R.margin - 1e-6)
+      add("err", `${name(IDS[i])} covers the macro pins`, "Pins sit on the bottom edge. Leave room above them.", { blocks: [IDS[i]] });
+  }
+  for (const n of IDS) if (cellOf[n].kind === "esd" && s.at[n].y - y0 > 40) add("warn", `${name(n)} is far from the macro pins`,
+    `${um(s.at[n].y - y0)} above the pin edge. A discharge has to reach the supply bands there: keep it within 40 µm.`, { blocks: [n] });
+  // pins and routing
+  const shut = {};
+  for (const b of m.e.blocked) if (b.ref !== "pad") (shut[b.ref] = shut[b.ref] || []).push(b.net);
+  for (const n in shut) add("err", `${shut[n].length} pin${shut[n].length > 1 ? "s" : ""} of ${name(n)} blocked`,
+    `No room for a wire to reach: ${shut[n].slice(0, 5).join(", ")}${shut[n].length > 5 ? " …" : ""}.`, { blocks: [n] });
+  if (m.e.failed.length) add("err", `${m.e.failed.length} net${m.e.failed.length > 1 ? "s" : ""} cannot be connected`,
+    `No path between the blocks: ${m.e.failed.slice(0, 6).join(", ")}${m.e.failed.length > 6 ? " …" : ""}.`, { nets: m.e.failed });
+  const full = m.route === "full", fill = full ? FILL.max : FILL.safe;
+  if (m.spots.length) {
+    const k = m.spots.length, w = m.spots[0].worst, more = Math.max(1, Math.ceil((w.need - w.have) * FP.DEF.pitch / fill));
+    add(full ? "err" : "warn", `${k} channel${k > 1 ? "s are" : " is"} ${full ? "probably too narrow" : "tight"}`,
+      `${k > 1 ? "Worst: " : ""}${w.need} wire${w.need > 1 ? "s" : ""} must pass, with ${full ? "room for about" : "easy room for"} ${Math.floor(w.have)}. ` +
+      (full ? `Widen it by at least ${more} µm.` : `It may route; ${more} µm more would be safer.`) + " Click to circle them.",
+      { at: m.spots.map(q => [q.x + x0, q.y + y0]) });
+  }
+  // antenna
+  const ant = ANT.map(a => ({ ...a, v: m.e.nets[a.net] ? m.e.nets[a.net].v : 0 })).map(a => ({ ...a, r: antRatio(a, a.v) }));
+  const over = ant.filter(a => a.r > R.antenna.limit).sort((a, b) => b.r - a.r);
+  const near = ant.filter(a => a.r <= R.antenna.limit && a.r > 0.92 * R.antenna.limit);
+  if (over.length) add("warn", `Antenna: ${over.length} net${over.length > 1 ? "s" : ""} over the Metal4 limit`,
+    over.slice(0, 5).map(a => `${a.net}: ratio ${Math.round(a.r)} (limit ${R.antenna.limit}), shorten its vertical run by ${um(a.v - antRoom(a))}`).join("; ") + ".", { nets: over.map(a => a.net) });
+  if (near.length) add("note", `Antenna: ${near.length} net${near.length > 1 ? "s" : ""} close to the limit`,
+    near.map(a => `${a.net} ${Math.round(a.r)}`).join(", ") + ` (limit ${R.antenna.limit}).`, { nets: near.map(a => a.net) });
+  // good practice, against today's layout
+  if (base) {
+    const nets = Object.keys(m.e.nets), longer = (pat, f, why) => {
+      const g = pat.map(glob), bad = nets.filter(n => g.some(q => q.test(n)) && len(m, n) > len(base, n) * f + 40);
+      if (bad.length) add("warn", why, bad.slice(0, 5).map(n => `${n}: ${um(len(m, n))} (today ${um(len(base, n))})`).join("; ") + ".", { nets: bad });
+    };
+    longer(["VMEM_*"], 1.2, "Membrane lines got longer");
+    longer(["Isum_*"], 1.2, "Synapse current lines got longer");
+    longer(["Ibias", "Iref_m", "Vb", "Vthr", "VT_dpi"], 1.25, "Bias lines got longer");
+    for (const rule of R.sensitive) {
+      const A = rule.nets.map(glob), B = rule.aggressors.map(glob), bad = [];
+      for (const n of nets.filter(n => A.some(q => q.test(n)))) for (const a of nets.filter(a => a !== n && B.some(q => q.test(a)))) {
+        const now = FP.shared(m.e.nets[n], m.e.nets[a], m.e.G), was = FP.shared(base.e.nets[n], base.e.nets[a], base.e.G);
+        if (now > rule.max_parallel_um && now > was * 1.25 + 40) bad.push({ n, a, now });
+      }
+      bad.sort((p, q) => q.now - p.now);
+      if (bad.length) add("warn", "Sensitive net shares a channel with a switching net",
+        bad.slice(0, 3).map(b => `${b.n} next to ${b.a}, up to ${um(b.now)}`).join("; ") + `. Limit side by side: ${rule.max_parallel_um} µm.`,
+        { nets: [...new Set(bad.slice(0, 3).flatMap(b => [b.n, b.a]))] });
+    }
+    const vm = nets.filter(n => /^VMEM_/.test(n)), spread = q => { const l = vm.map(n => len(q, n)); return Math.max(...l) - Math.min(...l); };
+    if (spread(m) > spread(base) + 100) add("note", "Neurons are wired unevenly",
+      `Membrane line lengths differ by ${um(spread(m))} (today ${um(spread(base))}), so neurons see different loads.`, { nets: vm });
+  }
+  const turned = {};
+  for (const n of IDS) (turned[blockOf[n].cell] = turned[blockOf[n].cell] || []).push(n);
+  for (const c in turned) {
+    const k = turned[c].filter(n => s.at[n].m);
+    if (k.length && k.length < turned[c].length) add("note", `Not every ${c} faces the same way`,
+      `${k.length} of ${turned[c].length} mirrored. Identical cells match better in one orientation.`, { blocks: k });
+  }
+  if (m.w > D.today.W + 0.01 || m.h > D.today.H + 0.01) add("note", "Larger than today's macro in one direction",
+    "The chip build may need a new macro position.");
+  const order = { err: 0, warn: 1, note: 2 };
+  return out.sort((a, b) => order[a.lev] - order[b.lev]);
+}
+
+// ------------------------------------------------------------------ view
+const cv = $("cv"), g = cv.getContext("2d");
+let V = { k: 1, x: 0, y: 0 }, css = {};                           // screen = (wx * k + x, y - wy * k)
+const sx = x => x * V.k + V.x, sy = y => V.y - y * V.k, wx = x => (x - V.x) / V.k, wy = y => (V.y - y) / V.k;
+function colors() { const c = getComputedStyle(document.documentElement); for (const k of ["ink", "soft", "line", "accent", "err", "warn", "stage", "sheet", "grid", "wire", "panel"]) css[k] = c.getPropertyValue("--" + k).trim(); }
+function size() {
+  const b = $("stage").getBoundingClientRect(), d = devicePixelRatio || 1;
+  cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); g.setTransform(d, 0, 0, d, 0, 0);
+}
+function fit() {
+  const b = $("stage").getBoundingClientRect(); let [x0, y0, x1, y1] = S.box;
+  for (const n of IDS) { const r = rect(S, n); x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[2]); y1 = Math.max(y1, r[3]); }
+  V.k = Math.min((b.width - 60) / (x1 - x0), (b.height - 90) / (y1 - y0));
+  V.x = (b.width - (x1 - x0) * V.k) / 2 - x0 * V.k; V.y = (b.height - 30 + (y1 - y0) * V.k) / 2 + y0 * V.k;
+  draw();
+}
+let guides = [], marquee = null;
+function draw() {
+  const b = $("stage").getBoundingClientRect(), [x0, y0, x1, y1] = S.box;
+  g.clearRect(0, 0, b.width, b.height);
+  g.fillStyle = css.sheet; g.fillRect(sx(x0), sy(y1), (x1 - x0) * V.k, (y1 - y0) * V.k);
+  g.strokeStyle = css.grid; g.lineWidth = 1; g.beginPath();
+  for (let x = Math.ceil(x0 / 50) * 50; x < x1; x += 50) { g.moveTo(sx(x), sy(y0)); g.lineTo(sx(x), sy(y1)); }
+  for (let y = Math.ceil(y0 / 50) * 50; y < y1; y += 50) { g.moveTo(sx(x0), sy(y)); g.lineTo(sx(x1), sy(y)); }
+  g.stroke();
+  if ($("heat").checked && res) heat();
+  for (const n of IDS) block(n);
+  wires();
+  // pads
+  if (res) { g.fillStyle = css.ink; for (const n in res.p.pads) { const p = res.p.pads[n]; g.fillRect(sx(p.x), sy(p.y + p.h), Math.max(1, p.w * V.k), Math.max(3, p.h * V.k)); } }
+  g.strokeStyle = css.ink; g.lineWidth = 1.5; g.strokeRect(sx(x0), sy(y1), (x1 - x0) * V.k, (y1 - y0) * V.k);
+  g.fillStyle = css.soft; g.font = "12px system-ui"; g.textAlign = "center"; g.textBaseline = "top";
+  g.fillText(`${(x1 - x0).toFixed(1)} µm, macro pins on this edge`, sx((x0 + x1) / 2), sy(y0) + 6);
+  g.save(); g.translate(sx(x0) - 8, sy((y0 + y1) / 2)); g.rotate(-Math.PI / 2); g.textBaseline = "bottom"; g.fillText(`${(y1 - y0).toFixed(1)} µm`, 0, 0); g.restore();
+  g.strokeStyle = css.accent; g.setLineDash([5, 4]); g.lineWidth = 1; g.beginPath();
+  for (const q of guides) { if (q.x !== undefined) { g.moveTo(sx(q.x), 0); g.lineTo(sx(q.x), b.height); } else { g.moveTo(0, sy(q.y)); g.lineTo(b.width, sy(q.y)); } }
+  g.stroke();
+  if (marquee) g.strokeRect(Math.min(marquee[0], marquee[2]), Math.min(marquee[1], marquee[3]), Math.abs(marquee[2] - marquee[0]), Math.abs(marquee[3] - marquee[1]));
+  g.setLineDash([]);
+  if (focus && focus.at) { g.strokeStyle = css.err; g.lineWidth = 3; for (const q of focus.at) { g.beginPath(); g.arc(sx(q[0]), sy(q[1]), 18, 0, 7); g.stroke(); } }
+}
+function heat() {
+  const e = res.e, G = e.G, [x0, y0] = S.box, [x1, y1] = [S.box[2], S.box[3]];
+  g.save(); g.beginPath(); g.rect(sx(x0), sy(y1), (x1 - x0) * V.k, (y1 - y0) * V.k); g.clip();
+  for (let j = 0; j < e.ny; j++) for (let i = 0; i < e.nx; i++) {
+    const k = j * e.nx + i, f = (u, c) => u ? u / Math.max(0.5, c) : 0;
+    const q = Math.max(f(e.useE[k], e.capE[k]), f(e.useN[k], e.capN[k]), i ? f(e.useE[k - 1], e.capE[k - 1]) : 0, j ? f(e.useN[k - e.nx], e.capN[k - e.nx]) : 0);
+    if (q < 0.35) continue;                                      // q = 1: the safe channel fill
+    const over = q > FILL.max / FILL.safe;
+    g.globalAlpha = over ? 0.85 : q > 1 ? 0.75 : 0.06 + 0.34 * (q - 0.35) / 0.65;
+    g.fillStyle = over ? css.err : css.warn;
+    const X = Math.round(sx(x0 + i * G)), Y = Math.round(sy(y0 + (j + 1) * G));
+    g.fillRect(X, Y, Math.round(sx(x0 + (i + 1) * G)) - X, Math.round(sy(y0 + j * G)) - Y);
+  }
+  g.restore();
+}
+function block(n) {
+  const [x0, y0, x1, y1] = rect(S, n), [h, s] = hueOf(n), d = dark.matches, on = sel.has(n), hot = focus && focus.blocks && focus.blocks.includes(n);
+  const X = sx(x0), Y = sy(y1), w = (x1 - x0) * V.k, ht = (y1 - y0) * V.k;
+  g.fillStyle = `hsl(${h} ${s}% ${d ? 27 : 84}%)`; g.fillRect(X, Y, w, ht);
+  g.strokeStyle = hot || bad.has(n) ? css.err : on ? css.accent : `hsl(${h} ${s}% ${d ? 52 : 45}%)`;
+  g.lineWidth = on || hot || bad.has(n) ? 2.5 : 1; g.strokeRect(X, Y, w, ht);
+  if (V.k > 0.6) {
+    g.fillStyle = `hsl(${h} ${s}% ${d ? 70 : 30}%)`; const z = Math.max(2, Math.min(5, V.k));
+    for (const q of pinsOf(S, n)) g.fillRect(sx(q.x) - z / 2, sy(q.y) - z / 2, z, z);
+  }
+  const t = name(n), f = Math.min(13, Math.max(9, w / (t.length * 0.62)));
+  if (w > 34 && ht > 12) {
+    g.fillStyle = css.ink; g.font = `${on ? 600 : 500} ${f}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(t + (S.at[n].m ? "  ⇋" : ""), X + w / 2, Y + ht / 2, w - 4);
+  }
+}
+function wires() {
+  const mode = $("conn").value, show = new Set();
+  if (focus && focus.nets) focus.nets.forEach(n => show.add(n));
+  else if (mode === "all") for (const n in (res ? res.e.nets : {})) { if (n !== "VDD" && n !== "VSS") show.add(n); }
+  else if (mode === "sel") for (const n of sel) for (const p in blockOf[n].nets) { const q = blockOf[n].nets[p]; if (q !== "VDD" && q !== "VSS") show.add(q); }
+  if (!show.size || !res) return;
+  const at = {}, [x0, y0] = S.box;
+  for (const n of IDS) for (const q of pinsOf(S, n)) if (show.has(q.net)) (at[q.net] = at[q.net] || []).push([q.x, q.y]);
+  for (const n in res.p.pads) if (show.has(n)) (at[n] = at[n] || []).push([res.p.pads[n].x + R.pad_w / 2, res.p.pads[n].y + R.pad_h]);
+  g.strokeStyle = css.wire; g.fillStyle = css.wire; g.lineWidth = focus && focus.nets ? 2 : 1; g.globalAlpha = mode === "all" && !focus ? 0.4 : 0.8;
+  for (const n in at) {                                          // shortest tree over the net's pins
+    const left = at[n].slice(1), tree = [at[n][0]];
+    while (left.length) {
+      let best = [Infinity];
+      for (const t of tree) left.forEach((p, i) => { const q = Math.abs(p[0] - t[0]) + Math.abs(p[1] - t[1]); if (q < best[0]) best = [q, t, i]; });
+      const p = left.splice(best[2], 1)[0]; tree.push(p);
+      g.beginPath(); g.moveTo(sx(best[1][0]), sy(best[1][1])); g.lineTo(sx(p[0]), sy(p[1])); g.stroke();
+    }
+    for (const p of tree) { g.beginPath(); g.arc(sx(p[0]), sy(p[1]), 2.5, 0, 7); g.fill(); }
+  }
+  g.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ panel
+let bad = new Set(), items = [];
+function refresh() {
+  res = measure(S);
+  items = checks(S, res);
+  bad = new Set(items.filter(c => c.lev === "err").flatMap(c => c.f.blocks || []));
+  const nE = items.filter(c => c.lev === "err").length, nW = items.filter(c => c.lev === "warn").length;
+  const v = $("verdict"), onlyRoom = nE && res.route === "full" && !res.e.failed.length && nE === 1;
+  v.className = nE ? "err" : nW ? "warn" : "";
+  v.textContent = onlyRoom ? "Probably too tight to route" : nE ? `${nE} problem${nE > 1 ? "s" : ""} to fix before routing` : nW ? `Worth a trial route, ${nW} warning${nW > 1 ? "s" : ""}` : "Ready for a trial route";
+  const pct = (a, b) => { const p = Math.round((a / b - 1) * 1000) / 10; return Math.abs(p) < 0.05 ? "as today" : (p > 0 ? "+" : "−") + Math.abs(p).toFixed(1) + "%"; };
+  const wire = m => m.e.wire / 1000, rows = [
+    ["Area", res.area.toFixed(3) + " mm²", base ? pct(res.area, base.area) : ""],
+    ["Outline", `${res.w.toFixed(0)} × ${res.h.toFixed(0)} µm`, ""],
+    ["Filled by blocks", Math.round(res.fill * 100) + "%", base ? `was ${Math.round(base.fill * 100)}%` : ""],
+    ["Wire length", wire(res).toFixed(1) + " mm", base ? pct(wire(res), wire(base)) : ""],
+    ["Routing space", { loose: "Enough", tight: "Tight", full: "Likely too little" }[res.route], ""]];
+  $("score").replaceChildren(...rows.map(r => { const tr = document.createElement("tr"); tr.append(...r.map(t => { const d = document.createElement("td"); d.textContent = t; return d; })); return tr; }));
+  if (focus && !items.some(c => c.text === focus.text)) focus = null;
+  $("list").replaceChildren(...items.map(c => {
+    const li = document.createElement("li"), bt = document.createElement("button"), t = document.createElement("span"), sm = document.createElement("small");
+    li.className = c.lev + (focus && focus.text === c.text && focus.more === c.more ? " on" : "");
+    t.className = "tag"; t.textContent = { err: "Fix: ", warn: "Warning: ", note: "Note: " }[c.lev];
+    bt.append(t, c.text); if (c.more) { sm.textContent = c.more; bt.append(sm); }
+    bt.onclick = () => { focus = focus && focus.text === c.text && focus.more === c.more ? null : { text: c.text, more: c.more, ...c.f }; refresh(); };
+    li.append(bt); return li;
+  }));
+  if (!items.length) { const li = document.createElement("li"); li.textContent = "No problems found."; $("list").append(li); }
+  $("undo").disabled = !undo.length; $("redo").disabled = !redo.length; $("mirror").disabled = !sel.size;
+  draw();
+}
+
+// ------------------------------------------------------------------ editing
+const snapTo = v => Math.round(v * 2) / 2;
+function hit(x, y) { for (let i = IDS.length - 1; i >= 0; i--) { const r = rect(S, IDS[i]); if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return IDS[i]; } return null; }
+function edge(px, py) {
+  const [x0, y0, x1, y1] = S.box, t = 6, X0 = sx(x0), X1 = sx(x1), Y0 = sy(y0), Y1 = sy(y1);
+  const inX = px > X0 - t && px < X1 + t, inY = py > Y1 - t && py < Y0 + t;
+  if (inY && Math.abs(px - X0) < t) return 0; if (inX && Math.abs(py - Y0) < t) return 1;
+  if (inY && Math.abs(px - X1) < t) return 2; if (inX && Math.abs(py - Y1) < t) return 3;
+  return -1;
+}
+// pull a moving group to the minimum gap from, or level with, its neighbours and the outline
+function magnet(start, dx, dy) {
+  const ids = [...sel], t = 7 / V.k, best = { x: [t, null], y: [t, null] };
+  const tryAt = (ax, from, to) => { const d = to - from; if (Math.abs(d) < Math.abs(best[ax][0])) best[ax] = [d, to]; };
+  const box = ids.map(n => { const c = cellOf[n], p = start.at[n]; return [p.x + dx, p.y + dy, p.x + dx + c.w, p.y + dy + c.h]; });
+  const [bx0, by0, bx1, by1] = S.box, near = 30 / V.k, m = R.margin;
+  for (const b of box) {
+    tryAt("x", b[0], bx0 + m); tryAt("x", b[2], bx1 - m); tryAt("y", b[3], by1 - m);
+    for (const n of IDS) if (!sel.has(n)) {
+      const r = rect(S, n), oy = b[1] < r[3] + near && b[3] > r[1] - near, ox = b[0] < r[2] + near && b[2] > r[0] - near;
+      if (oy) { tryAt("x", b[0], r[2] + R.min_gap); tryAt("x", b[2], r[0] - R.min_gap); }
+      if (ox) { tryAt("y", b[1], r[3] + R.min_gap); tryAt("y", b[3], r[1] - R.min_gap); }
+      tryAt("x", b[0], r[0]); tryAt("x", b[2], r[2]); tryAt("y", b[1], r[1]); tryAt("y", b[3], r[3]);
+    }
+  }
+  guides = [];
+  if (best.x[1] !== null) { dx += best.x[0]; guides.push({ x: best.x[1] }); }
+  if (best.y[1] !== null) { dy += best.y[0]; guides.push({ y: best.y[1] }); }
+  return [dx, dy];
+}
+let drag = null, queued = false;
+const soon = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; refresh(); }); } };
+const pos = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+cv.addEventListener("pointerdown", e => {
+  const [px, py] = pos(e); cv.focus(); cv.setPointerCapture(e.pointerId); $("tip").style.display = "none";
+  if (e.button === 1 || e.button === 2) { drag = { kind: "pan", px, py, v: { ...V } }; return; }
+  focus = null;
+  const n = hit(wx(px), wy(py)), k = edge(px, py);
+  if (k >= 0 && !n) { drag = { kind: "edge", k, start: clone(S), px, py }; return; }
+  if (!n) { drag = { kind: "box", px, py, keep: e.shiftKey ? new Set(sel) : new Set() }; sel = new Set(drag.keep); refresh(); return; }
+  if (e.shiftKey) { sel.has(n) ? sel.delete(n) : sel.add(n); refresh(); if (!sel.has(n)) return; }
+  else if (!sel.has(n)) sel = new Set([n]);
+  drag = { kind: "move", start: clone(S), px, py, moved: false }; refresh();
+});
+cv.addEventListener("pointermove", e => {
+  const [px, py] = pos(e);
+  if (!drag) { hover(px, py); return; }
+  if (drag.kind === "pan") { V.x = drag.v.x + px - drag.px; V.y = drag.v.y + py - drag.py; draw(); return; }
+  if (drag.kind === "box") {
+    marquee = [drag.px, drag.py, px, py]; sel = new Set(drag.keep);
+    const a = [wx(Math.min(drag.px, px)), wy(Math.max(drag.py, py)), wx(Math.max(drag.px, px)), wy(Math.min(drag.py, py))];
+    for (const n of IDS) { const r = rect(S, n); if (r[0] < a[2] && r[2] > a[0] && r[1] < a[3] && r[3] > a[1]) sel.add(n); }
+    draw(); return;
+  }
+  let dx = (px - drag.px) / V.k, dy = -(py - drag.py) / V.k;
+  if (drag.kind === "edge") {
+    const b = drag.start.box.slice(), k = drag.k; b[k] = snapTo(b[k] + (k % 2 ? dy : dx));
+    if (k < 2) b[k] = Math.min(b[k], b[k + 2] - 100); else b[k] = Math.max(b[k], b[k - 2] + 100);
+    S.box = b; drag.moved = true; soon(); return;
+  }
+  if (!drag.moved && Math.hypot(px - drag.px, py - drag.py) < 3) return;
+  drag.moved = true;
+  if (e.altKey) guides = []; else [dx, dy] = magnet(drag.start, dx, dy);
+  const free = { x: !guides.some(q => q.x !== undefined), y: !guides.some(q => q.y !== undefined) };
+  const lead = drag.start.at[[...sel][0]];                       // one shift for the group keeps its spacing
+  if (free.x) dx = (e.altKey ? r2 : snapTo)(lead.x + dx) - lead.x;
+  if (free.y) dy = (e.altKey ? r2 : snapTo)(lead.y + dy) - lead.y;
+  for (const n of sel) { S.at[n].x = r2(drag.start.at[n].x + dx); S.at[n].y = r2(drag.start.at[n].y + dy); }
+  soon();
+});
+function drop() {
+  if (!drag) return;
+  const d = drag; drag = null; marquee = null; guides = [];
+  if ((d.kind === "move" || d.kind === "edge") && d.moved) commit(d.start); else refresh();
+}
+cv.addEventListener("pointerup", drop); cv.addEventListener("pointercancel", drop);
+cv.addEventListener("contextmenu", e => e.preventDefault());
+cv.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
+cv.addEventListener("wheel", e => {
+  e.preventDefault(); const [px, py] = pos(e), x = wx(px), y = wy(py);
+  V.k = Math.min(20, Math.max(0.15, V.k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)))); V.x = px - x * V.k; V.y = py + y * V.k; draw();
+}, { passive: false });
+function hover(px, py) {
+  const n = hit(wx(px), wy(py)), k = edge(px, py), tip = $("tip");
+  cv.style.cursor = n ? "move" : k >= 0 ? (k % 2 ? "ns-resize" : "ew-resize") : "default";
+  let head = "", body = "";
+  if (n) {
+    const q = pinsOf(S, n).map(p => [Math.hypot(sx(p.x) - px, sy(p.y) - py), p]).sort((a, b) => a[0] - b[0])[0];
+    if (q && q[0] < 7) { head = `pin ${q[1].pin}`; body = `net ${q[1].net}`; }
+    else { head = name(n); body = `${n}, ${cellOf[n].w} × ${cellOf[n].h} µm at (${(S.at[n].x - S.box[0]).toFixed(2)}, ${(S.at[n].y - S.box[1]).toFixed(2)})`; }
+  } else if (res) for (const m in res.p.pads) { const p = res.p.pads[m]; if (Math.abs(sx(p.x + p.w / 2) - px) < 3 && Math.abs(sy(p.y) - py) < 8) { head = "macro pin"; body = m; } }
+  if (!head) { tip.style.display = "none"; return; }
+  const b = document.createElement("b"); b.textContent = head; tip.replaceChildren(b, document.createElement("br"), body);
+  tip.style.display = "block"; const s = $("stage").getBoundingClientRect();
+  tip.style.left = Math.min(px + 14, s.width - tip.offsetWidth - 6) + "px"; tip.style.top = Math.min(py + 14, s.height - tip.offsetHeight - 6) + "px";
+}
+function mirror() { if (!sel.size) return; const b = clone(S); for (const n of sel) S.at[n].m = !S.at[n].m; commit(b); }
+function step(from, to) { if (!from.length) return; to.push(clone(S)); S = from.pop(); store(); refresh(); }
+$("undo").onclick = () => step(undo, redo); $("redo").onclick = () => step(redo, undo); $("mirror").onclick = mirror;
+$("fit").onclick = fit; $("conn").onchange = draw; $("heat").onchange = draw; $("name").onchange = store;
+$("reset").onclick = () => { const b = clone(S); S = today(); sel.clear(); focus = null; commit(b); fit(); };
+$("shrink").onclick = () => {
+  const b = clone(S), r = IDS.map(n => rect(S, n)), m = R.margin;
+  S.box = [Math.min(...r.map(q => q[0])) - m, Math.min(...r.map(q => q[1])) - m - R.pad_h - 2, Math.max(...r.map(q => q[2])) + m, Math.max(...r.map(q => q[3])) + m].map(r2);
+  commit(b); fit();
+};
+addEventListener("keydown", e => {
+  if (/INPUT|SELECT/.test(e.target.tagName) && e.target.type !== "checkbox") return;
+  const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+  if (c && k === "z") { e.preventDefault(); e.shiftKey ? step(redo, undo) : step(undo, redo); }
+  else if (c && k === "y") { e.preventDefault(); step(redo, undo); }
+  else if (c && k === "a") { e.preventDefault(); sel = new Set(IDS); refresh(); }
+  else if (c || e.altKey) return;
+  else if (k === "m") mirror(); else if (k === "f") fit();
+  else if (k === "escape") { sel.clear(); focus = null; refresh(); }
+  else if (k.startsWith("arrow") && sel.size && e.target === cv) {
+    e.preventDefault(); const b = clone(S), d = e.shiftKey ? 5 : 0.5, q = { arrowleft: [-d, 0], arrowright: [d, 0], arrowup: [0, d], arrowdown: [0, -d] }[k];
+    for (const n of sel) { S.at[n].x = r2(S.at[n].x + q[0]); S.at[n].y = r2(S.at[n].y + q[1]); } commit(b);
+  }
+});
+
+// ------------------------------------------------------------------ files
+function exported() {                        // the geometry top.py routes: origin at the outline's corner
+  const [x0, y0, x1, y1] = S.box, pd = pads(S), o = { top: D.top, width: r2(x1 - x0), height: r2(y1 - y0), blocks: {}, pads: {} };
+  for (const n of IDS) o.blocks[n] = { x: r2(S.at[n].x - x0), y: r2(S.at[n].y - y0), w: cellOf[n].w, h: cellOf[n].h, mirrored: S.at[n].m };
+  for (const n of D.ports) o.pads[n] = { x: r2(pd[n].x - x0), y: r2(pd[n].y - y0), w: R.pad_w, h: R.pad_h };
+  return o;
+}
+$("export").onclick = () => {
+  const a = document.createElement("a"), f = $("name").value.trim().replace(/[^A-Za-z0-9_-]+/g, "_") || "arrangement";
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(exported(), null, 1)], { type: "application/json" })); a.download = f + ".json";
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+// blocks added to the page later (D.optional) are missing in older files: park them right of the outline
+const park = (n, x1) => ({ x: x1 + 20, y: 20, m: false });
+function load(o, file) {
+  if (!o || !o.blocks || IDS.some(n => !o.blocks[n] && !D.optional.includes(n)) || !(o.width > 0)) { alert("This file is not an arrangement of this macro."); return; }
+  const b = clone(S); S = { box: [0, 0, o.width, o.height], at: Object.fromEntries(IDS.map(n => [n, o.blocks[n] ? { x: o.blocks[n].x, y: o.blocks[n].y, m: !!o.blocks[n].mirrored } : park(n, o.width)])) };
+  if (file) $("name").value = file.replace(/\.json$/i, ""); sel.clear(); commit(b); fit();
+}
+const take = f => f && f.text().then(t => { let o = null; try { o = JSON.parse(t); } catch (e) { /* reported by load */ } load(o, f.name); });
+$("open").onclick = () => $("file").click(); $("file").onchange = e => { take(e.target.files[0]); e.target.value = ""; };
+addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); take(e.dataTransfer.files[0]); });
+
+// ------------------------------------------------------------------ start
+$("title").textContent = D.top + " floorplan";
+colors(); base = measure(today());
+try {
+  const o = JSON.parse(localStorage.getItem(KEY));
+  if (o && o.S.box.length === 4) for (const n of D.optional) o.S.at[n] = o.S.at[n] || park(n, o.S.box[2]);
+  if (o && IDS.every(n => o.S.at[n]) && o.S.box.length === 4) { S = o.S; $("name").value = o.name || "arrangement1"; }
+} catch (e) { /* nothing saved */ }
+size(); refresh(); fit();
+new ResizeObserver(() => { size(); draw(); }).observe($("stage"));
+dark.addEventListener("change", () => { colors(); draw(); });
+</script>
+</body>
+</html>

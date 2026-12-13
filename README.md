@@ -154,6 +154,9 @@ Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organize
   (`python3 signoff/check_antenna.py` lists them; the organizers' integration run in issue #218
   reports the same rule). Needs a change to the macro layout (analog team): a diode on the affected
   gate nets, or shorter Metal4 runs. Then rebuild from step 3.
+  **Proposed fix, for the team to review:** a rearranged macro with no antenna violations, 22 % less
+  area, and ESD protection on `VT`, checked up to a scratch build of the whole chip
+  ([results](analog/layout_tools/floorplan/results/trial1_vt_protection/README.md)).
 - [ ] Reply on issue #218: the integration (`SSCS_2026_13.v8`) used the chip from before our DEF
   update (its `E01_snn_top` equals commit `80a7e88`), so ask for a re-integration from current
   `main`; the 30 `DPF.1` errors listed as E01 are in their `POLY2_FILL` cell outside our block.
