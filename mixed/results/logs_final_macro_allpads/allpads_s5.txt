@@ -1,0 +1,6 @@
+# snn_ms_run.py scenarios 5-5, SETTLE=500 RUN=1500 TRIM=9 PEX=1 PADS=all NETLIST=../../../librelane/snn_top/results/snn_top.nl.v (scenario 5)
+NGSPICE: stdout Circuit: * snn_ms_tb: spice side of the mixed-signal run. x1 is the analog macro
+snn_ms_tb: PASS scenario 5: fired 00011
+snn_ms_tb: PASS, all scenarios
+snn_ms_tb: scenario 5: spike[0] first at 297 us
+snn_ms_tb: scenario 5: spike[1] first at 296 us

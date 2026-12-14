@@ -7,6 +7,8 @@
 .lib @PDK@/sm141064.ngspice typical
 .lib @PDK@/sm141064.ngspice mimcap_typical
 .lib @PDK@/sm141064.ngspice res_typical
+* diode models: the VT ESD cell (io_secondary_5p0) in the macro has diodes
+.lib @PDK@/sm141064.ngspice diode_typical
 * Simulation copy of the macro's LVS netlist (macro_sim.py)
 .include @MACRO@
 
