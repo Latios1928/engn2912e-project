@@ -9,6 +9,8 @@ Used by mixed/Makefile (RTL) and librelane/snn_top/gls_ms/Makefile (gate-level n
     snn_ms_run.py --out OUT --macro macro_sim.spice [--first 1 --last 8 --jobs 8
                   --settle 4000 --run 3000 --trim 9] -- <iverilog sources and flags>
 
+    --tb other.spice: a SPICE testbench in place of snn_ms_tb.spice (e.g. mixed/pads/pad_tb.py)
+
 Writes, in the current folder:
     OUT_run.spice          the SPICE netlist (snn_ms_tb.spice with the PDK and macro paths)
     OUT_sN.log             scenario N: testbench and ngspice output
@@ -34,13 +36,13 @@ PDK_MODELS = Path(os.environ.get("PDK_ROOT", "/foss/pdks")) / os.environ.get("PD
     / "libs.tech/ngspice"
 
 
-def write_netlist(out, macro):
-    """snn_ms_tb.spice with the paths filled in, and the supply and Imon currents saved."""
-    s = (HERE / "snn_ms_tb.spice").read_text()
+def write_netlist(out, macro, tb=None):
+    """snn_ms_tb.spice (or tb) with the paths filled in, and the supply and Imon currents saved."""
+    s = Path(tb or HERE / "snn_ms_tb.spice").read_text()
     s = s.replace("@PDK@", str(PDK_MODELS)).replace("@MACRO@", str(Path(macro).resolve()))
     s, n = re.subn(r"^(\.save v\(spike\[0\]\))", r".save i(Vdd) i(VT) i(VImon)\n\1", s, flags=re.M)
     if n != 1:
-        sys.exit("snn_ms_run.py: no '.save v(spike[0])' line in snn_ms_tb.spice")
+        sys.exit(f"snn_ms_run.py: no '.save v(spike[0])' line in {tb or 'snn_ms_tb.spice'}")
     path = Path(f"{out}_run.spice")
     path.write_text(s)
     return path.resolve()
@@ -66,7 +68,7 @@ def run_one(n, a, netlist, so, header):
                              *[f"-Psnn_ms_tb.{k}={v}" for k, v in params.items()], *a.iverilog],
                             capture_output=True, text=True)
         env = dict(os.environ, SPICE_DUMP_RAW="1", SPICE_NETLIST=str(netlist),
-                   HDL_INSTANCE="snn_ms_tb.dut.u_snn_analog", VCC="3.3",
+                   HDL_INSTANCE=a.hdl_instance, VCC="3.3",
                    LOGIC_THRESHOLD_LOW="1.64", LOGIC_THRESHOLD_HIGH="1.66", LD_PRELOAD=str(so))
         with open(log, "w") as f:
             f.write(f"{header} (scenario {n})\n{cc.stdout}{cc.stderr}")
@@ -86,6 +88,10 @@ def run_one(n, a, netlist, so, header):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, help="output prefix")
+    ap.add_argument("--tb", help="SPICE testbench instead of snn_ms_tb.spice (e.g. the padded "
+                    "copy from mixed/pads/pad_tb.py); same @PDK@ / @MACRO@ placeholders")
+    ap.add_argument("--hdl-instance", default="snn_ms_tb.dut.u_snn_analog",
+                    help="Verilog instance(s) SpiceBind runs in ngspice (comma-separated)")
     ap.add_argument("--macro", required=True, help="SPICE netlist of the macro (macro_sim.spice or macro_pex.spice)")
     ap.add_argument("--first", type=int, default=1)
     ap.add_argument("--last", type=int, default=8)
@@ -101,7 +107,7 @@ def main():
     scens = range(a.first, a.last + 1)
     header = (f"# snn_ms_run.py scenarios {a.first}-{a.last}, SETTLE={a.settle} RUN={a.run} TRIM={a.trim} "
               f"{a.note}").rstrip()
-    netlist, so = write_netlist(a.out, a.macro), shim()
+    netlist, so = write_netlist(a.out, a.macro, a.tb), shim()
     print(f"{header}: one simulation per scenario, {a.jobs} at a time -> {a.out}.log", flush=True)
 
     t0 = time.time()
