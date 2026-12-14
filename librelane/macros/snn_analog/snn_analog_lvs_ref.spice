@@ -1,4 +1,4 @@
-* LVS reference of snn_analog (make_macro.py): SNN_signed (analog/layout_tools/top/SNN_signed/SNN_signed_lvs_ref.spice) inside
+* LVS reference of snn_analog (make_macro.py): SNN_signed (analog/layout_tools/floorplan/trials/trial1_vt_protection/SNN_signed/SNN_signed_lvs_ref.spice) inside
 * VDD / VSS rings; the wrapper adds only metal, so its netlist is the one instance.
 * LVS reference for DAC.gds (glayout_floorplan.two_row)
 * note: G3 common-centroid, 15 units: D C D B D C D A D C D B D C D (A=x1_M2 x1, B=x1_M4 x2, C=x1_M6 x4, D=x1_M8 x8)
@@ -2780,31 +2780,46 @@ XDPW0 VDD VDD VDD VDD pfet_03v3 L=2u W=1u nf=1
 XDPE0 VDD VDD VDD VDD pfet_03v3 L=2u W=1u nf=1
 .ends
 
+* Secondary ESD protection of an analog pin: 87.5 ohm poly resistor, then diodes to VDD and VSS.
+* LVS reference for io_secondary_5p0.gds (Chipathon 2026 organizers, see README.md).
+.subckt io_secondary_5p0 ASIG5V to_gate VDD VSS
+XD1 VSS to_gate diode_nd2ps_06v0 A=100p P=40u
+XD2 VSS to_gate diode_nd2ps_06v0 A=100p P=40u
+XD3 VSS to_gate diode_nd2ps_06v0 A=100p P=40u
+XD4 VSS to_gate diode_nd2ps_06v0 A=100p P=40u
+XD5 to_gate VDD diode_pd2nw_06v0 A=100p P=40u
+XD6 to_gate VDD diode_pd2nw_06v0 A=100p P=40u
+XD7 to_gate VDD diode_pd2nw_06v0 A=100p P=40u
+XD8 to_gate VDD diode_pd2nw_06v0 A=100p P=40u
+XR1 to_gate ASIG5V VDD ppolyf_u W=40u L=10u
+.ends
+
 .subckt SNN_signed VDD VSS Imon VT trim[3] trim[2] trim[1] trim[0] cal w[31] w[30] w[29] w[28] w[27] w[26] w[25] w[24] w[23] w[22] w[21] w[20] w[19] w[18] w[17] w[16] w[15] w[14] w[13] w[12] w[11] w[10] w[9] w[8] w[7] w[6] w[5] w[4] w[3] w[2] w[1] w[0] s[7] s[6] s[5] s[4] s[3] s[2] s[1] s[0] pulse[1] pulse[0] spike[4] spike[3] spike[2] spike[1] spike[0]
 XXxdac0_0 Isum_0 w[3] w[2] w[1] w[0] pulse[0] s[0] Vb VDD VDD VSS DAC
 XXxdpi0 VDD Vthr VMEM_0 Isum_0 VT_dpi VSS DPI
-XXxneu0 VSS VDD VMEM_0 VNA Vlk VK VIp VKup VKdn Vamp_bias VT spike[0] neuron
+XXxneu0 VSS VDD VMEM_0 VNA Vlk VK VIp VKup VKdn Vamp_bias VT_core spike[0] neuron
 XXxdac1_0 Isum_1 w[7] w[6] w[5] w[4] pulse[1] s[1] Vb VDD VDD VSS DAC
 XXxdpi1 VDD Vthr VMEM_1 Isum_1 VT_dpi VSS DPI
-XXxneu1 VSS VDD VMEM_1 VNA Vlk VK VIp VKup VKdn Vamp_bias VT spike[1] neuron
+XXxneu1 VSS VDD VMEM_1 VNA Vlk VK VIp VKup VKdn Vamp_bias VT_core spike[1] neuron
 XXxdac2_0 Isum_2 w[11] w[10] w[9] w[8] spike[0] s[2] Vb Isum_inh2 VDD VSS DAC
 XXxdac2_1 Isum_2 w[15] w[14] w[13] w[12] spike[1] s[3] Vb Isum_inh2 VDD VSS DAC
 XXxdpi2 VDD Vthr VMEM_2 Isum_2 VT_dpi VSS DPI
-XXxneu2 VSS VDD VMEM_2 VNA Vlk VK VIp VKup VKdn Vamp_bias VT spike[2] neuron
+XXxneu2 VSS VDD VMEM_2 VNA Vlk VK VIp VKup VKdn Vamp_bias VT_core spike[2] neuron
 XXxdac3_0 Isum_3 w[19] w[18] w[17] w[16] spike[0] s[4] Vb Isum_inh3 VDD VSS DAC
 XXxdac3_1 Isum_3 w[23] w[22] w[21] w[20] spike[1] s[5] Vb Isum_inh3 VDD VSS DAC
 XXxdpi3 VDD Vthr VMEM_3 Isum_3 VT_dpi VSS DPI
-XXxneu3 VSS VDD VMEM_3 VNA Vlk VK VIp VKup VKdn Vamp_bias VT spike[3] neuron
+XXxneu3 VSS VDD VMEM_3 VNA Vlk VK VIp VKup VKdn Vamp_bias VT_core spike[3] neuron
 XXxdac4_0 Isum_4 w[27] w[26] w[25] w[24] spike[2] s[6] Vb Isum_inh4 VDD VSS DAC
 XXxdac4_1 Isum_4 w[31] w[30] w[29] w[28] spike[3] s[7] Vb Isum_inh4 VDD VSS DAC
 XXxdpi4 VDD Vthr VMEM_4 Isum_4 VT_dpi VSS DPI
 XXxdpi5 Vthr VT_dpi Isum_inh4 VDD VMEM_4 VSS DPI_inh
-XXxneu4 VSS VDD VMEM_4 VNA Vlk VK VIp VKup VKdn Vamp_bias VT spike[4] neuron
+XXxneu4 VSS VDD VMEM_4 VNA Vlk VK VIp VKup VKdn Vamp_bias VT_core spike[4] neuron
 XXxdpi6 Vthr VT_dpi Isum_inh2 VDD VMEM_2 VSS DPI_inh
 XXxdpi7 Vthr VT_dpi Isum_inh3 VDD VMEM_3 VSS DPI_inh
 XXxbias VDD VSS Ibias Vb Vlk VKdn VIp Vamp_bias VK VNA VKup Vthr VT_dpi xbias_VT_inh_nc Imon bias
 XXxtrim VDD VSS Iref_m Ibias trim[3] trim[2] trim[1] trim[0] cal trim_steer
 XXxmaster VDD VSS Iref_m bias_master
+XXesd VT VT_core VDD VSS io_secondary_5p0
 .ends
 
 .subckt snn_analog VDD VSS Imon VT cal pulse[1] pulse[0] s[7] s[6] s[5] s[4] s[3] s[2] s[1] s[0] spike[4] spike[3] spike[2] spike[1] spike[0] trim[3] trim[2] trim[1] trim[0] w[31] w[30] w[29] w[28] w[27] w[26] w[25] w[24] w[23] w[22] w[21] w[20] w[19] w[18] w[17] w[16] w[15] w[14] w[13] w[12] w[11] w[10] w[9] w[8] w[7] w[6] w[5] w[4] w[3] w[2] w[1] w[0]

@@ -1,7 +1,27 @@
 # trial1: the chip with Martin's macro, and the all-pads simulation
 
-Everything here is ready to use; nothing needs to be rebuilt. It is a proposal: the published
-chip (`gds/snn_top.gds`, `librelane/macros/snn_analog/`) is unchanged.
+Everything here is ready to use; nothing needs to be rebuilt. It is a proposal, on the branch
+`trial1-chip-pads`; `main` keeps the published chip.
+
+On this branch the trial chip is published like any chip build (as `librelane/snn_top/run.sh`
+does), so the usual paths hold it:
+
+| Path | Contents on this branch |
+|---|---|
+| `gds/snn_top.gds` | the chip with Martin's macro |
+| `librelane/snn_top/results/` | its `snn_top.gds`, `snn_top.nl.v`, `snn_top.pnl.v`, `sdf/` (3 corners), `metrics.json`, `metrics.csv`, `snn_top.png` |
+| `verilog/gl/snn_top.v` | its powered netlist (for chip LVS) |
+| `librelane/macros/snn_analog/` | Martin's macro: `snn_analog.gds`, `.lef`, `_lvs_ref.spice` (so `config.json` builds this chip unchanged) |
+| `analog/layout_tools/top/SNN_signed/` | `SNN_signed.gds`, `SNN_signed_lvs_ref.spice`, and `pex/` (its extraction), so `make run PEX=1` uses Martin's macro |
+
+Not updated, so do not use on this branch:
+- `gds/snn_top_filled.gds`: metal fill of an older published chip (already older than the
+  published `gds/snn_top.gds` on `main`).
+- The other files in `analog/layout_tools/top/SNN_signed/` (`route.json`, `placement.json`,
+  `signoff.json`, ...): they describe the published macro. Martin's macro comes from his
+  floorplan tool (`../../README.md`); rerunning `top.py` or `top_pex.sh` there would mix the two.
+- Gate-level timing simulation (`librelane/snn_top/gls`, `make timing`) was not rerun with the
+  new SDF; LibreLane's static timing passes in all 9 corners (`metrics.json`).
 
 ## Run the all-pads simulation (scenarios 5–8)
 
@@ -15,7 +35,8 @@ make run PADS=all PEX=1 SETTLE=500 RUN=1500 SCEN_FIRST=5 SCEN_LAST=8 JOBS=4 \
 ```
 
 - `MACRO_SIM` hands the simulation Martin's macro as it is laid out (`macro_pex_trial1.spice`,
-  below), so nothing is extracted or converted. Without it, `make` uses the published macro.
+  below), so nothing is extracted or converted. Keep it: without it, `make` reuses any
+  `macro_pex.spice` already in that folder, which may be the published macro from an earlier run.
 - `OUT` names the outputs (`gls_ms_trial1_allpads_b2.log`, `_s5.log` … `_s8.log`, `.raw`), so
   they do not overwrite other runs in that folder.
 - It takes about 3–4 hours with 4 simulations at once on 16 cores (each uses about 3 cores).
