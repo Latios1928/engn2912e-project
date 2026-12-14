@@ -128,11 +128,14 @@ def res_bodies(layout):
     n-well), so the extraction paints Magic's rnw type over each body first, as the cell and macro
     flows do (flow.py, top_pex.sh). The KLayout LVS of the macro signoff needs no such step."""
     nw, mk = layout.find_layer(*NWELL), layout.find_layer(*RES_MK)
+    poly = layout.find_layer(30, 0)
     out = {}
     if nw is None or mk is None:
         return out
     for c in layout.each_cell():
         marks = db.Region(c.shapes(mk))
+        if poly is not None:   # trial: a marker over poly is a poly resistor (ESD cell), not n-well
+            marks -= marks.interacting(db.Region(c.begin_shapes_rec(poly)))
         if marks.is_empty():
             continue
         bodies = db.Region(c.begin_shapes_rec(nw)) & marks
@@ -223,7 +226,7 @@ def main():
     ext = WORK / f"{TOP}_ext.spice"
     ext.unlink(missing_ok=True)
     bodies = res_bodies(chip)
-    paint = "".join(f"load {c}\n" + "".join(f"box {x0:g}um {y0:g}um {x1:g}um {y1:g}um\npaint rnw\n"
+    paint = "".join(f"load {{{c}}}\n" + "".join(f"box {x0:g}um {y0:g}um {x1:g}um {y1:g}um\npaint rnw\n"
                                             for x0, y0, x1, y1 in bs) for c, bs in bodies.items())
     (WORK / "extract.tcl").write_text(
         "drc off\ncrashbackups disable\nlocking disable\n"
