@@ -1,12 +1,10 @@
 # trial1: the chip with Martin's macro, and the all-pads simulation
 
-Everything here is ready to use; nothing needs to be rebuilt. It is a proposal, on the branch
-`trial1-chip-pads`; `main` keeps the published chip.
+Everything here is ready to use; nothing needs to be rebuilt. This is now the chip's top: the
+chip with Martin's macro replaces the earlier published chip (commit `de4b868` and before), and
+is published like any chip build (as `librelane/snn_top/run.sh` does), so the usual paths hold it:
 
-On this branch the trial chip is published like any chip build (as `librelane/snn_top/run.sh`
-does), so the usual paths hold it:
-
-| Path | Contents on this branch |
+| Path | Contents |
 |---|---|
 | `gds/snn_top.gds` | the chip with Martin's macro |
 | `librelane/snn_top/results/` | its `snn_top.gds`, `snn_top.nl.v`, `snn_top.pnl.v`, `sdf/` (3 corners), `metrics.json`, `metrics.csv`, `snn_top.png` |
@@ -14,14 +12,17 @@ does), so the usual paths hold it:
 | `librelane/macros/snn_analog/` | Martin's macro: `snn_analog.gds`, `.lef`, `_lvs_ref.spice` (so `config.json` builds this chip unchanged) |
 | `analog/layout_tools/top/SNN_signed/` | `SNN_signed.gds`, `SNN_signed_lvs_ref.spice`, and `pex/` (its extraction), so `make run PEX=1` uses Martin's macro |
 
-Not updated, so do not use on this branch:
-- `gds/snn_top_filled.gds`: metal fill of an older published chip (already older than the
-  published `gds/snn_top.gds` on `main`).
+Not updated yet, so do not use:
+- `gds/snn_top_filled.gds`: metal fill of an older chip (from before `de4b868`); fill has to be
+  redone for this chip.
 - The other files in `analog/layout_tools/top/SNN_signed/` (`route.json`, `placement.json`,
-  `signoff.json`, ...): they describe the published macro. Martin's macro comes from his
+  `signoff.json`, ...): they describe the earlier macro. `chip_lvs.py`'s first check reads that
+  `signoff.json` (the earlier macro's DRC/LVS of 2026-11-29); Martin's macro's own checks are in `../README.md`. Martin's macro comes from his
   floorplan tool (`../../README.md`); rerunning `top.py` or `top_pex.sh` there would mix the two.
-- Gate-level timing simulation (`librelane/snn_top/gls`, `make timing`) was not rerun with the
-  new SDF; LibreLane's static timing passes in all 9 corners (`metrics.json`).
+- Gate-level timing simulation (`librelane/snn_top/gls`, `make timing`) was not rerun with this
+  build's SDF. Martin ran it on his own build of the trial chip (`../gls_timing.txt`: PASS, 22
+  checks, in 3 corners and zero delay), and this build's static timing passes in all 9 corners
+  (`metrics.json`).
 
 ## Run the all-pads simulation (scenarios 5–8)
 
@@ -45,7 +46,7 @@ make run PADS=all PEX=1 SETTLE=500 RUN=1500 SCEN_FIRST=5 SCEN_LAST=8 JOBS=4 \
 - The make target builds the padded testbenches itself (`mixed/pads/pad_tb.py`,
   `mixed/pads/pad_tb_v.py`; see `mixed/pads/README.md`).
 
-The result is in `gls_ms_trial1_allpads_b2.log`: one line per scenario, then a verdict, e.g.
+The results of all 8 scenarios on this chip are added here when the runs finish. The result is in `gls_ms_trial1_allpads_b2.log`: one line per scenario, then a verdict, e.g.
 
 ```
 snn_ms_tb: PASS scenario 5: fired 00011
@@ -75,7 +76,7 @@ Chipathon pad cell: `clk`, `rst`, `data`, `addr` (input pads, `in_c`), `out[4:0]
 
 ## Checks of the chip
 
-| | Martin's macro | Published |
+| | This chip (Martin's macro) | Earlier chip |
 |---|---|---|
 | Macro | 854 × 650 µm | 860 × 837 µm |
 | Routing DRC, Magic DRC | 0, 0 | 0, 0 |
