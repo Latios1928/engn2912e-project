@@ -11,7 +11,7 @@ folder's `results/` (`.md` / `.csv` / `.png`; post-layout runs end in `__pex`).
 | `neuron/` | `analog/neuron/neuron.sch`, targets in `analog/neuron/sizing_context.txt` | `run_neuron_nominal.py`, `_rate.py`, `_pulse.py`, `_robust.py`, `_ibias.py` |
 | `bias/` | `analog/neuron/bias.sch`; the whole generator `analog/bias/bias_generator.sch` (run by hand, `results/bias_generator.md`) | `bias_design.py` (sizing), `run_bias_cell.py` |
 | `snn/` | the whole network, `analog/snn/snn_analog_signed.sch` + `bias` | `run_snn_signed.py` |
-| `pads/` | the analog pins `VT` and `Imon` through bond wire and analog pad, with the post-layout macro (default: the floorplan trial `trial1_vt_protection`) | `run_pads.py` |
+| `pads/` | the analog pins `VT` and `Imon` through bond wire and analog pad, with the post-layout macro (default: the published macro) | `run_pads.py` |
 
 `tbtools.py` holds the shared parts: netlisting, corner / temperature / parameter substitution,
 running ngspice and reading results. `tbpex.py` adds the post-layout option `--pex` (currently

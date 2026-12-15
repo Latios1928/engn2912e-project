@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""TRIAL COPY of librelane/macros/snn_analog/make_macro.py: also joins the discharge straps of the
-VT protection cell (protection.py) to the supply bands. The real script is not changed yet.
+"""librelane/macros/snn_analog/make_macro.py, extended to join the discharge straps of the VT
+protection cell (protection.py) to the supply bands. It built the published wrapper.
 
     python3 analog/layout_tools/floorplan/make_macro.py <trial>      # in the container (klayout.db)
 

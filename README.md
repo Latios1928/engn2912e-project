@@ -9,16 +9,16 @@ Pins, supplies, and the power-up / test procedure: [PINLIST.md](PINLIST.md).
 
 ## Architecture
 
-![snn_top floorplan](signoff/img/snn_top_floorplan.png)
+[![snn_top layout with pins and blocks labeled](docs/snn_chip_annotated.png)](docs/snn_chip_annotated.pdf)
 
 The chip is 1110 × 1110 µm, the Chipathon slot, with its pads on the west and north edges as
 the organizers' DEF places them. The analog macro takes up most of the chip. The digital logic
-(436 standard cells) sits in a cluster above the macro's top left, plus pin buffers along the two
+(443 standard cells) sits in a cluster above the macro's top left, plus pin buffers along the two
 pad edges. The macro is placed flipped (`FS`) so its pin edge faces the logic: the control wires
 (`w[31:0]`, `s[7:0]`, `pulse[1:0]`, and the bias trim) enter at its top left, and the five spikes
 leave through output buffers to the `out[4:0]` pads on the north edge. `snn_top.v` wires the two
-parts together and ties the pad-control pins. The picture is drawn from `gds/snn_top.gds` by
-`signoff/make_layout_png.py`.
+parts together and ties the pad-control pins. Click the picture for the full-resolution
+[PDF](docs/snn_chip_annotated.pdf).
 
 ### Digital: `snn_digital` (`digital/`)
 
@@ -103,7 +103,8 @@ only by the LVS decks, and no mask is made from it.
 | `gds/`, `verilog/gl/`, `info.yaml`, `lvs_config.json` | published chip layout and netlist, and the submission metadata |
 | `PINLIST.md` | pins, supplies, power-up, and test procedure |
 
-**Verification:** `signoff/` (chip-level results and `run_checks.sh`), `mixed/` (RTL + macro in
+**Verification:** `signoff/` (chip-level results and `run_checks.sh`), `mixed/results/` (all-pads
+runs and power of the final chip), `mixed/` (RTL + macro in
 ngspice), and `analog/testbenches/` (cell and network characterization).
 
 **Not on the chip:** [`explore/`](explore/README.md) (design exploration, and where earlier
@@ -132,8 +133,13 @@ T="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_
 | 7 | Macro for LibreLane | `cd librelane/macros/snn_analog && python3 make_macro.py` | `snn_analog.gds/.lef`, `snn_analog_lvs_ref.spice` |
 | 8 | Chip place and route | `librelane/snn_top/run.sh` | `librelane/snn_top/results/`, `gds/snn_top.gds`, `verilog/gl/snn_top.v` |
 | 9 | Full-chip LVS | `python3 librelane/snn_top/chip_lvs.py` | `librelane/snn_top/chip_lvs/summary.txt` |
-| 10 | Gate-level simulations | `make -C librelane/snn_top/gls`; `make -C librelane/snn_top/gls_ms run` and `run PEX=1` | timing: 4 × 20 checks; mixed-signal: 8 scenarios each, one simulation per scenario, in parallel (about 4 min) |
+| 10 | Gate-level simulations | `make -C librelane/snn_top/gls`; `make -C librelane/snn_top/gls_ms run` and `run PEX=1` | timing: 4 × 22 checks; mixed-signal: 8 scenarios each, one simulation per scenario, in parallel (about 4 min) |
 | 11 | Collect signoff results | `signoff/run_checks.sh --spice` (reruns 9–10 except the pre-layout `gls_ms`) | `signoff/results/` |
+
+**The published macro does not come from steps 3–4 and 7.** It is the hand-arranged macro with ESD
+protection on `VT`, built with [`analog/layout_tools/floorplan/`](analog/layout_tools/floorplan/README.md).
+`top.py` and `librelane/macros/snn_analog/make_macro.py` still describe the earlier arrangement
+and would overwrite the published files with it.
 
 Notes:
 - Step 11 also runs `signoff/check_slot.py`, the Chipathon slot rules; it takes seconds, so run it
@@ -149,27 +155,18 @@ Tape-out with the Chipathon. `python3 signoff/check_slot.py` checks the organize
 (pin list, PR boundary, and pin names and positions against the organizers' DEF) on
 `gds/snn_top.gds`.
 
-- [ ] Fix the 15 KLayout antenna violations (`ANT.16_i_ANT.5`: Metal4 perimeter to gate oxide
-  ratio above 400, no diode), all inside the macro's `trim_steer` cell
-  (`python3 signoff/check_antenna.py` lists them; the organizers' integration run in issue #218
-  reports the same rule). Needs a change to the macro layout (analog team): a diode on the affected
-  gate nets, or shorter Metal4 runs. Then rebuild from step 3.
-  **Proposed fix, for the team to review:** a rearranged macro with no antenna violations, 22 % less
-  area, and ESD protection on `VT`, checked up to a scratch build of the whole chip
-  ([results](analog/layout_tools/floorplan/results/trial1_vt_protection/README.md)).
-- [ ] Reply on issue #218: the integration (`SSCS_2026_13.v8`) used the chip from before our DEF
-  update (its `E01_snn_top` equals commit `80a7e88`), so ask for a re-integration from current
-  `main`; the 30 `DPF.1` errors listed as E01 are in their `POLY2_FILL` cell outside our block.
+- [ ] Issue #218: watch for the organizers' re-integration of the current chip (no antenna
+  violations).
 - [ ] Confirm with the organizers that their precheck accepts the `ISOSUB` marker (23/5), which
   keeps VSSA and VSSD apart in extraction (our chip LVS relies on it).
 
-The organizers add fill at chip level, so the project GDS has none. `gds/snn_top_filled.gds`
-(the build with fill) is kept for reference only and is not submitted.
+The organizers add fill at chip level, so the project GDS has none.
 
-Known limitations, accepted for this tape-out: post-layout input neurons fire about 2.7× as often
-as in the schematic ([diagnosis](analog/testbenches/snn/results/snn_signed_pex_diagnosis.md)); scenarios
+Known limitations, accepted for this tape-out: post-layout input neurons fire much more often
+than in the schematic ([diagnosis](analog/testbenches/snn/results/snn_signed_pex_diagnosis.md), made on the earlier
+arrangement); scenarios
 5 and 7 (−15 against +15) are a near tie that 96 of 100 Monte Carlo chips pass
-([report](analog/testbenches/snn/results/snn_signed_tb__pex__mc100.md)); the neurons have
+([report](analog/testbenches/snn/results/final_macro_corners/snn_signed_tb__pex__mc100_s57.md)); the neurons have
 no membrane reset, so on the chip test cases need 8 ms with the inputs off between them
 ([PINLIST.md](PINLIST.md) §5; the simulations sidestep this by starting each scenario from the
 DC operating point).

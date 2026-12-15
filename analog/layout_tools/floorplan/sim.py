@@ -2,8 +2,8 @@
 """Post-layout SNN simulations of a floorplan trial.
 
     python3 analog/layout_tools/floorplan/sim.py <trial> [options of run_snn_signed.py]
-    python3 analog/layout_tools/floorplan/sim.py trial1_vt_protection --corner ss --temp 0
-    python3 analog/layout_tools/floorplan/sim.py trial1_vt_protection --only 5,7 --mc 100
+    python3 analog/layout_tools/floorplan/sim.py final --corner ss --temp 0
+    python3 analog/layout_tools/floorplan/sim.py final --only 5,7 --mc 100
 
 Runs analog/testbenches/snn/run_snn_signed.py --pex on trials/<trial>/SNN_signed/ (which needs
 its pex/ folder) and writes to trials/<trial>/sim/results/, so the real macro's results stay as

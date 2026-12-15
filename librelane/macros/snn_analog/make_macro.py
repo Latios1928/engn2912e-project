@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Hard-macro views of the analog SNN for LibreLane: snn_analog = SNN_signed + power rings.
+"""NOT what built the published wrapper: that is analog/layout_tools/floorplan/make_macro.py.
+Running this script overwrites it with the earlier arrangement (no ESD cell on VT).
+
+Hard-macro views of the analog SNN for LibreLane: snn_analog = SNN_signed + power rings.
 
     cd librelane/macros/snn_analog && python3 make_macro.py      # in the container (klayout.db)
 

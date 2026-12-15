@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Results tables of the chip: network behaviour and power per scenario, as Markdown and LaTeX.
 
-    python3 mixed/results_tables.py <dir> -o <prefix> [--run-dir librelane/snn_top/runs/trial1]
+    python3 mixed/results_tables.py <dir> -o <prefix> [--run-dir librelane/snn_top/runs/<run>]
 
 <dir> holds one gate-level mixed-signal run per scenario, no pads, post-layout macro:
 <name>_s<N>.raw, <name>_s<N>.log, <name>_s<N>_digital.vcd (librelane/snn_top/gls_ms,
@@ -70,7 +70,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dir")
     ap.add_argument("-o", required=True)
-    ap.add_argument("--run-dir", default=os.path.join(ROOT, "librelane/snn_top/runs/trial1"))
+    ap.add_argument("--run-dir", default=max(glob.glob(os.path.join(ROOT, "librelane/snn_top/runs/*")), key=os.path.getmtime, default=None),
+                    help="LibreLane run to report power from (default: the newest)")
     a = ap.parse_args()
     rows = []
     for raw in sorted(glob.glob(os.path.join(a.dir, "*_s[1-8].raw"))):

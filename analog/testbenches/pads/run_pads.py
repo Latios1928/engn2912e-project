@@ -7,7 +7,7 @@
 
 Circuit: board source -> source resistance and board / cable capacitance -> bond wire -> analog
 pad gf180mcu_fd_io__asig_5p0 -> macro pin of the post-layout SNN_signed (C-only extraction). The
-default macro is the floorplan trial `trial1_vt_protection`, which has the organizers' secondary
+default macro is the published one, which has the organizers' secondary
 ESD cell (io_secondary_5p0) between its VT pin and the neurons.
 
 Parts
@@ -45,7 +45,7 @@ sys.path[:0] = [str(HERE.parent), str(HERE.parent / "snn")]
 import tbtools as tb  # noqa: E402
 import run_snn_signed as snn  # noqa: E402
 
-TRIAL = tb.ROOT / "analog/layout_tools/floorplan/trials/trial1_vt_protection/SNN_signed"
+MACRO = tb.ROOT / "analog/layout_tools/top/SNN_signed"
 IO_LIB = Path("/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice")
 MODELS = "/foss/pdks/gf180mcuD/libs.tech/ngspice"
 R_PAD, C_PAD = 1.5, 1.3e-12          # pad wiring, from the organizers' extraction (2.16 - 0.88 pF)
@@ -353,7 +353,7 @@ PARTS = {"pad": part_pad, "imon": part_imon, "settle": part_settle, "power": par
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", default=",".join(PARTS))
-    ap.add_argument("--macro", type=Path, default=TRIAL)
+    ap.add_argument("--macro", type=Path, default=MACRO)
     ap.add_argument("--jobs", type=int, default=8)
     a = ap.parse_args()
     t0 = time.time()
@@ -372,7 +372,7 @@ def main():
           "- **Imon:** any leakage adds to the reading. Half a trim step is about 2.2 nA.",
           "- **VT:** the neurons draw no DC current, so the error is leakage times the source resistance: "
           "10 nA through 100 kΩ is 1 mV.", "", f"Run time {time.time() - t0:.0f} s."]
-    full = want == list(PARTS) and a.macro.resolve() == TRIAL
+    full = want == list(PARTS) and a.macro.resolve() == MACRO
     out = HERE / "results" / ("pads.md" if full else "pads__" + "-".join(want) + ".md")
     out.parent.mkdir(exist_ok=True)
     out.write_text("\n".join(L) + "\n")

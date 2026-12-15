@@ -52,6 +52,8 @@ and shift by tens of µs with pulse phase: which neurons fire is reliable, exact
 
 ## Results
 
+The table below is of the earlier macro arrangement; for the published chip see [results/](results/README.md).
+
 tt, 27 °C, trim code 9, `SETTLE` 4 ms, `RUN` 3 ms. All 8 scenarios pass with both macros.
 First spike after the inputs are enabled, in µs (`{out, hid1, hid0, in1, in0}` = fired):
 
