@@ -90,9 +90,9 @@ Spike counts are over the 3 ms run window; times are the first spike after `in` 
 | 7 | k0, k1, k2, k5, k7 +15, **hid0 → out (k6) −15**: a +15 / −15 tie at the output | 11 | `01111` output silent | ✅ `01111` | in0 50 (399), in1 52 (398), hid0 40 (554), hid1 41 (553); out silent |
 | 8 | control for 7: k6 = 0 | 11 | `11111` all fire | ✅ `11111` | in0 49 (398), in1 51 (397), hid0 39 (553), hid1 40 (552), out 38 (683) |
 
-The counts and times in the table are from runs with a 10 ns maximum SPICE step ([`mixed/results/network_power.md`](../mixed/results/network_power.md)). `run_checks.sh` uses the default 100 ns step, so its logs ([gls_ms_pex](results/gls_ms_pex.txt)) and the plots below show the same firing patterns with later first spikes and fewer of them (in scenario 3, input 1 fires 33 times instead of 45). Use the 10 ns figures for any rate or count.
+The counts and times in the table are from runs with a 10 ns maximum SPICE step ([`mixed/results/network_power.md`](../mixed/results/network_power.md)). `run_checks.sh` uses the default 100 ns step, so its logs ([gls_ms_pex](results/gls_ms_pex.txt)) and the plots below show the same firing patterns with later first spikes and fewer of them (in scenario 3, input 1 fires 32 times instead of 45). Use the 10 ns figures for any rate or count.
 
-The same eight scenarios also pass with the schematic macro ([gls_ms](results/gls_ms.txt)). Comparing the two macros at the default step, every neuron of the post-layout macro first fires at the same time or earlier, by up to 136 µs (the output in scenario 3), which fits the faster post-layout input firing listed under the known limitations in the [main README](../README.md#todo).
+The same eight scenarios also pass with the schematic macro ([gls_ms](results/gls_ms.txt)). Comparing the two macros at the default step, every neuron of the post-layout macro first fires at the same time or earlier, by up to 135 µs (the output in scenario 3), which fits the faster post-layout input firing listed under the known limitations in the [main README](../README.md#todo).
 
 ![Mixed-signal overview, schematic macro](img/gls_ms_overview.png)
 
@@ -102,7 +102,7 @@ The tie in scenario 7 is the tightest case: hidden 1 drives the output with +15 
 
 ![Scenario 7, schematic macro](img/gls_ms_scen7.png)
 
-The other scenarios have the same per-scenario plots, showing membrane voltages and spikes, for both macro netlists: [`img/`](img). In the post-layout plots (`gls_ms_pex_*`) only the two input membranes are right: the extracted netlist does not name the hidden and output membranes as `tools/snn_waves.py` expects, so those traces are missing or flat. The spikes are correct.
+The other scenarios have the same per-scenario plots, showing membrane voltages and spikes, for both macro netlists: [`img/`](img).
 
 Across mismatch, the analog-only testbench passes both scenarios 5 and 7 in 96 of 100 post-layout Monte Carlo chips of the published macro (scenario 5 alone: 100, scenario 7 alone: 96), with the on-chip reference at trim code 9. Each failure is one stray output spike in scenario 7 ([report](../analog/testbenches/snn/results/final_macro_corners/snn_signed_tb__pex__mc100_s57.md)).
 

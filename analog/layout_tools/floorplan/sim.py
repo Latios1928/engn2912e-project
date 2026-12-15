@@ -7,8 +7,8 @@
 
 Runs analog/testbenches/snn/run_snn_signed.py --pex on trials/<trial>/SNN_signed/ (which needs
 its pex/ folder) and writes to trials/<trial>/sim/results/, so the real macro's results stay as
-they are. Two things differ from a direct run: the models of the VT protection cell's diodes are
-loaded, and membrane nets that Magic named after the neuron are given the name the script expects.
+they are. One thing differs from a direct run: the models of the VT protection cell's diodes are
+loaded.
 """
 import re
 import shutil
@@ -29,9 +29,7 @@ shutil.rmtree(mac, ignore_errors=True)
 shutil.copy(SNN / f"{snn.TB}.sch", out)
 for f in ("SNN_signed.gds", "pex/SNN_signed.gds", "pex/SNN_signed_pex.spice"):
     shutil.copy(src / f, mac / f)
-pex = mac / "pex" / "SNN_signed_pex.spice"
-pex.write_text(re.sub(r"(?<=\s)neuron_(\d)\.VMEM(?=\s)", r"DPI_\1.Isyn", pex.read_text()))
-snn.HERE, snn.MACRO, snn.PEX = out, mac, pex
+snn.HERE, snn.MACRO, snn.PEX = out, mac, mac / "pex" / "SNN_signed_pex.spice"
 
 corner = args[args.index("--corner") + 1] if "--corner" in args else "tt"
 diode = {"ss": "diode_ss", "ff": "diode_ff"}.get(corner, "diode_typical")

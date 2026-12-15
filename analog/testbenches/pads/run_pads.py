@@ -108,10 +108,6 @@ def load_macro(src):
     t = p.read_text()
     core = re.search(r"^X\S+ (\S+) VT VDD ppolyf_u ", t, re.M)     # the ESD cell's resistor
     CORE = re.sub(r"\W", "__", core[1]).lower() if core else None
-    # Magic names a membrane net after either block on it, and which one depends on the
-    # arrangement. use_pex expects the DPI's name.
-    t = re.sub(r"(?<=\s)neuron_(\d)\.VMEM(?=\s)", r"DPI_\1.Isyn", t)
-    p.write_text(t)
     snn.MACRO, snn.PEX = d, p
     text = snn.use_pex(tb.netlist(snn.HERE / f"{snn.TB}.sch", RUNS / "_netlist").read_text())
     if "res_typical" not in text:
