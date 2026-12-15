@@ -23,6 +23,23 @@ The flow runs in the gLayout environment `.venv-glayout` at the repo root (git-i
 [`floorplan-router` fork of gLayout](https://github.com/martinatilla/gLayout/tree/floorplan-router)
 at commit `6fa5bca`. The gLayout on PyPI lacks `glayout.floorplan`, which the macro router needs.
 Setup notes: entry 75 of [`ai/Analog_AI_Documentation.md`](../../ai/Analog_AI_Documentation.md).
+
+To build it from scratch in the container (about 20 s; checked on ARM, where `gdstk` has no wheel):
+
+```sh
+unset PYTHONPATH; export CC=/usr/bin/gcc CXX=/usr/bin/g++       # the image points CXX at an x86 compiler
+git clone --depth 1 --branch 2020.2 https://github.com/qhull/qhull.git /tmp/qhull
+cmake -S /tmp/qhull -B /tmp/qhull/b -DCMAKE_INSTALL_PREFIX=/tmp/qh -DBUILD_SHARED_LIBS=OFF \
+      -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/qhull/b --target install
+git clone https://github.com/martinatilla/gLayout.git /tmp/gLayout && git -C /tmp/gLayout checkout 6fa5bca
+uv venv -p 3.11 .venv-glayout && export VIRTUAL_ENV=$PWD/.venv-glayout
+CMAKE_PREFIX_PATH=/tmp/qh uv pip install 'numpy<2' gdsfactory==7.7.0 klayout==0.30.13 docopt   # builds gdstk
+uv pip install --no-deps -e /tmp/gLayout
+```
+
+Two more requirements: numpy must stay below 2 (gdsfactory 7.7.0 uses `np.float_`), and the repo must be
+at `/foss/designs/engn2912e-project`, because the committed `abstract.json` files hold that absolute path.
+README step 3 ran this way and reproduced the published macro's GDS exactly (XOR on all layers empty).
 From the repo root, inside the container:
 
 ```sh
