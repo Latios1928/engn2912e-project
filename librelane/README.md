@@ -2,7 +2,7 @@
 
 | Path | Contents |
 |---|---|
-| `macros/snn_analog/` | the analog macro `SNN_signed` wrapped for LibreLane (published files built by [`floorplan/make_macro.py`](../analog/layout_tools/floorplan/README.md), not the `make_macro.py` here) |
+| `macros/snn_analog/` | the analog macro `SNN_signed` wrapped for LibreLane (built by [`floorplan/make_macro.py`](../analog/layout_tools/floorplan/README.md)) |
 | `snn_top/config.json`, `snn_top.sdc` | chip place and route: 1110 × 1110 µm, 1 MHz clock |
 | `snn_top/E01_A_librelane.def` | the organizers' pin DEF for our Chipathon slot (E01, slot A) |
 | `snn_top/pdn_hookup.tcl` | connects the DEF's supply pins to the power grid (below) |

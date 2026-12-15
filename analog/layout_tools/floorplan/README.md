@@ -27,7 +27,7 @@ are not changed, and nothing here writes to `top/SNN_signed/`.
 | `page.html`, `estimator.js` | its source: view and checks, and the routing estimate |
 | `floorplan.py` | `page` builds it; `trial` routes an exported arrangement with `top.py`'s router |
 | `jumpers.py` | the Metal5 jumpers of `trial --jumpers` |
-| `make_macro.py` | the macro wrapper script, with the protection straps: it built the published wrapper |
+| `make_macro.py` | wraps a trial's macro for LibreLane: supply bands and protection straps |
 | `pex.sh` | C-only Magic extraction of a trial, for `sim.py` and the pad testbench |
 | `sim.py` | post-layout SNN simulations of a trial (corners, mismatch); results stay in the trial's folder |
 | `protection.py`, `protection/` | ESD protection cell for the `VT` pin ([source](protection/README.md)): the page's `VT protection` block |
@@ -40,8 +40,7 @@ holds it puts the cell between the `VT` pin and the neurons (net `VT_core`) and 
 from its supply columns to the macro's bottom edge. Older arrangement files still open: the page puts
 the block right of the outline, to be dragged in. "Today's layout" shows it parked in free space.
 
-`make_macro.py <trial>` is `librelane/macros/snn_analog/make_macro.py` plus code that joins the
-straps to the supply bands and writes `trials/<trial>/snn_analog/`. VDD runs straight into its band;
+`make_macro.py <trial>` joins the straps to the supply bands and writes `trials/<trial>/snn_analog/`. VDD runs straight into its band;
 VSS passes under the VDD band on Metal3 and Metal4 and comes up on its own.
 
 Placement rules the page does not check:
@@ -69,14 +68,8 @@ KLayout LVS of the wrapper reports a mismatch in the n-well resistors, for today
 
 ## Rebuilding the published macro
 
-```sh
-$F trial analog/layout_tools/floorplan/arrangements/final.json --jumpers --signoff
-python3 analog/layout_tools/floorplan/make_macro.py final
-bash analog/layout_tools/floorplan/pex.sh final
-python3 analog/layout_tools/floorplan/sim.py final
-```
+Steps 3–5 of the [main README](../../../README.md#build-and-verification-flow). `sim.py final`
+then simulates a rebuilt trial across corners and mismatch.
 
-The results are in `trials/final/` (git-ignored). The published copies are
-`librelane/macros/snn_analog/` (wrapper) and `top/SNN_signed/` (`SNN_signed.gds`, LVS reference,
-`pex/`). The other files in `top/SNN_signed/` (`route.json`, `placement.json`, `signoff.json`, ...)
-still describe the earlier arrangement, and the page is built from them.
+The other files in `top/SNN_signed/` (`netlist.json`, `placement.json`, the abstracts, ...) are
+the page's inputs; `route.json` and `signoff.json` there are still from the earlier arrangement.

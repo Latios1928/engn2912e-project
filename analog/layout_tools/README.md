@@ -18,8 +18,11 @@ are not tracked.
 
 ## Running
 
-The flow runs in the gLayout environment `.venv-glayout` at the repo root (git-ignored; Python 3.11
-with gLayout, set up with `uv`, see entry 75 of [`ai/Analog_AI_Documentation.md`](../../ai/Analog_AI_Documentation.md)).
+The flow runs in the gLayout environment `.venv-glayout` at the repo root (git-ignored): Python
+3.11 with gdsfactory 7.7.0, klayout 0.30.13, and the
+[`floorplan-router` fork of gLayout](https://github.com/martinatilla/gLayout/tree/floorplan-router)
+at commit `6fa5bca`. The gLayout on PyPI lacks `glayout.floorplan`, which the macro router needs.
+Setup notes: entry 75 of [`ai/Analog_AI_Documentation.md`](../../ai/Analog_AI_Documentation.md).
 From the repo root, inside the container:
 
 ```sh
@@ -31,17 +34,18 @@ $F answer  neuron Q-dummy_l "cap 2"    # answer a decide question
 $F sim     neuron          # predicted-parasitic sim vs PEX sim
 
 T="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_tools/top.py"
-$T status   SNN_signed
-$T run      SNN_signed     # netlist -> abstract -> plan -> place -> route -> signoff
-
-bash analog/layout_tools/top_pex.sh SNN_signed   # C-only Magic PEX -> top/SNN_signed/pex/
+$T netlist  SNN_signed     # the macro's block files, which floorplan/ reads
+$T abstract SNN_signed
+$T plan     SNN_signed
 ```
 
-Single stages: `flow.py table|decide|build|signoff <cell>`, `top.py
-netlist|abstract|plan|place|route|signoff SNN_signed`.
+Single cell stages: `flow.py table|decide|build|signoff <cell>`.
 
-After a macro change, continue with `librelane/macros/snn_analog/make_macro.py` and the rest of
-the chain in the [main README](../../README.md#build-and-verification-flow).
+**The published macro is placed by hand** and routed by [`floorplan/`](floorplan/README.md), which
+uses `top.py`'s router. Do not run `top.py run SNN_signed` (or its `place`, `route`, or `signoff`
+stages) on `top/SNN_signed/`: that places the blocks automatically and overwrites the published
+macro with the earlier arrangement. The rebuild steps are in the
+[main README](../../README.md#build-and-verification-flow).
 
 `api_driver.py` drives the cell flow with one Claude API call (`AGENT_BRIEF.md` is its system
 prompt): `python3 analog/layout_tools/api_driver.py neuron "build and sign off this cell"`.

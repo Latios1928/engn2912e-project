@@ -6,9 +6,10 @@
                                                # (e.g. a run's final/gds before it is published)
 
 Run it after ANY design change, once the change has gone through the whole chain:
-    analog cell -> flow.py -> top.py (SNN_signed, signoff) -> top_pex.sh
-    -> librelane/macros/snn_analog/make_macro.py -> librelane/snn_top/run.sh (publishes results/,
+    analog cell -> flow.py -> floorplan/floorplan.py trial -> floorplan/make_macro.py, pex.sh
+    -> copy to the published folders -> librelane/snn_top/run.sh (publishes results/,
        gds/snn_top.gds, verilog/gl/snn_top.v)
+(all under analog/layout_tools/; see the main README's build steps)
 It exits 1 if any check fails, and names the step of the chain to rerun.
 
 Why: LibreLane's own LVS black-boxes the analog macro (netgen -blackbox, and Magic extracts
@@ -20,7 +21,7 @@ those paths from lvs_config.json, so it checks exactly the files the submission 
 Checks (in this order; all run, the summary lists each):
   1. macro signoff    analog/layout_tools/top/SNN_signed/signoff.json: ok, DRC clean, LVS match
   2. macro reference  snn_analog_lvs_ref.spice contains SNN_signed_lvs_ref.spice unchanged
-                      (else make_macro.py was not rerun after the last top.py)
+                      (else make_macro.py was not rerun, or its output not copied, after the last routing)
   3. macro layout     the SNN_signed geometry in snn_analog.gds equals SNN_signed.gds (XOR, every
                       layer), and snn_analog.gds has the ISOSUB marker (23/5)
   4. chip macro       the snn_analog cell in the chip GDS equals snn_analog.gds (XOR, every layer)
@@ -178,14 +179,14 @@ def main():
     so = json.loads((SIGNOFF_DIR / "signoff.json").read_text())
     check("macro signoff", so.get("ok") and so.get("drc") == "clean" and so.get("lvs") == "match",
           f"{INNER} signoff {so.get('time')}: drc {so.get('drc')}, lvs {so.get('lvs')}",
-          "rerun top.py (signoff stage)")
+          "rerun the floorplan trial with --signoff")
 
     # 2. macro reference
     src_ref = (SIGNOFF_DIR / f"{INNER}_lvs_ref.spice").read_text().rstrip()
     mac_ref = (MACRO_DIR / f"{MACRO}_lvs_ref.spice").read_text()
     check("macro reference", src_ref in mac_ref,
           f"{MACRO}_lvs_ref.spice {'contains' if src_ref in mac_ref else 'differs from'} "
-          f"{INNER}_lvs_ref.spice", "rerun make_macro.py")
+          f"{INNER}_lvs_ref.spice", "rerun floorplan/make_macro.py")
 
     # 3. macro layout: SNN_signed.gds (5 nm) == the SNN_signed cell of snn_analog.gds (1 nm)
     src = read_gds(SIGNOFF_DIR / f"{INNER}.gds")
@@ -195,7 +196,7 @@ def main():
     diffs = xor_layers(a, b)
     check("macro layout", not diffs,
           f"{INNER} in {MACRO}.gds {'equals' if not diffs else 'differs from'} {INNER}.gds"
-          + (": " + ", ".join(diffs[:6]) if diffs else ""), "rerun make_macro.py")
+          + (": " + ", ".join(diffs[:6]) if diffs else ""), "rerun floorplan/make_macro.py")
     mac_regions = flat_regions(mac, mac.cell(MACRO), mac.dbu / 0.001)
     iso = mac_regions.get(ISOSUB, db.Region())
     check("ISOSUB marker", not iso.is_empty(),

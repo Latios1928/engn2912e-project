@@ -113,41 +113,50 @@ designs went), [`ai/`](ai/README.md) (specs given to the AI and the AI records),
 
 ## Build and verification flow
 
-Inside the IIC-OSIC-TOOLS container, from the repo root. Each step's output is the next one's
-input, so after a change rerun from the step that changed, then everything below it. The layout
-steps need the gLayout environment ([analog/layout_tools/](analog/layout_tools/README.md)):
+These steps rebuild the chip on this branch. Run them inside the IIC-OSIC-TOOLS container, from the
+repo root. Each step's output is the next one's input, so after a change rerun from the step that
+changed, then everything below it. Steps 2 and 3 need the gLayout environment
+([analog/layout_tools/](analog/layout_tools/README.md#running)):
 
 ```sh
-F="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_tools/flow.py"
-T="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_tools/top.py"
+export PATH=/foss/tools/bin:/foss/tools/klayout:$PATH
+C="env -u PYTHONPATH PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_tools/flow.py"
+F="env -u PYTHONPATH -u FOSS_INIT_DONE PDK_ROOT=/foss/pdks .venv-glayout/bin/python analog/layout_tools/floorplan/floorplan.py"
+T=analog/layout_tools/floorplan/trials/final    # where step 3 writes (git-ignored)
 ```
 
 | # | Step | Command | Writes |
 |---|---|---|---|
 | 1 | Digital RTL test | `cd digital && iverilog -g2012 -Wall -o sim.vvp tb_snn_digital.v snn_digital.v regs.v pulse_gen.v && vvp sim.vvp` | 15 checks, PASS |
-| 2 | Cell layouts: DRC, LVS, PEX | `for c in DAC DPI DPI_inh neuron bias bias_master trim_steer; do $F run $c; done` | `analog/layout_tools/flow/<cell>/` |
-| 3 | Macro layout: DRC, LVS | `$T run SNN_signed` | `analog/layout_tools/top/SNN_signed/` |
-| 4 | Macro extraction | `bash analog/layout_tools/top_pex.sh SNN_signed` | `top/SNN_signed/pex/SNN_signed_pex.spice` |
-| 5 | Network, analog only | `python3 analog/testbenches/snn/run_snn_signed.py` and `--pex` | scenario reports in `analog/testbenches/snn/results/`; `--pex` also writes `pex/SNN_signed_pex_sim.spice`, which steps 6 and 10 need |
-| 6 | Mixed-signal, RTL + macro | `make -C mixed run` (pre-layout macro) and `make -C mixed run PEX=1` (post-layout) | `mixed/snn_ms_tb[_pex].log` |
-| 7 | Macro for LibreLane | `cd librelane/macros/snn_analog && python3 make_macro.py` | `snn_analog.gds/.lef`, `snn_analog_lvs_ref.spice` |
-| 8 | Chip place and route | `librelane/snn_top/run.sh` | `librelane/snn_top/results/`, `gds/snn_top.gds`, `verilog/gl/snn_top.v` |
-| 9 | Full-chip LVS | `python3 librelane/snn_top/chip_lvs.py` | `librelane/snn_top/chip_lvs/summary.txt` |
-| 10 | Gate-level simulations | `make -C librelane/snn_top/gls`; `make -C librelane/snn_top/gls_ms run` and `run PEX=1` | timing: 4 × 22 checks; mixed-signal: 8 scenarios each, one simulation per scenario, in parallel (about 4 min) |
-| 11 | Collect signoff results | `signoff/run_checks.sh --spice` (reruns 9–10 except the pre-layout `gls_ms`) | `signoff/results/` |
+| 2 | Cell layouts: DRC, LVS, PEX | `for c in DAC DPI DPI_inh neuron bias bias_master trim_steer; do $C run $c; done` | `analog/layout_tools/flow/<cell>/` |
+| 3 | Macro: route the hand-made arrangement, DRC, LVS | `$F trial analog/layout_tools/floorplan/arrangements/final.json --jumpers --signoff` | `$T/SNN_signed/` |
+| 4 | Macro wrapper and extraction | `python3 analog/layout_tools/floorplan/make_macro.py final` and `bash analog/layout_tools/floorplan/pex.sh final` | `$T/snn_analog/`, `$T/SNN_signed/pex/` |
+| 5 | Publish the macro | the commands below | `analog/layout_tools/top/SNN_signed/`, `librelane/macros/snn_analog/` |
+| 6 | Network, analog only | `python3 analog/testbenches/snn/run_snn_signed.py --pex` | scenario report in `analog/testbenches/snn/results/`, and `pex/SNN_signed_pex_sim.spice`, which step 9 needs |
+| 7 | Chip place and route | `librelane/snn_top/run.sh` | `librelane/snn_top/results/`, `gds/snn_top.gds`, `verilog/gl/snn_top.v` |
+| 8 | Full-chip LVS | `python3 librelane/snn_top/chip_lvs.py` | `librelane/snn_top/chip_lvs/summary.txt` |
+| 9 | Gate-level simulations | `make -C librelane/snn_top/gls`; `make -C librelane/snn_top/gls_ms run` and `run PEX=1` | timing: 4 × 22 checks; mixed-signal: 8 scenarios each, one simulation per scenario, in parallel (about 4 min) |
+| 10 | Collect signoff results | `signoff/run_checks.sh --spice` (reruns 8–9 except the pre-layout `gls_ms`) | `signoff/results/` |
 
-**The published macro does not come from steps 3–4 and 7.** It is the hand-arranged macro with ESD
-protection on `VT`, built with [`analog/layout_tools/floorplan/`](analog/layout_tools/floorplan/README.md).
-`top.py` and `librelane/macros/snn_analog/make_macro.py` still describe the earlier arrangement
-and would overwrite the published files with it.
+Step 5:
+
+```sh
+M=analog/layout_tools/top/SNN_signed
+cp $T/SNN_signed/SNN_signed.gds $T/SNN_signed/SNN_signed_lvs_ref.* \
+   $T/SNN_signed/route.json $T/SNN_signed/signoff.json $M/
+cp $T/SNN_signed/pex/* $M/pex/
+cp $T/snn_analog/snn_analog* librelane/macros/snn_analog/
+```
 
 Notes:
-- Step 11 also runs `signoff/check_slot.py`, the Chipathon slot rules; it takes seconds, so run it
-  alone after step 8.
-- Step 9 also checks that every link of the chain is current, and names the step to rerun if not;
-  `--layout <gds>` checks a candidate GDS before publishing.
+- If a cell's size or pins change in step 2, refresh the macro's block files before step 3 (the
+  `netlist`, `abstract`, and `plan` stages of [`top.py`](analog/layout_tools/README.md#running)).
+- Step 10 also runs `signoff/check_slot.py`, the Chipathon slot rules; it takes seconds, so run it
+  alone after step 7.
+- Step 8 also checks that the links of the chain are current; `--layout <gds>` checks a candidate
+  GDS before publishing.
 - Cell characterization (`analog/testbenches/`) is verification, not part of the chain: rerun it
-  when a cell's schematic changes.
+  when a cell's schematic changes. The RTL-level mixed-signal runs are in [`mixed/`](mixed/README.md).
 
 ## TODO
 

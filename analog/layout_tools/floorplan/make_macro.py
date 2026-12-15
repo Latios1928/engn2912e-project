@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""librelane/macros/snn_analog/make_macro.py, extended to join the discharge straps of the VT
-protection cell (protection.py) to the supply bands. It built the published wrapper.
+"""Wrap a trial's SNN_signed as the LibreLane hard macro snn_analog, joining the discharge straps
+of the VT protection cell (protection.py) to the supply bands. It built the published wrapper.
 
     python3 analog/layout_tools/floorplan/make_macro.py <trial>      # in the container (klayout.db)
 
 reads floorplan/trials/<trial>/SNN_signed/ and writes floorplan/trials/<trial>/snn_analog/.
-The rest is the original:
 
 Hard-macro views of the analog SNN for LibreLane: snn_analog = SNN_signed + power rings.
 
-Input (not modified): analog/layout_tools/top/SNN_signed/SNN_signed.gds and
-SNN_signed_lvs_ref.spice, the signed-off 2-2-1 macro from top.py. Its 56 pins are 0.5 um
+Input (not modified): the trial's SNN_signed.gds and SNN_signed_lvs_ref.spice. Its 56 pins are 0.5 um
 Metal2 pads on its bottom edge, VDD / VSS included, and it uses Metal1-Metal5 everywhere.
 
 Why a wrapper: LibreLane's power grid (vertical Metal4 / horizontal Metal5 straps) connects to
