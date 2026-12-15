@@ -27,28 +27,26 @@ are not changed, and nothing here writes to `top/SNN_signed/`.
 | `page.html`, `estimator.js` | its source: view and checks, and the routing estimate |
 | `floorplan.py` | `page` builds it; `trial` routes an exported arrangement with `top.py`'s router |
 | `jumpers.py` | the Metal5 jumpers of `trial --jumpers` |
-| `make_macro.py` | trial copy of the macro wrapper script, with the protection straps |
+| `make_macro.py` | wraps a trial's macro for LibreLane: supply bands and protection straps |
 | `pex.sh` | C-only Magic extraction of a trial, for `sim.py` and the pad testbench |
 | `sim.py` | post-layout SNN simulations of a trial (corners, mismatch); results stay in the trial's folder |
-| `results/` | trials kept for review, with their checks: [`trial1_vt_protection`](results/trial1_vt_protection/README.md) (0.547 mm², no antenna violations, ESD protection on `VT`) |
-| `protection.py`, `protection/` | proposed ESD protection cell for the `VT` pin ([source](protection/README.md)): the page's `VT protection` block |
-| `arrangements/` | saved arrangements; the example puts the two input rows side by side (0.600 mm², DRC clean, LVS match) |
+| `protection.py`, `protection/` | ESD protection cell for the `VT` pin ([source](protection/README.md)): the page's `VT protection` block |
+| `arrangements/` | saved arrangements; `final.json` is the published macro (no antenna violations, ESD protection on `VT`); the example puts the two input rows side by side (0.600 mm², DRC clean, LVS match) |
 
 ## The `VT protection` block
 
-A proposal, not part of `snn_analog_signed.sch` or the real macro yet. A trial of an arrangement that
+The published macro has this cell; `snn_analog_signed.sch` does not yet. An arrangement that
 holds it puts the cell between the `VT` pin and the neurons (net `VT_core`) and draws Metal5 straps
 from its supply columns to the macro's bottom edge. Older arrangement files still open: the page puts
 the block right of the outline, to be dragged in. "Today's layout" shows it parked in free space.
 
-`make_macro.py <trial>` is a trial copy of `librelane/macros/snn_analog/make_macro.py` that joins the
-straps to the supply bands and writes `trials/<trial>/snn_analog/`. VDD runs straight into its band;
+`make_macro.py <trial>` joins the straps to the supply bands and writes `trials/<trial>/snn_analog/`. VDD runs straight into its band;
 VSS passes under the VDD band on Metal3 and Metal4 and comes up on its own.
 
 Placement rules the page does not check:
 - The chip's Metal4 power straps come down at x = 740 to 752 um of the macro and stop 10 um short of any
   Metal4 beside them, which would cut them off from the supply bands. Keep the cell's
-  `VSS` column at 760 um or more (the arrangement `trial1_vt_protection` has it at 760.2 um).
+  `VSS` column at 760 um or more (the arrangement `final` has it at 760.2 um).
 - Mirroring the cell made the router run `Isum_inh3` next to `spike[3]` for 294 um in all eight
   positions tried.
 
@@ -67,3 +65,11 @@ KLayout LVS of the wrapper reports a mismatch in the n-well resistors, for today
   only drive gates. Metal1 to Metal3 and the chip-level wiring are not checked.
 - **Sensitive nets:** how far two nets share a channel, so an upper limit. The trial reports the real
   side-by-side length. Coupling needs extraction and simulation.
+
+## Rebuilding the published macro
+
+Steps 3–5 of the [main README](../../../README.md#build-and-verification-flow). `sim.py final`
+then simulates a rebuilt trial across corners and mismatch.
+
+The other files in `top/SNN_signed/` (`netlist.json`, `placement.json`, the abstracts, ...) are
+the page's inputs; `route.json` and `signoff.json` there are still from the earlier arrangement.

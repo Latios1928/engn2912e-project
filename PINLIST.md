@@ -67,25 +67,27 @@ pulses. The pulse period (registers 10, 11) is 8 bits in steps of 4 clk cycles: 
 | `cal` | 1 | `snn_digital.cal` → `SNN_signed.cal` | 1 while trimming: code changes are glitch-free; 0 otherwise |
 | `spike[4:0]` | 5 | `SNN_signed.spike[4:0]` → `out_OUT[4:0]` → pads `out[4:0]` | no logic in between (`snn_top.v`) |
 
-## 3. Analog macro `SNN_signed` pins (848.95 × 810.72 µm, all on the bottom edge, Metal2)
+## 3. Analog macro `SNN_signed` pins (850.1 × 632.3 µm, all on the bottom edge, Metal2)
 
 The LibreLane wrapper `snn_analog` (`librelane/macros/snn_analog/`) adds two Metal5 supply bands
-along the bottom edge (`VSS` at y = 0.5–2.5 µm, `VDD` at 3.2–5.2 µm) and is 852.95 × 828.72 µm.
+along the bottom edge (`VSS` at y = 0.5–2.5 µm, `VDD` at 3.2–5.2 µm) and is 854.1 × 650.3 µm.
 Positions below are from its LEF (x from the wrapper's left edge, 1.6 µm pitch within a group).
 In the chip the macro is flipped (`FS`), so this edge faces the logic at the top.
 
 | Pin(s) | x (µm) |
 |---|---|
-| `trim[3]` … `trim[0]` | 18.1 … 22.9 |
-| `cal` | 24.5 |
-| `w[27:24]`, `w[19:16]`, `w[11:8]` | 26.1 … 30.9, 32.5 … 37.3, 38.9 … 43.7 (MSB first) |
-| `s[6]`, `s[4]`, `s[2]` | 45.3, 46.9, 48.5 |
-| `w[31:28]`, `w[23:20]`, `w[15:12]`, `w[7:0]` | 281.2 … 286.0, 287.6 … 292.4, 294.0 … 298.8, 300.4 … 311.6 (MSB first) |
-| `s[7]`, `s[5]`, `s[3]`, `s[1]`, `s[0]` | 313.2, 314.8, 316.4, 318.0, 319.6 |
-| `pulse[1]`, `pulse[0]` | 321.2, 322.8 |
-| `VT` | 721.2 |
-| `Imon` | 735.6 |
-| `spike[4]` … `spike[0]` | 844.3 … 850.7 |
+| `trim[3]` … `trim[0]` | 45.5 … 50.3 |
+| `cal` | 51.9 |
+| `w[27:24]`, `w[19:16]`, `w[11:8]` | 56.5 … 61.3, 62.9 … 67.7, 69.3 … 74.1 (MSB first) |
+| `s[6]`, `s[4]`, `s[2]` | 75.7, 77.3, 78.9 |
+| `w[31:28]`, `w[23:20]`, `w[15:12]` | 305.4 … 310.2, 311.8 … 316.6, 318.2 … 323.0 (MSB first) |
+| `s[7]`, `s[5]`, `s[3]` | 324.6, 326.2, 327.8 |
+| `w[7:0]` | 489.5 … 500.7 (MSB first) |
+| `s[1]`, `s[0]` | 502.3, 503.9 |
+| `pulse[1]`, `pulse[0]` | 505.5, 507.1 |
+| `Imon` | 626.3 |
+| `VT` | 782.1 |
+| `spike[4]` … `spike[0]` | 845.1 … 851.5 |
 
 Synapse map (as in the macro's netlist):
 

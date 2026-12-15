@@ -164,9 +164,6 @@ python3 signoff/check_antenna.py gds/snn_top.gds $([ $RUN = 1 ] || echo --collec
 if [ "${PIPESTATUS[0]}" -eq 0 ]; then STATUS+=("PASS  KLayout antenna rules (check_antenna.py)")
 else STATUS+=("FAIL  KLayout antenna rules (check_antenna.py): $(grep -m1 '^FAIL' "$F" | cut -c7-)"); fi
 
-# ---- 7. layout pictures
-python3 signoff/make_layout_png.py > /dev/null
-
 echo
 { echo "# signoff/run_checks.sh ${1:-}, $(date '+%F %H:%M'), commit $REV"
   printf '%s\n' "${STATUS[@]}"; } | tee "$OUT/STATUS.txt"

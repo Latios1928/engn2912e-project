@@ -4,7 +4,7 @@ hid1 -> out = +15: the output stays silent) beside scenario 8 (the same network 
 hid0 -> out = 0: the output fires). Spikes of every neuron and the two input pulse trains,
 in the first <window> us of the run window, from the runs of mixed/results_tables.py.
 
-    python3 mixed/results_fig.py mixed/results_runs/gls_ms_pex_trial1_10n -o fig.png [--window 1000]
+    python3 mixed/results_fig.py <dir with the runs> -o fig.png [--window 1000]
 """
 import argparse
 import sys

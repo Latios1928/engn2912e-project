@@ -94,7 +94,7 @@ X703 a_68292_104132# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u
 X711 w_92446_26092# w_91766_15996# VSS nwell r_width=2u r_length=50u
 X721 DPI_2__Isum a_15658_71542# a_15158_71750# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X725 a_18514_87716# w[19] a_14910_87766# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.14p ps=1.06u w=0.5u l=0.64u
-X731 VMEM_3 spike[4] a_154982_102662# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=11.36u
+X731 VMEM_4 spike[4] a_154982_102662# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=11.36u
 X741 a_23922_124575# a_10950_119039# w_154096_116508# VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X745 w_154096_116508# a_10950_119039# a_23922_124575# VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X751 VDD a_133454_59104# VMEM_0 VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
@@ -124,7 +124,7 @@ X924 VDD trim[2] a_46878_17108# VDD pfet_03v3 ad=0.75p pd=3.5u as=0.75p ps=3.5u 
 X930 a_154982_45618# neuron_4__VK VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
 X937 a_20614_71700# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X945 a_20614_87716# w[18] a_14910_87766# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
-X955 VMEM_3 neuron_4__Vlk VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
+X955 VMEM_4 neuron_4__Vlk VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
 X958 a_68292_87716# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X960 a_125304_75560# a_125304_75560# VSS VSS nfet_03v3 ad=1.2p pd=5.2u as=1.2p ps=5.2u w=2u l=8u
 X970 VDD s[2] a_15658_71542# VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.32u
@@ -193,7 +193,7 @@ X1354 bias_0__VT_dpi trim_steer_0__Ibias VSS VSS nfet_03v3 ad=0.702p pd=3.54u as
 X1357 VDD neuron_4__VKup neuron_4__VKup VDD pfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X1358 a_101432_8538# pulse[1] a_101184_8538# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X1362 a_129404_109128# a_129404_109128# DPI_inh_0__Isum DPI_inh_0__Isum nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
-X1370 DPI_inh_1__Iout a_125304_75560# VSS VSS nfet_03v3 ad=1.44p pd=6u as=1.44p ps=6u w=2.4u l=8u
+X1370 VMEM_2 a_125304_75560# VSS VSS nfet_03v3 ad=1.44p pd=6u as=1.44p ps=6u w=2.4u l=8u
 X1377 neuron_4__Vamp_bias neuron_4__Vamp_bias VSS VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X1381 a_68292_87716# w[23] a_64688_87766# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.14p ps=1.06u w=0.5u l=0.64u
 X1389 a_64688_104182# w[28] a_82992_104132# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
@@ -204,7 +204,7 @@ X1401 a_18514_87716# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u
 X1408 a_101184_8538# w[7] a_104788_8488# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.3p ps=2.2u w=0.5u l=0.64u
 X1412 VMEM_0 VSS cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
 X1419 a_74592_104132# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
-X1430 a_157788_70814# a_153974_64498# DPI_inh_1__Iout VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
+X1430 a_157788_70814# a_153974_64498# VMEM_2 VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X1432 a_119488_23988# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X1434 a_14910_87766# w[19] a_18514_87716# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
 X1447 a_104788_23988# w[3] a_101184_24038# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.14p ps=1.06u w=0.5u l=0.64u
@@ -271,10 +271,10 @@ X1789 VDD trim_steer_0__Iref trim_steer_0__Iref VDD pfet_03v3 ad=0.28p pd=1.56u 
 X1803 VDD bias_0__Vthr bias_0__Vthr VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X1818 VDD a_11287_54626# neuron_4__VIp VDD pfet_03v3 ad=1.404p pd=5.88u as=1.404p ps=5.88u w=2.34u l=8u
 X1820 a_14910_87766# w[19] a_18514_87716# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
-X1839 VMEM_3 a_125304_103304# VSS VSS nfet_03v3 ad=1.44p pd=6u as=1.44p ps=6u w=2.4u l=8u
+X1839 VMEM_4 a_125304_103304# VSS VSS nfet_03v3 ad=1.44p pd=6u as=1.44p ps=6u w=2.4u l=8u
 X1842 a_111088_8488# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X1859 VDD trim_steer_0__Iref trim_steer_0__Iref VDD pfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
-X1860 VDD a_110906_79584# DPI_inh_1__Iout VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
+X1860 VDD a_110906_79584# VMEM_2 VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X1862 VDD bias_0__Vthr bias_0__Vthr VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X1867 a_23922_124575# a_10950_119039# w_154096_116508# VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X1882 a_64688_104182# w[31] a_68292_104132# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
@@ -328,7 +328,7 @@ X2184 a_74592_87716# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u
 X2187 a_64688_87766# w[23] a_68292_87716# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
 X2203 VDD a_23922_124575# a_10950_119039# VDD pfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X2207 a_68292_104132# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
-X2211 DPI_inh_1__Iout spike[2] a_154982_64498# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=11.36u
+X2211 VMEM_2 spike[2] a_154982_64498# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=11.36u
 X2219 a_153346_26388# io_secondary_5p0_0__to_gate a_151546_26738# VSS nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=2u
 X2224 VDD a_153346_45268# a_153974_45618# VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X2228 a_18514_71700# w[11] a_14910_71750# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.14p ps=1.06u w=0.5u l=0.64u
@@ -390,7 +390,7 @@ X2577 a_23922_124575# a_10950_119039# w_154096_116508# VSS nfet_03v3 ad=0.28p pd
 X2587 a_64688_87766# w[23] a_68292_87716# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
 X2592 trim_steer_0__Iref trim_steer_0__Iref VDD VDD pfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X2604 a_70392_104132# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
-X2608 DPI_inh_2__Iout spike[3] a_154982_83778# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=11.36u
+X2608 VMEM_3 spike[3] a_154982_83778# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=11.36u
 X2612 VDD bias_0__Vthr bias_0__Vthr VDD pfet_03v3 ad=2.4p pd=9.2u as=1.12p ps=4.56u w=4u l=5.12u
 X2614 VDD a_11287_54626# neuron_4__VKdn VDD pfet_03v3 ad=7.764p pd=27.08u as=7.764p ps=27.08u w=12.94u l=8u
 X2622 a_23922_124575# a_10950_119039# w_154096_116508# VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
@@ -403,7 +403,7 @@ X2662 a_10950_119039# a_10950_119039# VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p 
 X2674 bias_0__VT_inh bias_0__VT_inh VDD VDD pfet_03v3 ad=0.2464p pd=1.44u as=0.2464p ps=1.44u w=0.88u l=1.12u
 X2675 VDD a_110906_109128# cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
 X2678 a_20614_87716# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
-X2683 VDD a_110906_109128# VMEM_3 VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
+X2683 VDD a_110906_109128# VMEM_4 VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X2691 spike[0] VSS cap_mim_2f0_m4m5_noshield c_width=10u c_length=10u
 X2698 VDD w_92446_26092# a_38315_25772# VDD pfet_03v3 ad=0.6p pd=3.2u as=0.28p ps=1.56u w=1u l=6u
 X2699 VDD neuron_4__VKup a_157160_108978# VDD pfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
@@ -417,7 +417,7 @@ X2743 a_70392_71700# w[14] a_64688_71750# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.14p
 X2752 a_23922_124575# a_10950_119039# w_154096_116508# VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X2758 w_91086_26092# trim_steer_0__Iref VSS nwell r_width=2u r_length=50u
 X2773 w_149336_126360# w_150016_116508# VSS nwell r_width=2u r_length=48.78u
-X2788 DPI_inh_2__Iout a_125304_89348# VSS VSS nfet_03v3 ad=1.44p pd=6u as=1.44p ps=6u w=2.4u l=8u
+X2788 VMEM_3 a_125304_89348# VSS VSS nfet_03v3 ad=1.44p pd=6u as=1.44p ps=6u w=2.4u l=8u
 X2789 a_14910_71750# w[10] a_20614_71700# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
 X2797 VDD a_129404_109128# cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
 X2801 a_106888_23988# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
@@ -496,7 +496,7 @@ X3196 w_154096_116508# a_10950_119039# a_23922_124575# VSS nfet_03v3 ad=0.28p pd
 X3202 VDD neuron_4__VNA a_157788_90094# VDD pfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
 X3224 bias_0__VT_dpi bias_0__VT_dpi VDD VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X3227 a_14910_104182# w[26] a_20614_104132# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
-X3228 a_157788_90094# a_153974_83778# DPI_inh_2__Iout VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
+X3228 a_157788_90094# a_153974_83778# VMEM_3 VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X3229 a_111088_8488# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X3233 a_151546_45618# neuron_4__Vamp_bias VSS VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X3236 a_74768_42178# neuron_4__VK VSS VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=45.45u
@@ -507,10 +507,10 @@ X3262 a_18514_87716# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u
 X3264 a_23922_124575# a_10950_119039# w_154096_116508# VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X3269 a_101184_8538# w[7] a_104788_8488# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
 X3278 a_65436_87558# s[5] VSS VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
-X3290 a_152084_108978# VMEM_3 a_151546_102662# VSS nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=2u
+X3290 a_152084_108978# VMEM_4 a_151546_102662# VSS nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=2u
 X3292 VDD bias_0__VT_dpi bias_0__VT_dpi VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X3297 neuron_4__VKdn neuron_4__VKdn VSS VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=1u
-X3300 DPI_inh_1__Iout VSS cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
+X3300 VMEM_2 VSS cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
 X3303 a_106888_23988# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X3304 a_154354_45618# neuron_4__VKdn VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
 X3306 a_14910_71750# w[11] a_18514_71700# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
@@ -551,7 +551,7 @@ X3525 a_18514_104132# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2
 X3533 a_64688_104182# w[30] a_70392_104132# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.3p ps=2.2u w=0.5u l=0.64u
 X3546 VDD bias_0__VT_dpi a_133454_44004# VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X3548 VDD s[3] a_65436_71542# VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.32u
-X3554 VMEM_3 VSS cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
+X3554 VMEM_4 VSS cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
 X3556 a_129404_95172# a_129404_95172# DPI_inh_2__Isum DPI_inh_2__Isum nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X3560 a_101184_8538# w[6] a_106888_8488# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
 X3565 a_68292_87716# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
@@ -631,7 +631,7 @@ X4123 w_154096_116508# a_10950_119039# a_23922_124575# VSS nfet_03v3 ad=0.28p pd
 X4125 a_18514_71700# w[11] a_14910_71750# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
 X4127 DPI_4__Isum a_15658_87558# a_15158_87766# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X4150 a_20614_71700# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
-X4155 VDD a_110906_92712# DPI_inh_2__Iout VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
+X4155 VDD a_110906_92712# VMEM_3 VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X4162 bias_0__VT_dpi bias_0__VT_dpi VDD VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X4164 a_23922_124575# a_10950_119039# w_154096_116508# VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X4165 VDD a_110906_79584# cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
@@ -643,7 +643,7 @@ X4216 bias_0__VT_dpi bias_0__VT_dpi VDD VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p
 X4217 a_119488_8488# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X4218 VDD a_129404_109128# a_125304_103304# VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X4232 neuron_4__VK neuron_4__VK a_74768_42178# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=45.45u
-X4246 DPI_inh_1__Iout neuron_4__Vlk VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
+X4246 VMEM_2 neuron_4__Vlk VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
 X4275 bias_0__VT_dpi bias_0__VT_dpi VDD VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X4280 VDD bias_0__VT_inh bias_0__VT_inh VDD pfet_03v3 ad=0.2464p pd=1.44u as=0.2464p ps=1.44u w=0.88u l=1.12u
 X4282 VDD a_133454_59104# cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
@@ -667,7 +667,7 @@ X4361 a_38315_25772# w_92446_26092# VDD VDD pfet_03v3 ad=0.28p pd=1.56u as=0.6p 
 X4364 VDD bias_0__Vthr bias_0__Vthr VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X4374 VMEM_1 spike[1] a_154982_45618# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=11.36u
 X4385 a_64688_104182# w[31] a_68292_104132# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.3p ps=2.2u w=0.5u l=0.64u
-X4394 a_152084_70814# DPI_inh_1__Iout a_151546_64498# VSS nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=2u
+X4394 a_152084_70814# VMEM_2 a_151546_64498# VSS nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=2u
 X4396 spike[2] a_153974_64498# a_154354_64498# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X4398 VDD bias_0__VT_dpi a_129404_109128# VDD pfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X4401 VDD neuron_4__VKup a_157160_70814# VDD pfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
@@ -705,7 +705,7 @@ X4559 VDD neuron_4__VNA neuron_4__VNA VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2
 X4560 a_12150_119247# a_10950_119039# VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=6u
 X4583 a_104788_8488# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X4584 neuron_4__Vlk neuron_4__Vlk VSS VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=1u
-X4585 DPI_inh_2__Iout neuron_4__Vlk VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
+X4585 VMEM_3 neuron_4__Vlk VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
 X4587 VDD bias_0__VT_dpi bias_0__VT_dpi VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X4590 a_14910_87766# w[16] a_33214_87716# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X4593 a_12150_119247# a_10950_119039# VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=6u
@@ -721,7 +721,7 @@ X4679 DPI_inh_0__Isum s[6] a_15158_104182# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p
 X4683 VDD bias_0__Vthr DAC_5__Isum_e DAC_5__Isum_e nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X4693 VDD s[0] a_101932_23830# VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.32u
 X4700 a_157160_70814# a_153974_64498# spike[2] VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
-X4706 a_152084_90094# DPI_inh_2__Iout a_151546_83778# VSS nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=2u
+X4706 a_152084_90094# VMEM_3 a_151546_83778# VSS nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=2u
 X4711 spike[3] a_153974_83778# a_154354_83778# VSS nfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X4721 a_18514_71700# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X4725 VDD bias_0__Vthr DPI_4__Isum DPI_4__Isum nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
@@ -732,7 +732,7 @@ X4738 a_82992_87716# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u
 X4740 w_154096_116508# a_10950_119039# a_23922_124575# VSS nfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
 X4745 a_110906_79584# a_110906_79584# DPI_2__Isum DPI_2__Isum nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
 X4748 trim_steer_0__Iref trim_steer_0__Iref VDD VDD pfet_03v3 ad=0.28p pd=1.56u as=0.28p ps=1.56u w=1u l=6u
-X4755 DPI_inh_2__Iout VSS cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
+X4755 VMEM_3 VSS cap_mim_2f0_m4m5_noshield c_width=22.18u c_length=22.18u
 X4763 VDD a_23922_124575# a_10950_119039# VDD pfet_03v3 ad=0.6p pd=3.2u as=0.28p ps=1.56u w=1u l=6u
 X4772 trim_steer_0__Iref a_10950_119039# VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=6u
 X4773 a_104788_8488# w[7] a_101184_8538# VSS nfet_03v3 ad=0.14p pd=1.06u as=0.14p ps=1.06u w=0.5u l=0.64u
@@ -742,7 +742,7 @@ X4791 a_68292_71700# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u
 X4796 a_12150_119247# a_10950_119039# VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=6u
 X4801 a_20614_87716# DAC_5__Vb VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=8u
 X4806 a_154354_64498# neuron_4__VKdn VSS VSS nfet_03v3 ad=0.6p pd=3.2u as=0.6p ps=3.2u w=1u l=1u
-X4807 a_157788_108978# a_153974_102662# VMEM_3 VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
+X4807 a_157788_108978# a_153974_102662# VMEM_4 VDD pfet_03v3 ad=0.3p pd=2.2u as=0.3p ps=2.2u w=0.5u l=0.64u
 X4813 bias_0__Vthr bias_0__Vthr VDD VDD pfet_03v3 ad=1.12p pd=4.56u as=1.12p ps=4.56u w=4u l=5.12u
 X4817 bias_0__VT_inh bias_0__VT_inh VDD VDD pfet_03v3 ad=0.2464p pd=1.44u as=0.2464p ps=1.44u w=0.88u l=1.12u
 X4827 VDD bias_0__Vthr DPI_inh_2__Isum DPI_inh_2__Isum nfet_03v3 ad=2.4p pd=9.2u as=2.4p ps=9.2u w=4u l=5.12u
@@ -790,10 +790,10 @@ C39 a_151546_45618# io_secondary_5p0_0__to_gate 0.26497f
 C40 pulse[1] w[6] 0.16203f
 C41 w[27] s[6] 0.52278f
 C42 pulse[0] w[0] 0.63908f
-C43 VDD VMEM_3 11.4568f
+C43 VDD VMEM_4 11.4568f
 C44 spike[4] a_157160_108978# 1.98323f
 C45 a_133454_44004# DAC_0__Isum_e 7.74478f
-C46 neuron_4__Vamp_bias DPI_inh_2__Iout 5.58529f
+C46 neuron_4__Vamp_bias VMEM_3 5.58529f
 C47 spike[1] neuron_4__VKdn 0.94614f
 C48 w[25] s[7] 0.12571f
 C49 w[7] w[3] 0.35686f
@@ -856,8 +856,8 @@ C105 trim[2] trim_steer_0__Ibias 0.11266f
 C106 s[4] w[29] 0.15889f
 C107 VDD a_83024_124673# 5.14691f
 C108 VDD a_104788_8488# 0.77619f
-C109 a_125304_89348# DPI_inh_2__Iout 0.20517f
-C110 DPI_inh_1__Iout neuron_4__VKup 0.06133f
+C109 a_125304_89348# VMEM_3 0.20517f
+C110 VMEM_2 neuron_4__VKup 0.06133f
 C111 DPI_inh_2__Isum a_129404_95172# 6.12243f
 C112 a_41778_16208# cal 0.29075f
 C113 w[12] w[19] 1.05654f
@@ -900,13 +900,13 @@ C149 cal trim_steer_0__Iref 7.36162f
 C150 a_151546_45618# neuron_4__Vamp_bias 0.05117f
 C151 w[29] w[30] 95.5733f
 C152 DAC_5__Vb a_70392_104132# 0.37182f
-C153 DPI_inh_1__Iout neuron_4__VKdn 0.25744f
+C153 VMEM_2 neuron_4__VKdn 0.25744f
 C154 w[23] trim_steer_0__Iref 0.69487f
 C155 VDD a_92614_124673# 5.14185f
 C156 s[7] s[6] 6.49631f
 C157 a_153726_64498# spike[2] 0.04786f
 C158 a_74592_71700# DAC_5__Vb 0.18591f
-C159 bias_0__VT_dpi DPI_inh_1__Iout 4.32114f
+C159 bias_0__VT_dpi VMEM_2 4.32114f
 C160 a_106888_23988# DAC_5__Vb 0.37182f
 C161 a_157788_108978# a_153974_102662# 0.04621f
 C162 w[19] w[10] 0.09642f
@@ -1001,7 +1001,7 @@ C250 spike[0] w[11] 0.15765f
 C251 w[18] w[14] 0.09063f
 C252 DPI_2__Isum a_82992_71700# 6.81042f
 C253 a_74592_104132# a_64688_104182# 1.78781f
-C254 VMEM_3 DPI_inh_0__Isum 0.79294f
+C254 VMEM_4 DPI_inh_0__Isum 0.79294f
 C255 a_32283_25772# a_35303_25772# 3.34418f
 C256 DPI_inh_2__Isum s[4] 0.01848f
 C257 a_152084_90094# a_153346_83428# 0.68101f
@@ -1115,7 +1115,7 @@ C364 neuron_4__VKdn neuron_4__VKup 17.009f
 C365 DPI_inh_0__Isum a_65436_103974# 0.07622f
 C366 bias_0__VT_dpi neuron_4__VKup 1.61574f
 C367 DPI_4__Isum a_65436_87558# 14.219f
-C368 VDD DPI_inh_2__Iout 7.25648f
+C368 VDD VMEM_3 7.25648f
 C369 a_153974_26738# a_154354_26738# 0.67211f
 C370 w[21] a_64688_87766# 0.10002f
 C371 s[4] w[9] 0.23679f
@@ -1137,7 +1137,7 @@ C386 w[14] spike[2] 0.15061f
 C387 a_68292_104132# a_70392_104132# 0.57119f
 C388 a_11287_54626# neuron_4__Vamp_bias 0.86957f
 C389 w[16] trim_steer_0__Iref 0.08955f
-C390 VMEM_3 a_157788_108978# 0.93986f
+C390 VMEM_4 a_157788_108978# 0.93986f
 C391 io_secondary_5p0_0__to_gate a_151546_102662# 0.26497f
 C392 a_68292_71700# a_82992_71700# 0.16484f
 C393 w[30] w[10] 0.14311f
@@ -1203,7 +1203,7 @@ C452 a_23922_124575# w_154096_116508# 76.8786f
 C453 spike[0] a_154982_26738# 1.13486f
 C454 VDD a_151546_26738# 0.22723f
 C455 w[30] s[3] 0.08189f
-C456 neuron_4__Vlk VMEM_3 0.41657f
+C456 neuron_4__Vlk VMEM_4 0.41657f
 C457 bias_0__VT_inh DAC_5__Vb 0.18829f
 C458 a_153346_102312# neuron_4__VKup 0.15996f
 C459 VDD w[0] 1.87124f
@@ -1242,7 +1242,7 @@ C491 a_119488_8488# w[4] 0.04246f
 C492 a_153974_26738# VMEM_0 0.29575f
 C493 w[29] s[2] 0.06166f
 C494 a_64688_71750# w[14] 0.18228f
-C495 VMEM_3 DPI_3__Isum 0.0248f
+C495 VMEM_4 DPI_3__Isum 0.0248f
 C496 a_43878_17108# cal 0.13211f
 C497 a_125304_103304# DPI_inh_0__Isum 0.15429f
 C498 w[9] trim[1] 0.29777f
@@ -1316,7 +1316,7 @@ C565 neuron_4__VIp VMEM_0 2.73007f
 C566 s[4] a_15658_87558# 3.46922f
 C567 w[27] DAC_5__Vb 1.37791f
 C568 trim[0] s[2] 0.06921f
-C569 spike[3] VMEM_3 0.0266f
+C569 spike[3] VMEM_4 0.0266f
 C570 a_46878_17108# a_14847_25772# 0.06298f
 C571 a_44478_17108# a_32283_25772# 0.06377f
 C572 w[21] trim_steer_0__Ibias 0.04119f
@@ -1355,7 +1355,7 @@ C604 a_119488_8488# DAC_0__Isum_e 6.81042f
 C605 s[5] w[18] 11.5805f
 C606 w[17] spike[0] 0.08662f
 C607 DPI_3__Isum a_65436_103974# 14.2174f
-C608 VMEM_3 neuron_4__VKup 0.09731f
+C608 VMEM_4 neuron_4__VKup 0.09731f
 C609 w[7] a_101932_8330# 1.50762f
 C610 s[6] cal 0.04254f
 C611 w[24] DAC_5__Vb 7.00121f
@@ -1370,9 +1370,9 @@ C619 DAC_5__Vb a_24814_87716# 0.18591f
 C620 spike[1] neuron_4__VIp 1.80255f
 C621 w[12] w[9] 5.38089f
 C622 VDD w[3] 0.30972f
-C623 DPI_inh_1__Iout bias_0__Vthr 3.87566f
+C623 VMEM_2 bias_0__Vthr 3.87566f
 C624 neuron_4__Vamp_bias neuron_4__VK 4.80952f
-C625 a_153726_83778# DPI_inh_2__Iout 0.1368f
+C625 a_153726_83778# VMEM_3 0.1368f
 C626 VDD a_24814_104132# 0.26038f
 C627 a_46878_17108# a_47478_17108# 39.2982f
 C628 a_44478_17108# a_50628_17366# 0.52808f
@@ -1401,22 +1401,22 @@ C650 s[7] w[14] 0.07619f
 C651 spike[0] a_157788_33054# 0.28806f
 C652 a_64936_104182# a_64688_104182# 1.6884f
 C653 w[2] w[3] 9.3856f
-C654 VMEM_3 neuron_4__VKdn 0.26329f
+C654 VMEM_4 neuron_4__VKdn 0.26329f
 C655 w[18] w[16] 0.25652f
 C656 spike[0] w[19] 0.07426f
 C657 w[20] a_82992_87716# 0.04246f
 C658 DPI_2__Isum a_64688_71750# 0.07931f
 C659 VDD bias_0__VT_inh 21.1644f
-C660 bias_0__VT_dpi VMEM_3 0.39939f
+C660 bias_0__VT_dpi VMEM_4 0.39939f
 C661 w[27] w[8] 0.26086f
-C662 a_154354_83778# DPI_inh_2__Iout 0.25888f
+C662 a_154354_83778# VMEM_3 0.25888f
 C663 a_153974_45618# VDD 3.95793f
-C664 a_129404_95172# DPI_inh_2__Iout 6.65662f
+C664 a_129404_95172# VMEM_3 6.65662f
 C665 a_106888_23988# a_119488_23988# 0.11882f
 C666 neuron_4__Vamp_bias io_secondary_5p0_0__to_gate 8.68349f
 C667 DAC_5__Vb a_74592_104132# 0.18591f
 C668 w[9] w[10] 19.284f
-C669 VMEM_3 a_153974_102662# 0.29575f
+C669 VMEM_4 a_153974_102662# 0.29575f
 C670 w[12] s[3] 49.4781f
 C671 spike[1] a_154982_45618# 1.13486f
 C672 w[15] w[22] 0.11949f
@@ -1431,7 +1431,7 @@ C680 a_152084_108978# a_153346_102312# 0.68101f
 C681 VDD s[6] 2.51967f
 C682 w[30] trim_steer_0__Iref 0.06743f
 C683 a_153726_26738# a_154982_26738# 0.26264f
-C684 a_151546_83778# DPI_inh_2__Iout 0.27205f
+C684 a_151546_83778# VMEM_3 0.27205f
 C685 a_44478_17108# a_47478_17108# 0.12869f
 C686 a_152084_51934# a_154354_45618# 0.01339f
 C687 neuron_4__Vlk bias_0__Vthr 0.38081f
@@ -1465,11 +1465,11 @@ C714 s[5] w[25] 0.09509f
 C715 a_33214_104132# DAC_5__Vb 0.093f
 C716 w[27] cal 1.13869f
 C717 w[27] w[23] 0.20015f
-C718 DPI_inh_1__Iout DPI_inh_2__Iout 0.4441f
+C718 VMEM_2 VMEM_3 0.4441f
 C719 DPI_3__Isum bias_0__Vthr 2.8953f
 C720 a_64688_71750# VDD 0.54717f
 C721 trim[3] trim_steer_0__Iref 0.18443f
-C722 DPI_inh_1__Iout neuron_4__VIp 0.25726f
+C722 VMEM_2 neuron_4__VIp 0.25726f
 C723 DPI_2__Isum DPI_inh_1__Isum 16.8479f
 C724 a_153726_26738# a_154354_26738# 1.82301f
 C725 s[2] w[10] 0.4243f
@@ -1486,10 +1486,10 @@ C735 a_152084_70814# spike[2] 0.52077f
 C736 a_133454_44004# neuron_4__VIp 0.08971f
 C737 a_68292_104132# w[31] 0.56837f
 C738 a_154982_64498# a_154354_64498# 1.47502f
-C739 VMEM_3 a_153346_102312# 3.23701f
+C739 VMEM_4 a_153346_102312# 3.23701f
 C740 bias_0__VT_dpi a_110906_92712# 1.39329f
 C741 DAC_5__Vb neuron_4__VK 0.29264f
-C742 DPI_inh_1__Iout neuron_4__VNA 0.07057f
+C742 VMEM_2 neuron_4__VNA 0.07057f
 C743 trim[0] a_41778_16208# 0.48451f
 C744 w[9] s[2] 0.45249f
 C745 a_44478_17108# trim_steer_0__Ibias 0.11794f
@@ -1510,8 +1510,8 @@ C759 w[28] VDD 0.87302f
 C760 s[7] w[8] 15.3272f
 C761 w[24] w[23] 3.76424f
 C762 w[10] w[22] 0.22545f
-C763 spike[0] DPI_inh_1__Iout 2.09079f
-C764 neuron_4__Vlk DPI_inh_2__Iout 0.39017f
+C763 spike[0] VMEM_2 2.09079f
+C764 neuron_4__Vlk VMEM_3 0.39017f
 C765 w[20] w[19] 0.09365f
 C766 w[5] DAC_5__Vb 1.355f
 C767 w_148656_116508# w_147296_116508# 0.0125f
@@ -1569,7 +1569,7 @@ C818 VDD w[7] 0.19721f
 C819 w[26] w[14] 0.06758f
 C820 spike[4] VMEM_0 0.01748f
 C821 VDD a_24814_87716# 0.26038f
-C822 a_152084_108978# VMEM_3 1.71072f
+C822 a_152084_108978# VMEM_4 1.71072f
 C823 io_secondary_5p0_0__to_gate a_153346_26388# 0.51489f
 C824 w[15] trim_steer_0__Iref 0.1065f
 C825 a_153726_45618# a_153346_45268# 0.60758f
@@ -1595,7 +1595,7 @@ C844 a_153974_26738# neuron_4__VKup 0.84224f
 C845 trim_steer_0__Ibias neuron_4__Vlk 0.78103f
 C846 a_152084_51934# neuron_4__VNA 0.33402f
 C847 trim[3] a_43951_25772# 0.02417f
-C848 a_154982_83778# DPI_inh_2__Iout 3.31883f
+C848 a_154982_83778# VMEM_3 3.31883f
 C849 DAC_0__Isum_e neuron_4__VIp 0.1017f
 C850 VDD a_74592_104132# 0.26038f
 C851 spike[1] a_157160_51934# 1.98323f
@@ -1603,7 +1603,7 @@ C852 w[17] s[6] 0.19309f
 C853 a_68292_71700# DPI_inh_1__Isum 0.01896f
 C854 spike[1] spike[2] 11.9356f
 C855 s[6] DPI_inh_0__Isum 0.01848f
-C856 VMEM_3 a_154982_102662# 3.31883f
+C856 VMEM_4 a_154982_102662# 3.31883f
 C857 a_14910_71750# a_15158_71750# 1.6884f
 C858 DPI_inh_2__Isum a_64688_87766# 1.77847f
 C859 w[13] trim_steer_0__Iref 0.10951f
@@ -1622,10 +1622,10 @@ C871 bias_0__VT_dpi bias_0__Vthr 33.8236f
 C872 DAC_0__Isum_e neuron_4__VNA 0.08955f
 C873 Imon bias_0__Vthr 7.13063f
 C874 a_154354_64498# VDD 0.15438f
-C875 spike[3] DPI_inh_2__Iout 5.13607f
+C875 spike[3] VMEM_3 5.13607f
 C876 w[27] w[21] 0.19962f
 C877 trim[1] a_50628_17366# 0.17618f
-C878 a_125304_75560# DPI_inh_1__Iout 0.20517f
+C878 a_125304_75560# VMEM_2 0.20517f
 C879 a_68292_104132# a_74592_104132# 0.27118f
 C880 w[12] trim_steer_0__Iref 0.10951f
 C881 DPI_inh_2__Isum a_68292_87716# 0.01896f
@@ -1640,7 +1640,7 @@ C889 spike[1] bias_0__VT_inh 0.05235f
 C890 w[21] DPI_inh_1__Isum 0.07946f
 C891 w[19] s[6] 6.59315f
 C892 w[27] s[5] 5.82553f
-C893 a_157160_90094# DPI_inh_2__Iout 0.12888f
+C893 a_157160_90094# VMEM_3 0.12888f
 C894 trim[0] a_50628_17366# 0.18342f
 C895 w[0] w[1] 8.78365f
 C896 spike[1] a_153974_45618# 9.68412f
@@ -1651,14 +1651,14 @@ C900 w[5] s[1] 0.77785f
 C901 spike[1] a_64936_71750# 0.01869f
 C902 s[5] DPI_inh_1__Isum 0.06232f
 C903 a_151546_45618# a_152084_51934# 2.33814f
-C904 DPI_inh_2__Iout neuron_4__VKup 0.12626f
+C904 VMEM_3 neuron_4__VKup 0.12626f
 C905 w[10] trim_steer_0__Iref 0.20512f
 C906 neuron_4__VIp neuron_4__VKup 8.65354f
 C907 trim[2] w[8] 0.06084f
 C908 w[24] w[21] 1.9242f
 C909 trim[1] a_47478_17108# 0.06515f
 C910 a_153726_64498# VDD 0.14568f
-C911 a_129404_81384# DPI_inh_1__Iout 6.73101f
+C911 a_129404_81384# VMEM_2 6.73101f
 C912 w[31] w[19] 0.06294f
 C913 w[18] w[30] 0.05955f
 C914 w[28] w[16] 0.05129f
@@ -1679,14 +1679,14 @@ C928 trim[0] a_47478_17108# 4.62463f
 C929 w[5] a_101184_8538# 0.10002f
 C930 VDD a_153346_83428# 6.10111f
 C931 w[14] DAC_5__Vb 1.42157f
-C932 DPI_inh_1__Iout spike[2] 4.14282f
-C933 DPI_inh_2__Iout neuron_4__VKdn 0.51134f
+C932 VMEM_2 spike[2] 4.14282f
+C933 VMEM_3 neuron_4__VKdn 0.51134f
 C934 trim[3] trim_steer_0__Ibias 0.19864f
 C935 w[14] w_92446_26092# 0.02054f
 C936 trim[2] a_38315_25772# 0.02417f
 C937 w[27] w[17] 0.14099f
 C938 DPI_inh_0__Isum a_64688_104182# 1.77847f
-C939 bias_0__VT_dpi DPI_inh_2__Iout 9.02885f
+C939 bias_0__VT_dpi VMEM_3 9.02885f
 C940 spike[4] a_157788_108978# 0.28806f
 C941 spike[1] a_64688_71750# 0.04246f
 C942 VDD w[5] 0.08575f
@@ -1697,11 +1697,11 @@ C946 spike[0] neuron_4__VKup 0.05715f
 C947 bias_0__VT_dpi neuron_4__VIp 1.68189f
 C948 VDD io_secondary_5p0_0__to_gate 47.922f
 C949 DAC_5__Isum_e neuron_4__VK 0.06951f
-C950 spike[4] DPI_inh_1__Iout 0.01748f
+C950 spike[4] VMEM_2 0.01748f
 C951 Imon neuron_4__VIp 0.86229f
 C952 trim[3] w[18] 0.05427f
 C953 a_111088_8488# w[5] 0.08445f
-C954 DPI_inh_2__Isum DPI_inh_2__Iout 1.40306f
+C954 DPI_inh_2__Isum VMEM_3 1.40306f
 C955 a_73434_124673# a_63844_124673# 4.14185f
 C956 a_153974_64498# neuron_4__Vamp_bias 0.06057f
 C957 s[3] trim_steer_0__Iref 0.11452f
@@ -1826,14 +1826,14 @@ C1075 a_33214_104132# DPI_inh_0__Isum 0.11679f
 C1076 s[7] w[19] 6.41615f
 C1077 io_secondary_5p0_0__to_gate VMEM_1 1.64669f
 C1078 trim[0] a_43878_17108# 0.10914f
-C1079 a_153974_83778# DPI_inh_2__Iout 0.29575f
+C1079 a_153974_83778# VMEM_3 0.29575f
 C1080 DAC_5__Isum_e neuron_4__Vamp_bias 0.08381f
 C1081 a_15658_71542# a_24814_71700# 0.06004f
 C1082 a_153974_45618# a_152084_51934# 4.40172f
 C1083 w[13] trim_steer_0__Ibias 0.07116f
 C1084 w[25] trim[1] 0.08388f
 C1085 DPI_2__Isum DAC_5__Vb 0.05997f
-C1086 VMEM_3 bias_0__Vthr 10.2746f
+C1086 VMEM_4 bias_0__Vthr 10.2746f
 C1087 s[4] w[31] 0.28257f
 C1088 s[0] w[2] 2.60032f
 C1089 a_14910_104182# a_18514_104132# 17.2602f
@@ -1842,14 +1842,14 @@ C1091 DPI_inh_0__Isum a_15158_104182# 1.32914f
 C1092 neuron_4__VK VMEM_0 0.3613f
 C1093 w[23] DAC_5__Vb 1.66062f
 C1094 a_157160_70814# a_157788_70814# 0.53841f
-C1095 DPI_inh_1__Iout DPI_inh_1__Isum 0.85578f
+C1095 VMEM_2 DPI_inh_1__Isum 0.85578f
 C1096 w[18] w[13] 0.10087f
 C1097 w[30] s[6] 0.28607f
 C1098 spike[3] spike[2] 13.0739f
 C1099 spike[0] w[10] 0.16601f
 C1100 cal w_92446_26092# 3.72848f
 C1101 w[12] trim_steer_0__Ibias 0.07116f
-C1102 a_125304_103304# VMEM_3 0.21226f
+C1102 a_125304_103304# VMEM_4 0.21226f
 C1103 s[1] DAC_5__Vb 6.34277f
 C1104 a_153974_83778# neuron_4__VNA 0.40538f
 C1105 w[25] trim[0] 0.24681f
@@ -1927,7 +1927,7 @@ C1176 trim[3] w[31] 0.03379f
 C1177 w[12] w[20] 0.12124f
 C1178 spike[2] neuron_4__VKdn 0.53151f
 C1179 neuron_4__Vamp_bias VMEM_1 1.45109f
-C1180 VMEM_3 neuron_4__VIp 0.44464f
+C1180 VMEM_4 neuron_4__VIp 0.44464f
 C1181 bias_0__VT_dpi spike[2] 1.86449f
 C1182 a_153974_45618# neuron_4__VKup 0.83818f
 C1183 s[6] trim[1] 0.0475f
@@ -1955,10 +1955,10 @@ C1204 VDD a_151546_64498# 0.22723f
 C1205 w[27] w[30] 0.8184f
 C1206 a_82992_104132# a_64688_104182# 1.31469f
 C1207 s[3] trim_steer_0__Ibias 0.07955f
-C1208 a_154354_64498# DPI_inh_1__Iout 0.25888f
+C1208 a_154354_64498# VMEM_2 0.25888f
 C1209 w[30] a_64688_104182# 0.18228f
 C1210 w[15] spike[2] 0.17205f
-C1211 VMEM_3 neuron_4__VNA 0.06081f
+C1211 VMEM_4 neuron_4__VNA 0.06081f
 C1212 trim[0] s[6] 0.0549f
 C1213 w[25] w[13] 0.09539f
 C1214 a_154982_64498# VDD 0.17724f
@@ -2012,7 +2012,7 @@ C1261 w[23] cal 0.04254f
 C1262 w[27] trim[3] 0.03379f
 C1263 trim[2] w[19] 0.04615f
 C1264 w[28] spike[3] 0.08662f
-C1265 a_153726_64498# DPI_inh_1__Iout 0.1368f
+C1265 a_153726_64498# VMEM_2 0.1368f
 C1266 w[8] VDD 0.31214f
 C1267 w[24] w[30] 0.11331f
 C1268 w[14] w[21] 0.11456f
@@ -2020,12 +2020,12 @@ C1269 a_151546_83778# io_secondary_5p0_0__to_gate 0.26497f
 C1270 w[7] w[1] 0.16639f
 C1271 w[26] w[19] 0.12123f
 C1272 a_32283_25772# trim_steer_0__Iref 0.06269f
-C1273 DPI_inh_1__Iout neuron_4__VK 0.24671f
+C1273 VMEM_2 neuron_4__VK 0.24671f
 C1274 trim_steer_0__Iref a_12150_119247# 19.9507f
 C1275 trim[2] a_46878_17108# 0.09878f
 C1276 spike[3] a_64688_104182# 0.04246f
 C1277 w[12] spike[2] 2.62521f
-C1278 DPI_inh_2__Iout a_110906_92712# 4.2607f
+C1278 VMEM_3 a_110906_92712# 4.2607f
 C1279 a_11287_54626# neuron_4__VKdn 1.14115f
 C1280 w[25] w[10] 0.2192f
 C1281 w[15] s[6] 0.11942f
@@ -2062,7 +2062,7 @@ C1311 a_41778_16208# a_43951_25772# 2.57835f
 C1312 a_24814_104132# a_15658_103974# 0.06004f
 C1313 DPI_4__Isum a_110906_92712# 7.71527f
 C1314 a_65436_103974# a_70392_104132# 0.05882f
-C1315 DPI_inh_1__Iout io_secondary_5p0_0__to_gate 2.07691f
+C1315 VMEM_2 io_secondary_5p0_0__to_gate 2.07691f
 C1316 s[5] DAC_5__Vb 7.04929f
 C1317 DPI_4__Isum a_15658_87558# 14.2174f
 C1318 a_82992_104132# a_74592_104132# 7.01128f
@@ -2086,7 +2086,7 @@ C1335 s[7] w[30] 0.5166f
 C1336 w[11] w[21] 0.24239f
 C1337 w[14] w[16] 0.13365f
 C1338 w[15] a_64688_71750# 0.364f
-C1339 VMEM_3 a_154354_102662# 0.25888f
+C1339 VMEM_4 a_154354_102662# 0.25888f
 C1340 a_50628_17366# trim_steer_0__Iref 0.16776f
 C1341 VDD s[1] 1.65187f
 C1342 w[29] a_74592_104132# 0.08445f
@@ -2143,7 +2143,7 @@ C1392 s[2] a_15658_71542# 3.46922f
 C1393 a_157788_90094# a_153974_83778# 0.04621f
 C1394 w[11] w[16] 5.66508f
 C1395 w[12] a_64688_71750# 0.01848f
-C1396 VMEM_3 a_153726_102662# 0.1368f
+C1396 VMEM_4 a_153726_102662# 0.1368f
 C1397 a_110906_109128# DPI_inh_0__Isum 0.12663f
 C1398 DAC_5__Vb w[6] 1.72821f
 C1399 a_15158_71750# a_15658_71542# 0.11824f
@@ -2173,7 +2173,7 @@ C1422 a_153726_45618# a_154354_45618# 1.82301f
 C1423 w[5] w[1] 0.06861f
 C1424 a_153974_102662# a_157160_108978# 0.37248f
 C1425 a_70392_71700# VDD 0.42217f
-C1426 DPI_inh_1__Iout neuron_4__Vamp_bias 5.29712f
+C1426 VMEM_2 neuron_4__Vamp_bias 5.29712f
 C1427 DAC_5__Isum_e VDD 21.9166f
 C1428 w[10] a_20614_71700# 0.25032f
 C1429 DAC_0__Isum_e neuron_4__VK 0.30931f
@@ -2187,7 +2187,7 @@ C1436 a_125304_89348# a_129404_95172# 9.93393f
 C1437 a_64688_87766# DPI_4__Isum 0.07931f
 C1438 a_133454_44004# neuron_4__Vamp_bias 0.2629f
 C1439 a_106888_8488# a_101184_8538# 15.0391f
-C1440 DPI_inh_2__Iout bias_0__Vthr 3.66654f
+C1440 VMEM_3 bias_0__Vthr 3.66654f
 C1441 spike[1] DAC_5__Vb 8.30896f
 C1442 DPI_2__Isum w[21] 0.14294f
 C1443 trim[0] s[7] 0.13589f
@@ -2234,7 +2234,7 @@ C1483 a_43378_16416# a_43878_17108# 0.09093f
 C1484 neuron_4__Vlk neuron_4__Vamp_bias 27.4463f
 C1485 w[26] s[4] 0.21525f
 C1486 w[18] trim_steer_0__Iref 0.09024f
-C1487 spike[4] VMEM_3 2.75441f
+C1487 spike[4] VMEM_4 2.75441f
 C1488 spike[3] a_153346_83428# 0.14351f
 C1489 a_153974_26738# neuron_4__VNA 0.40521f
 C1490 w[28] w[10] 0.0517f
@@ -2286,7 +2286,7 @@ C1535 trim_steer_0__Ibias bias_0__Vthr 5.04969f
 C1536 io_secondary_5p0_0__to_gate neuron_4__VKup 2.69647f
 C1537 a_32283_25772# trim_steer_0__Ibias 1.80966f
 C1538 w[26] w[29] 1.02403f
-C1539 DPI_inh_2__Iout neuron_4__VIp 0.26314f
+C1539 VMEM_3 neuron_4__VIp 0.26314f
 C1540 w[20] trim_steer_0__Iref 1.50717f
 C1541 a_111088_23988# DAC_5__Vb 0.18591f
 C1542 w[28] s[3] 0.29525f
@@ -2299,11 +2299,11 @@ C1548 bias_0__VT_dpi neuron_4__VK 1.57116f
 C1549 a_14910_104182# a_20614_104132# 15.0391f
 C1550 Imon neuron_4__VK 0.14834f
 C1551 w[27] s[3] 0.09702f
-C1552 DPI_4__Isum DPI_inh_2__Iout 0.0248f
+C1552 DPI_4__Isum VMEM_3 0.0248f
 C1553 a_46878_17108# a_38315_25772# 0.08773f
 C1554 w[4] DAC_5__Vb 7.03295f
 C1555 a_43878_17108# trim_steer_0__Iref 0.085f
-C1556 DPI_inh_2__Iout neuron_4__VNA 0.08222f
+C1556 VMEM_3 neuron_4__VNA 0.08222f
 C1557 s[1] w[6] 1.27159f
 C1558 s[2] w[28] 0.44142f
 C1559 w[9] w[24] 0.2538f
@@ -2329,7 +2329,7 @@ C1578 DPI_2__Isum spike[1] 0.05988f
 C1579 a_46878_17108# cal 0.67966f
 C1580 w[20] a_64688_87766# 0.01848f
 C1581 w[25] trim_steer_0__Iref 0.07146f
-C1582 DPI_inh_1__Iout a_151546_64498# 0.27205f
+C1582 VMEM_2 a_151546_64498# 0.27205f
 C1583 a_14847_25772# trim_steer_0__Ibias 2.50281f
 C1584 a_152084_70814# a_153346_64148# 0.68101f
 C1585 spike[0] neuron_4__VIp 0.1522f
@@ -2338,7 +2338,7 @@ C1587 a_152084_108978# a_151546_102662# 2.33814f
 C1588 VDD VMEM_0 4.66332f
 C1589 neuron_4__Vlk DAC_5__Vb 22.9997f
 C1590 a_153726_45618# neuron_4__VIp 0.04013f
-C1591 a_154982_64498# DPI_inh_1__Iout 3.31883f
+C1591 a_154982_64498# VMEM_2 3.31883f
 C1592 w[17] VDD 0.30615f
 C1593 VDD DPI_inh_0__Isum 16.9141f
 C1594 s[4] w[14] 0.12205f
@@ -2347,7 +2347,7 @@ C1596 spike[1] w[23] 0.07857f
 C1597 VDD a_18514_87716# 0.75723f
 C1598 a_50628_17366# trim_steer_0__Ibias 0.86107f
 C1599 a_15158_71750# DPI_inh_1__Isum 1.32914f
-C1600 a_157160_70814# DPI_inh_1__Iout 0.12888f
+C1600 a_157160_70814# VMEM_2 0.12888f
 C1601 s[7] w[10] 0.09625f
 C1602 w[24] s[3] 0.10814f
 C1603 w[28] w[22] 0.18966f
@@ -2382,7 +2382,7 @@ C1631 w[22] DPI_inh_1__Isum 0.06232f
 C1632 a_44664_124673# a_63844_124673# 0.05947f
 C1633 trim_steer_0__Ibias neuron_4__VIp 20.8695f
 C1634 a_44478_17108# cal 0.12344f
-C1635 DPI_inh_1__Iout a_157788_70814# 0.93986f
+C1635 VMEM_2 a_157788_70814# 0.93986f
 C1636 w[14] w[30] 0.06758f
 C1637 VDD w[19] 0.44844f
 C1638 a_43878_17108# a_32283_25772# 0.08731f
@@ -2401,7 +2401,7 @@ C1650 a_14910_71750# DPI_inh_1__Isum 1.77847f
 C1651 a_44478_17108# a_35303_25772# 0.08862f
 C1652 a_110906_109128# DPI_3__Isum 7.71678f
 C1653 trim_steer_0__Ibias neuron_4__VNA 0.53113f
-C1654 a_153974_64498# DPI_inh_1__Iout 0.29575f
+C1654 a_153974_64498# VMEM_2 0.29575f
 C1655 s[5] w[21] 1.40116f
 C1656 s[4] w[11] 0.19035f
 C1657 DPI_2__Isum a_110906_79584# 7.7146f
@@ -2410,13 +2410,13 @@ C1659 w[29] w[14] 0.06758f
 C1660 DAC_5__Vb w[1] 2.80059f
 C1661 DAC_5__Isum_e a_101432_24038# 2.10366f
 C1662 a_35074_124673# a_44664_124673# 4.14077f
-C1663 VMEM_3 a_151546_102662# 0.27205f
+C1663 VMEM_4 a_151546_102662# 0.27205f
 C1664 a_82992_104132# DAC_5__Vb 0.093f
 C1665 w[24] w[22] 0.48615f
 C1666 s[7] s[3] 0.18684f
 C1667 w[30] DAC_5__Vb 1.44557f
 C1668 a_153726_83778# VDD 0.14568f
-C1669 VMEM_3 a_157160_108978# 0.12888f
+C1669 VMEM_4 a_157160_108978# 0.12888f
 C1670 io_secondary_5p0_0__to_gate a_153346_102312# 0.51489f
 C1671 a_154354_26738# VMEM_0 0.25888f
 C1672 a_33214_71700# DAC_5__Vb 0.093f
@@ -2427,7 +2427,7 @@ C1676 w[31] a_65436_103974# 1.50762f
 C1677 w[29] DAC_5__Vb 1.74543f
 C1678 DAC_0__Isum_e a_101932_8330# 14.2174f
 C1679 a_43878_17108# a_14847_25772# 0.06266f
-C1680 DPI_2__Isum DPI_inh_1__Iout 0.0248f
+C1680 DPI_2__Isum VMEM_2 0.0248f
 C1681 s[2] s[7] 0.19976f
 C1682 a_151546_45618# a_153726_45618# 0.02914f
 C1683 s[6] trim_steer_0__Iref 5.06203f
@@ -2489,7 +2489,7 @@ C1738 w[26] w[12] 0.0852f
 C1739 a_65436_103974# a_64688_104182# 0.10497f
 C1740 spike[0] w[20] 0.06181f
 C1741 VDD a_111088_23988# 11.1263f
-C1742 VDD DPI_inh_1__Iout 6.61086f
+C1742 VDD VMEM_2 6.61086f
 C1743 w[8] w[30] 0.14996f
 C1744 trim[1] w_92446_26092# 0.5016f
 C1745 w[21] w[19] 2.37985f
@@ -2525,7 +2525,7 @@ C1774 s[5] spike[1] 8.40671f
 C1775 spike[2] neuron_4__VIp 0.19754f
 C1776 spike[1] VMEM_1 3.4467f
 C1777 a_23922_124575# a_44664_124673# 0.34128f
-C1778 VMEM_3 neuron_4__VK 0.35865f
+C1778 VMEM_4 neuron_4__VK 0.35865f
 C1779 spike[3] a_64936_104182# 0.01869f
 C1780 trim[3] w[8] 0.05726f
 C1781 w[9] trim[2] 0.05398f
@@ -2538,7 +2538,7 @@ C1787 VDD neuron_4__Vlk 5.47898f
 C1788 a_70392_71700# a_65436_71542# 0.05882f
 C1789 a_133454_59104# bias_0__VT_dpi 1.3896f
 C1790 w[26] w[9] 0.20808f
-C1791 spike[4] DPI_inh_2__Iout 0.03548f
+C1791 spike[4] VMEM_3 0.03548f
 C1792 Imon DAC_5__Vb 0.95222f
 C1793 w[30] cal 0.06197f
 C1794 w[18] w[20] 2.23603f
@@ -2551,7 +2551,7 @@ C1800 a_43878_17108# trim_steer_0__Ibias 0.11749f
 C1801 w[23] w[30] 0.20041f
 C1802 s[1] w[1] 0.11267f
 C1803 w[16] w[19] 0.2261f
-C1804 a_157788_90094# DPI_inh_2__Iout 0.93986f
+C1804 a_157788_90094# VMEM_3 0.93986f
 C1805 DPI_inh_2__Isum DAC_5__Vb 0.05884f
 C1806 pulse[1] a_101932_8330# 0.37995f
 C1807 a_157160_70814# neuron_4__VKup 0.04013f
@@ -2560,7 +2560,7 @@ C1809 spike[0] a_15658_71542# 0.37995f
 C1810 neuron_4__VKup a_153346_26388# 0.15092f
 C1811 VDD a_153346_45268# 6.10097f
 C1812 a_153726_26738# neuron_4__VIp 0.04013f
-C1813 a_153346_64148# DPI_inh_1__Iout 3.23701f
+C1813 a_153346_64148# VMEM_2 3.23701f
 C1814 a_14910_104182# spike[2] 0.04246f
 C1815 w[15] DAC_5__Vb 1.93847f
 C1816 pulse[1] DAC_5__Vb 0.08662f
@@ -2569,7 +2569,7 @@ C1818 a_157788_33054# VMEM_0 0.93986f
 C1819 bias_0__VT_inh neuron_4__VIp 0.15808f
 C1820 s[4] VDD 1.84082f
 C1821 w[15] w_92446_26092# 0.0958f
-C1822 VMEM_3 io_secondary_5p0_0__to_gate 2.22405f
+C1822 VMEM_4 io_secondary_5p0_0__to_gate 2.22405f
 C1823 w[29] w[23] 0.19906f
 C1824 a_64688_71750# a_82992_71700# 1.31469f
 C1825 w[17] w[19] 0.26344f
@@ -2594,7 +2594,7 @@ C1843 s[4] a_15158_87766# 0.04246f
 C1844 spike[1] VMEM_0 0.05469f
 C1845 s[7] a_65436_103974# 3.46922f
 C1846 spike[4] spike[0] 14.7632f
-C1847 DPI_inh_2__Iout a_152084_90094# 1.71072f
+C1847 VMEM_3 a_152084_90094# 1.71072f
 C1848 w[25] w[18] 0.14205f
 C1849 trim[3] cal 15.6192f
 C1850 a_101932_23830# a_101184_24038# 0.10497f
@@ -2616,7 +2616,7 @@ C1865 VDD w[30] 1.64915f
 C1866 w[13] w_92446_26092# 0.01307f
 C1867 VDD a_152084_51934# 10.7066f
 C1868 neuron_4__VKup a_152084_33054# 3.23717f
-C1869 a_152084_70814# DPI_inh_1__Iout 1.71072f
+C1869 a_152084_70814# VMEM_2 1.71072f
 C1870 bias_0__Vthr DPI_inh_1__Isum 3.00021f
 C1871 DAC_5__Isum_e a_101932_23830# 14.2174f
 C1872 a_11287_54626# neuron_4__VIp 0.35235f
@@ -2663,7 +2663,7 @@ C1912 DAC_5__Isum_e DAC_0__Isum_e 4.25324f
 C1913 a_129404_81384# a_125304_75560# 9.93393f
 C1914 a_70392_104132# a_64688_104182# 15.0391f
 C1915 spike[4] a_154354_102662# 1.35619f
-C1916 VMEM_3 neuron_4__Vamp_bias 1.6367f
+C1916 VMEM_4 neuron_4__Vamp_bias 1.6367f
 C1917 neuron_4__Vlk VMEM_1 1.01853f
 C1918 a_44478_17108# a_46878_17108# 37.3453f
 C1919 s[5] neuron_4__Vlk 0.03146f
@@ -2680,7 +2680,7 @@ C1929 w[11] w[10] 16.8583f
 C1930 VDD trim[1] 1.58235f
 C1931 w[14] s[3] 0.67726f
 C1932 trim_steer_0__Ibias a_11287_54626# 5.20475f
-C1933 a_129404_109128# VMEM_3 6.63093f
+C1933 a_129404_109128# VMEM_4 6.63093f
 C1934 a_153726_83778# a_154354_83778# 1.82301f
 C1935 VDD neuron_4__VKup 22.6152f
 C1936 s[5] s[4] 5.2714f
@@ -2759,7 +2759,7 @@ C2008 spike[1] neuron_4__Vlk 1.96974f
 C2009 a_101932_23830# a_101432_24038# 0.11824f
 C2010 a_82992_104132# DPI_inh_0__Isum 0.11679f
 C2011 s[4] w[19] 5.15234f
-C2012 a_110906_109128# VMEM_3 4.27054f
+C2012 a_110906_109128# VMEM_4 4.27054f
 C2013 w[29] w[16] 0.05765f
 C2014 w[17] w[30] 0.05461f
 C2015 w_152736_116508# w_154096_116508# 0.02081f
@@ -2774,7 +2774,7 @@ C2023 w[21] trim[1] 0.04625f
 C2024 VDD w[13] 0.22668f
 C2025 a_153974_26738# io_secondary_5p0_0__to_gate 0.07035f
 C2026 spike[1] a_153346_45268# 0.14351f
-C2027 a_110906_79584# DPI_inh_1__Iout 4.2607f
+C2027 a_110906_79584# VMEM_2 4.2607f
 C2028 a_153974_45618# a_157160_51934# 0.37248f
 C2029 w[7] w[0] 1.25936f
 C2030 w[6] w[1] 0.37122f
@@ -2810,7 +2810,7 @@ C2059 s[5] trim[0] 0.0549f
 C2060 a_15658_71542# a_20614_71700# 0.05882f
 C2061 a_153726_64498# neuron_4__VIp 0.04013f
 C2062 a_83024_124673# a_102204_124673# 0.05947f
-C2063 DPI_inh_2__Iout neuron_4__VK 0.25071f
+C2063 VMEM_3 neuron_4__VK 0.25071f
 C2064 a_119488_8488# DAC_5__Vb 0.093f
 C2065 DPI_2__Isum s[3] 0.21751f
 C2066 spike[1] a_152084_51934# 0.52077f
@@ -2824,7 +2824,7 @@ C2073 VDD w[10] 0.31558f
 C2074 s[6] bias_0__VT_inh 0.01132f
 C2075 w[8] w[22] 0.28411f
 C2076 w[16] trim[1] 1.11434f
-C2077 DPI_inh_2__Iout a_153346_83428# 3.23701f
+C2077 VMEM_3 a_153346_83428# 3.23701f
 C2078 VDD a_18514_104132# 0.75723f
 C2079 a_125304_75560# DPI_inh_1__Isum 0.15735f
 C2080 a_101932_23830# a_119488_23988# 0.75055f
@@ -2843,10 +2843,10 @@ C2092 a_73434_124673# a_92614_124673# 0.05947f
 C2093 trim[3] w[19] 0.05093f
 C2094 a_14910_71750# w[8] 0.01848f
 C2095 w[17] trim[1] 0.08077f
-C2096 io_secondary_5p0_0__to_gate DPI_inh_2__Iout 1.6906f
+C2096 io_secondary_5p0_0__to_gate VMEM_3 1.6906f
 C2097 w[15] w[21] 0.40204f
 C2098 s[2] w[23] 0.0417f
-C2099 DPI_inh_1__Iout neuron_4__Vlk 0.40275f
+C2099 VMEM_2 neuron_4__Vlk 0.40275f
 C2100 w[27] w[25] 0.21571f
 C2101 a_14910_104182# a_15158_104182# 1.6884f
 C2102 a_92614_124673# a_102204_124673# 4.1419f
@@ -3035,7 +3035,7 @@ C2284 a_153726_83778# VSS 5.91238f $ **FLOATING
 C2285 a_151546_83778# VSS 5.03265f $ **FLOATING
 C2286 a_125304_75560# VSS 16.6718f $ **FLOATING
 C2287 a_129404_81384# VSS 13.6371f $ **FLOATING
-C2288 DPI_inh_1__Iout VSS 41.5239f $ **FLOATING
+C2288 VMEM_2 VSS 41.5239f $ **FLOATING
 C2289 a_110906_79584# VSS 9.96914f $ **FLOATING
 C2290 a_65436_71542# VSS 9.83631f $ **FLOATING
 C2291 a_15658_71542# VSS 9.83431f $ **FLOATING
@@ -3058,7 +3058,7 @@ C2307 a_15158_87766# VSS 2.88389f $ **FLOATING
 C2308 a_14910_87766# VSS 9.72397f $ **FLOATING
 C2309 a_125304_89348# VSS 16.673f $ **FLOATING
 C2310 a_129404_95172# VSS 13.6768f $ **FLOATING
-C2311 DPI_inh_2__Iout VSS 36.4069f $ **FLOATING
+C2311 VMEM_3 VSS 36.4069f $ **FLOATING
 C2312 a_110906_92712# VSS 9.8533f $ **FLOATING
 C2313 a_65436_87558# VSS 9.81353f $ **FLOATING
 C2314 a_15658_87558# VSS 9.83069f $ **FLOATING
@@ -3095,7 +3095,7 @@ C2344 a_152084_108978# VSS 4.48303f $ **FLOATING
 C2345 neuron_4__VNA VSS 38.1867f $ **FLOATING
 C2346 a_125304_103304# VSS 16.6665f $ **FLOATING
 C2347 a_129404_109128# VSS 13.6234f $ **FLOATING
-C2348 VMEM_3 VSS 37.1745f $ **FLOATING
+C2348 VMEM_4 VSS 37.1745f $ **FLOATING
 C2349 a_110906_109128# VSS 9.89848f $ **FLOATING
 C2350 bias_0__VT_dpi VSS 0.10311p $ **FLOATING
 C2351 a_65436_103974# VSS 9.82645f $ **FLOATING

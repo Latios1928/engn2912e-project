@@ -1,2 +1,0 @@
-KLayout antenna rules, PDK deck (gf180mcuD/libs.tech/klayout/tech/drc), variant D, snn_top.gds
-PASS  no antenna violations

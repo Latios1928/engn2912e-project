@@ -1,78 +1,67 @@
 {
  "stage": "route",
  "top": "SNN_signed",
- "time": "2026-11-29 22:35:50",
+ "time": "2026-12-15 07:14:55",
  "ok": true,
  "size_um": [
   859.6,
-  818.72
+  636.33
  ],
- "area_mm2": 0.7038,
- "wirelength_um": 40629.9,
- "vias": 1743,
+ "area_mm2": 0.547,
+ "wirelength_um": 51097.4,
+ "vias": 1783,
  "failed": [],
  "unreachable": [],
  "attempts": [
   {
    "attempt": 0,
    "size_um": [
-    852.17,
-    818.72
-   ],
-   "routed": false,
-   "failed": [
-    "Imon",
-    "VKdn"
-   ],
-   "unreachable": [],
-   "hotspots": {
-    "B": 2
-   },
-   "growth": {},
-   "seconds": 66
-  },
-  {
-   "attempt": 1,
-   "size_um": [
     859.6,
-    818.72
+    636.33
    ],
    "routed": true,
    "failed": [],
    "unreachable": [],
    "hotspots": {},
-   "growth": {
-    "B": 1.4
-   },
-   "seconds": 33
+   "growth": {},
+   "seconds": 77
   }
  ],
  "sensitive": [
   {
    "net": "VMEM_0",
-   "parallel_um": {},
-   "worst_um": 0.0,
+   "parallel_um": {
+    "spike[0]": 3.2
+   },
+   "worst_um": 3.2,
    "limit_um": 20,
    "ok": true
   },
   {
    "net": "VMEM_1",
-   "parallel_um": {},
-   "worst_um": 0.0,
+   "parallel_um": {
+    "spike[1]": 4.8
+   },
+   "worst_um": 4.8,
    "limit_um": 20,
    "ok": true
   },
   {
    "net": "VMEM_2",
-   "parallel_um": {},
-   "worst_um": 0.0,
+   "parallel_um": {
+    "spike[2]": 16.0,
+    "spike[0]": 21.6
+   },
+   "worst_um": 21.6,
    "limit_um": 20,
-   "ok": true
+   "ok": false
   },
   {
    "net": "VMEM_3",
-   "parallel_um": {},
-   "worst_um": 0.0,
+   "parallel_um": {
+    "spike[3]": 4.0
+   },
+   "worst_um": 4.0,
    "limit_um": 20,
    "ok": true
   },
@@ -99,10 +88,8 @@
   },
   {
    "net": "Isum_2",
-   "parallel_um": {
-    "spike[1]": 8.8
-   },
-   "worst_um": 8.8,
+   "parallel_um": {},
+   "worst_um": 0.0,
    "limit_um": 30,
    "ok": true
   },
@@ -122,10 +109,8 @@
   },
   {
    "net": "Isum_inh2",
-   "parallel_um": {
-    "spike[1]": 12.8
-   },
-   "worst_um": 12.8,
+   "parallel_um": {},
+   "worst_um": 0.0,
    "limit_um": 30,
    "ok": true
   },
@@ -146,39 +131,41 @@
   {
    "net": "VT_dpi",
    "parallel_um": {
-    "spike[3]": 116.8
+    "spike[2]": 10.4,
+    "spike[0]": 5.6,
+    "spike[3]": 29.6,
+    "spike[1]": 11.2
    },
-   "worst_um": 116.8,
+   "worst_um": 29.6,
    "limit_um": 50,
-   "ok": false
+   "ok": true
   },
   {
    "net": "Vb",
    "parallel_um": {
-    "spike[2]": 3.2,
-    "spike[0]": 3.2
+    "spike[2]": 157.6,
+    "spike[0]": 18.5,
+    "spike[1]": 76.0
    },
-   "worst_um": 3.2,
+   "worst_um": 157.6,
    "limit_um": 50,
-   "ok": true
+   "ok": false
   },
   {
    "net": "Vthr",
    "parallel_um": {
-    "spike[2]": 16.0,
-    "spike[3]": 2.4
+    "spike[2]": 19.3,
+    "spike[3]": 11.2,
+    "spike[1]": 4.8
    },
-   "worst_um": 16.0,
+   "worst_um": 19.3,
    "limit_um": 50,
-   "ok": true
+   "ok": "True"
   },
   {
    "net": "Ibias",
-   "parallel_um": {
-    "cal": 8.8,
-    "trim[3]": 1.6
-   },
-   "worst_um": 8.8,
+   "parallel_um": {},
+   "worst_um": 0.0,
    "limit_um": 50,
    "ok": true
   },
@@ -191,7 +178,8 @@
   }
  ],
  "sensitive_violations": [
-  "VT_dpi"
+  "VMEM_2",
+  "Vb"
  ],
  "hierarchy": {
   "cells": [
@@ -200,103 +188,104 @@
    "DPI_inh",
    "bias",
    "bias_master",
+   "io_secondary_5p0",
    "neuron",
    "trim_steer"
   ],
-  "instances": 24,
+  "instances": 25,
   "max_bbox_offset_um": 0.0
  },
  "res_bodies": [
   [
-   432.29,
-   675.83,
-   434.29,
-   725.83
+   455.43,
+   80.46,
+   457.43,
+   130.46
   ],
   [
-   435.69,
-   675.83,
-   437.69,
-   725.83
+   458.83,
+   80.46,
+   460.83,
+   130.46
   ],
   [
-   439.09,
-   675.83,
-   441.09,
-   725.83
+   462.23,
+   80.46,
+   464.23,
+   130.46
   ],
   [
-   720.94,
-   765.41,
-   722.94,
-   814.2
+   733.08,
+   583.02,
+   735.08,
+   631.81
   ],
   [
-   724.34,
-   765.41,
-   726.34,
-   814.2
+   736.48,
+   583.02,
+   738.48,
+   631.81
   ],
   [
-   727.74,
-   765.41,
-   729.74,
-   814.19
+   739.88,
+   583.02,
+   741.88,
+   631.8
   ],
   [
-   731.14,
-   765.41,
-   733.14,
-   814.19
+   743.28,
+   583.02,
+   745.28,
+   631.8
   ],
   [
-   734.54,
-   765.41,
-   736.54,
-   814.19
+   746.68,
+   583.02,
+   748.68,
+   631.8
   ],
   [
-   737.94,
-   765.41,
-   739.94,
-   814.19
+   750.08,
+   583.02,
+   752.08,
+   631.8
   ],
   [
-   741.34,
-   765.41,
-   743.34,
-   814.19
+   753.48,
+   583.02,
+   755.48,
+   631.8
   ],
   [
-   744.74,
-   765.41,
-   746.74,
-   814.19
+   756.88,
+   583.02,
+   758.88,
+   631.8
   ],
   [
-   748.14,
-   765.41,
-   750.14,
-   814.19
+   760.28,
+   583.02,
+   762.28,
+   631.8
   ],
   [
-   751.54,
-   765.41,
-   753.54,
-   814.19
+   763.68,
+   583.02,
+   765.68,
+   631.8
   ],
   [
-   754.94,
-   765.41,
-   756.94,
-   814.19
+   767.08,
+   583.02,
+   769.08,
+   631.8
   ],
   [
-   758.34,
-   765.41,
-   760.34,
-   814.19
+   770.48,
+   583.02,
+   772.48,
+   631.8
   ]
  ],
- "seconds": 114
+ "seconds": 92
 }

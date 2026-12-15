@@ -1,7 +1,7 @@
 # Simulation results of the final chip (report Results section)
 
 Chip: `gds/snn_top.gds` (final analog macro, see
-`analog/layout_tools/floorplan/results/trial1_vt_protection/chip_pads/`). All runs are
+`analog/layout_tools/floorplan/`). All runs are
 gate-level mixed-signal (Icarus + SpiceBind + ngspice), post-layout macro (`PEX=1`), typical
 corner, 27 C, trim 9, VT = 1.66 V. Waveforms (`.raw`, `.vcd`) are not in git (1.3 GB); the
 scripts below regenerate everything from them.
@@ -26,7 +26,7 @@ laptop, 5-8 on Oscar. Verdict and first-spike lines in `logs_final_macro_allpads
 
 `make run PEX=1 SETTLE=4000 RUN=3000 TB=../../../mixed/snn_ms_tb_tmax10n.spice`, one
 scenario per run (Oscar). Tables: `network_power.md` / `.tex`, made by
-`python3 mixed/results_tables.py <dir with the runs> -o <prefix> --run-dir librelane/snn_top/runs/trial1`.
+`python3 mixed/results_tables.py <dir with the runs> -o <prefix> --run-dir librelane/snn_top/runs/<run>`.
 Logs: `logs_final_macro_nopads_10n/`.
 
 - Spike counts in the 3 ms run window per neuron, first spikes: see `network_power.md`.

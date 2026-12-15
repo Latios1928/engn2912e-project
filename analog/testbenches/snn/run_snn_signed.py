@@ -142,6 +142,35 @@ def swap_macro(text, sim, subckt):
     return "\n".join(out) + "\n"
 
 
+def name_membranes(pex):
+    """Rename each neuron's membrane node to VMEM_k, k being the spike[k] it drives.
+
+    Magic names the node after any label on the net (a neuron's or a filter's), so go by
+    connectivity: the five MIM capacitors to VSS that aren't on a spike output are the membrane
+    capacitors, and following gate -> channel from one reaches its own spike output first."""
+    cards = [ln.split() for ln in pex.replace("\n+", " ").splitlines() if ln.startswith("X")]
+    fets = [c[1:4] for c in cards if len(c) > 5 and c[5].startswith(("nfet", "pfet"))]   # d g s
+    mems = [c[1] for c in cards if len(c) > 3 and c[3].startswith("cap_mim") and c[2] == "VSS"
+            and not c[1].startswith("spike[")]
+    names = {}
+    for mem in mems:
+        seen, queue = {mem, "VDD", "VSS"}, [mem]
+        for node in queue:                                # breadth first: the list grows
+            if node.startswith("spike["):
+                names[mem] = f"VMEM_{node[6:-1]}"
+                break
+            for d, g, s in fets:
+                for nxt in (d, s) if g == node else (s,) if d == node else (d,) if s == node else ():
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        queue.append(nxt)
+    if len(mems) != 5 or sorted(names.values()) != [f"VMEM_{k}" for k in range(5)]:
+        raise RuntimeError(f"can't tell the five membrane nodes apart: {names or mems}")
+    for old, new in names.items():
+        pex = re.sub(rf"(?<=\s){re.escape(old)}(?=\s)", new, pex)
+    return pex
+
+
 def use_pex(text):
     """Swap x1 (snn_analog_signed) + xbias (bias) for the extracted macro SNN_signed_flat."""
     if not PEX.exists() or not filecmp.cmp(MACRO / "SNN_signed.gds", MACRO / "pex" / "SNN_signed.gds",
@@ -149,9 +178,8 @@ def use_pex(text):
         raise RuntimeError("extraction missing or older than SNN_signed.gds; run "
                            "bash analog/layout_tools/top_pex.sh SNN_signed")
     pex = PEX.read_text()
-    # VMEM_i = DPI_{4-i}.Isyn; '.' in other label names -> '_' (ngspice uses '.' for hierarchy)
-    for k in range(5):
-        pex = re.sub(rf"(?<=\s)DPI_{k}\.Isyn(?=\s)", f"VMEM_{4 - k}", pex)
+    pex = name_membranes(pex)
+    # '.' in other label names -> '_' (ngspice uses '.' for hierarchy)
     pex = re.sub(r"(?<=\s)([A-Za-z]\w*)\.(\w+)(?=\s)", r"\1__\2", pex)
     pex = split_long(drop_tied_dummies(pex))
     sim = PEX.with_name("SNN_signed_pex_sim.spice")
